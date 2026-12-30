@@ -1896,6 +1896,65 @@ threshold for all pairs of a song and an artist, the equal error rate of the joi
 rules hold: a gain in every space (R1), a larger one for small catalogues (R2), a gain for the joined score (R3), no help from
 the song's own leakage group (R4: at most 0.0015), a lower equal error rate in every space (R5).
 
+### Other corrections, the ridge and the crowd (`competing_exemplars_controls.json`)
+
+The same songs, no training. Every rival has the setting that was best on fold 0; MRR over the 5,815 test songs, in brackets the mean over artists.
+
+| rule | words | characters | meaning | joined |
+|---|---|---|---|---|
+| cosine | 0.4541 (0.3938) | 0.3284 (0.2822) | 0.2550 (0.2447) | 0.4146 (0.3634) |
+| competition | 0.5655 (0.5572) | 0.5506 (0.5380) | 0.3188 (0.3178) | 0.5941 (0.5802) |
+| average song subtracted | 0.4724 (0.4524) | 0.3206 (0.3020) | 0.2555 (0.2546) | 0.4280 (0.4084) |
+| strongest patterns dropped | 0.5682 (0.5523) | 0.5112 (0.4973) | 0.2522 (0.2501) | 0.5592 (0.5418) |
+| strongest patterns only | 0.5012 (0.4593) | 0.4334 (0.4032) | 0.2550 (0.2447) | 0.4757 (0.4403) |
+| strongest patterns only, whitened | 0.4947 (0.4904) | 0.4680 (0.4741) | 0.2914 (0.2935) | 0.5590 (0.5583) |
+| power | 0.5739 (0.5479) | 0.5383 (0.5103) | 0.3409 (0.3305) | 0.5863 (0.5565) |
+| each feature on its own | 0.4808 (0.4246) | 0.3412 (0.2938) | 0.2554 (0.2470) | 0.4421 (0.3902) |
+| partial correlation | 0.5576 (0.5498) | 0.5458 (0.5339) | 0.3122 (0.2958) | 0.5876 (0.5720) |
+| CSLS | 0.5096 (0.4806) | 0.2585 (0.2493) | 0.2442 (0.2488) | 0.4306 (0.4107) |
+| mutual proximity | 0.4750 (0.4361) | 0.3440 (0.3139) | 0.2279 (0.2343) | 0.3963 (0.3701) |
+| Z-norm | 0.3983 (0.4131) | 0.2277 (0.2438) | 0.1781 (0.1960) | 0.3349 (0.3512) |
+| noise-corrected average | 0.5150 (0.4882) | 0.4155 (0.3807) | 0.2264 (0.2493) | 0.4689 (0.4449) |
+| competition, then Z-norm | 0.5633 (0.5553) | 0.5573 (0.5506) | 0.3149 (0.3140) | 0.5983 (0.5904) |
+| competition, then noise-corrected average | 0.5656 (0.5573) | 0.5569 (0.5449) | 0.3193 (0.3192) | 0.6001 (0.5869) |
+| Cosine Delta | 0.4280 (0.4246) |  |  |  |
+| Cosine Delta, then competition | 0.3916 (0.4011) |  |  |  |
+| correspondence analysis | 0.4296 (0.4229) |  |  |  |
+| correspondence analysis, then competition | 0.4066 (0.4095) |  |  |  |
+| JGAAP Mahalanobis | 0.3144 (0.2672) |  |  |  |
+| BM25, an artist as one text | 0.4977 (0.4517) |  |  |  |
+| BM25, song by song | 0.3398 (0.3323) |  |  |  |
+| language model | 0.4169 (0.3834) |  |  |  |
+
+Reading (C1: better or worse only if both intervals, over songs and over artists, leave zero). Joined, the competition is better than every other single correction; the closest are the partial correlation (+0.0064 [0.0038, 0.0090]) and the power (+0.0078 [0.0027, 0.0129]). For words two rules are not separated from it: dropping the three strongest patterns, and raising the strengths to the power 0.1. For meaning the power 0.25 is better (+0.0222). So what counts is that a few very strong shared patterns lose their weight; the ridge does it with one constant in every space. After the competition, Z-norm or the noise correction add at most 0.007.
+
+The crowd (C2). Artists split in two halves, songs of one half attributed among its artists, only songs of the other half compete: 110% of the gain remains for words and 98% for meaning, so the crowd need not contain the candidates. 500 songs drawn at random give 0.5453 for words (all songs: 0.5655).
+
+The ridge was fixed at 1 beforehand. MRR on the test songs for other values:
+
+| ridge | 0.03 | 0.1 | 0.3 | 1 | 3 | 10 | 30 | 100 |
+|---|---|---|---|---|---|---|---|---|
+| words | 0.4926 | 0.5211 | 0.5423 | 0.5655 | 0.5788 | 0.5714 | 0.5442 | 0.5097 |
+| characters | 0.5157 | 0.5328 | 0.5449 | 0.5506 | 0.5404 | 0.5067 | 0.4570 | 0.4002 |
+| meaning | 0.3043 | 0.3161 | 0.3175 | 0.3188 | 0.3191 | 0.3142 | 0.3052 | 0.2857 |
+
+### What the songs share and what is left (`competing_exemplars_anatomy.json`)
+
+Words. An average pattern shared by songs has strength 1; the strongest has 323. It holds the everyday words of the language and supplies 101% of the average similarity between songs by different artists. The next ones set English against Chinese (59), street talk and southwestern dialect against love and longing (29), and love songs against rap about rap (16). The other songs can rebuild 43% of a song on average. After the competition 293 words supply half of the lead of a song's own artist; words used in at least 50 songs supply 84% of it, names of persons and places 7%. The file lists common vocabulary only (words used in at least 50 songs).
+
+### Other encoders (`competing_exemplars_encoders.json`)
+
+| encoder | cosine | average song subtracted | competition | gain, songs | with words and characters, after the competition |
+|---|---|---|---|---|---|
+| bge-m3 | 0.2550 | 0.2555 | 0.3188 | +0.0638 [0.0556, 0.0722] | 0.5941 |
+| gte-large-zh | 0.2025 | 0.2035 | 0.2600 | +0.0575 [0.0495, 0.0658] | 0.5867 |
+| mstyledistance | 0.0554 | 0.0594 | 0.1052 | +0.0498 [0.0440, 0.0558] | 0.5837 |
+| qwen3-embedding-0.6b | 0.2144 | 0.2160 | 0.2705 | +0.0561 [0.0476, 0.0642] | 0.5800 |
+| harrier-oss-v1-0.6b | 0.2593 | 0.2584 | 0.3466 | +0.0873 [0.0779, 0.0968] | 0.5944 |
+| bge-m3, whole songs | 0.2718 | 0.2693 | 0.3153 | +0.0435 [0.0351, 0.0523] | 0.5917 |
+
+Words and characters alone reach 0.5891 after the competition.
+
 ## Privacy
 
 Aggregate numbers only. Per-query tables, vectors and text stay under the private root.

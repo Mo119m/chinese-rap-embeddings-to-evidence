@@ -1,0 +1,730 @@
+{
+  "arm": "competing exemplars: anatomy of the word space",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4",
+    "songs": 7211,
+    "artists": 226
+  },
+  "similarity_between_songs": {
+    "cosine": {
+      "different_artists": 0.04216,
+      "same_artist": 0.05682,
+      "same_artist_minus_different_in_sd_of_different": 0.765
+    },
+    "competition": {
+      "different_artists": 0.00016,
+      "same_artist": 0.00355,
+      "same_artist_minus_different_in_sd_of_different": 0.866
+    }
+  },
+  "shared_patterns": [
+    {
+      "pattern": 1,
+      "strength": 323.2,
+      "weight_after_the_competition": 0.0031,
+      "share_of_similarity_between_different_artists": 1.0052,
+      "between_artist_share_of_its_variance": 0.2194,
+      "words_on_one_side": [
+        "我",
+        "你",
+        "在",
+        "了",
+        "都",
+        "不",
+        "就",
+        "我们",
+        "着",
+        "让",
+        "说",
+        "把"
+      ],
+      "words_on_the_other_side": []
+    },
+    {
+      "pattern": 2,
+      "strength": 59.4,
+      "weight_after_the_competition": 0.0166,
+      "share_of_similarity_between_different_artists": -0.0004,
+      "between_artist_share_of_its_variance": 0.4063,
+      "words_on_one_side": [
+        "you",
+        "my",
+        "me",
+        "to",
+        "it",
+        "in",
+        "on",
+        "im",
+        "like",
+        "dont",
+        "we",
+        "and"
+      ],
+      "words_on_the_other_side": [
+        "了",
+        "自己",
+        "着",
+        "你",
+        "有",
+        "又",
+        "说",
+        "在",
+        "那",
+        "他",
+        "就",
+        "我"
+      ]
+    },
+    {
+      "pattern": 3,
+      "strength": 29.3,
+      "weight_after_the_competition": 0.033,
+      "share_of_similarity_between_different_artists": -0.0001,
+      "between_artist_share_of_its_variance": 0.3012,
+      "words_on_one_side": [
+        "老子",
+        "你们",
+        "兄弟",
+        "耍",
+        "他们",
+        "们",
+        "晓得",
+        "喊",
+        "搞",
+        "吃",
+        "他",
+        "不得"
+      ],
+      "words_on_the_other_side": [
+        "you",
+        "却",
+        "爱",
+        "baby",
+        "love",
+        "世界",
+        "离开",
+        "一切",
+        "回忆",
+        "希望",
+        "陪",
+        "心"
+      ]
+    },
+    {
+      "pattern": 4,
+      "strength": 15.5,
+      "weight_after_the_competition": 0.0606,
+      "share_of_similarity_between_different_artists": -0.0001,
+      "between_artist_share_of_its_variance": 0.3421,
+      "words_on_one_side": [
+        "baby",
+        "你",
+        "她",
+        "girl",
+        "爱",
+        "我",
+        "you",
+        "love",
+        "耍",
+        "晓得",
+        "老子",
+        "喜欢"
+      ],
+      "words_on_the_other_side": [
+        "着",
+        "谁",
+        "自己",
+        "hiphop",
+        "flow",
+        "被",
+        "we",
+        "中",
+        "to",
+        "back",
+        "路",
+        "up"
+      ]
+    },
+    {
+      "pattern": 5,
+      "strength": 12.2,
+      "weight_after_the_competition": 0.0755,
+      "share_of_similarity_between_different_artists": -0.0,
+      "between_artist_share_of_its_variance": 0.1729,
+      "words_on_one_side": [
+        "不得",
+        "他",
+        "bow",
+        "bish",
+        "老子",
+        "些",
+        "dont",
+        "没得",
+        "痛苦",
+        "not",
+        "need",
+        "耍"
+      ],
+      "words_on_the_other_side": [
+        "baby",
+        "girl",
+        "you",
+        "flow",
+        "哥们",
+        "听",
+        "know",
+        "rap",
+        "玩",
+        "着",
+        "me",
+        "快"
+      ]
+    }
+  ],
+  "first_three_patterns_share_of_similarity_between_different_artists": 1.0047,
+  "share_of_a_song_the_other_songs_can_rebuild": {
+    "mean": 0.4288,
+    "quartiles_over_songs": [
+      0.2696,
+      0.3249,
+      0.5645
+    ]
+  },
+  "margin": {
+    "cosine": {
+      "mean_margin": 0.05671,
+      "share_by_group": {
+        "class: content": 0.3811,
+        "class: person_or_place_name": 0.0353,
+        "class: function": 0.1506,
+        "class: adverb": 0.0509,
+        "class: english": 0.3088,
+        "class: numeral": 0.0224,
+        "class: punctuation_or_symbol": 0.0511,
+        "frequency: words of 2 songs": 0.0075,
+        "frequency: words of 3-5 songs": 0.0189,
+        "frequency: words of 6-49 songs": 0.1633,
+        "frequency: words of 50 or more songs": 0.8103
+      },
+      "largest_check_gap": 9e-09,
+      "words_needed_for_half_of_the_margin": 361,
+      "words_that_carry_most": [
+        {
+          "word": "我",
+          "class": "function",
+          "songs": 7006,
+          "share": 0.0087
+        },
+        {
+          "word": "你",
+          "class": "function",
+          "songs": 6767,
+          "share": 0.0076
+        },
+        {
+          "word": "you",
+          "class": "english",
+          "songs": 2448,
+          "share": 0.0073
+        },
+        {
+          "word": "老子",
+          "class": "content",
+          "songs": 1172,
+          "share": 0.0065
+        },
+        {
+          "word": "my",
+          "class": "english",
+          "songs": 2890,
+          "share": 0.0058
+        },
+        {
+          "word": "me",
+          "class": "english",
+          "songs": 2809,
+          "share": 0.0049
+        },
+        {
+          "word": "im",
+          "class": "english",
+          "songs": 1756,
+          "share": 0.0049
+        },
+        {
+          "word": "it",
+          "class": "english",
+          "songs": 1872,
+          "share": 0.0044
+        },
+        {
+          "word": "哥们",
+          "class": "content",
+          "songs": 629,
+          "share": 0.0042
+        },
+        {
+          "word": "on",
+          "class": "english",
+          "songs": 1772,
+          "share": 0.0038
+        },
+        {
+          "word": "在",
+          "class": "function",
+          "songs": 6796,
+          "share": 0.0036
+        },
+        {
+          "word": "in",
+          "class": "english",
+          "songs": 1607,
+          "share": 0.0035
+        },
+        {
+          "word": "like",
+          "class": "english",
+          "songs": 1823,
+          "share": 0.0034
+        },
+        {
+          "word": "了",
+          "class": "function",
+          "songs": 6423,
+          "share": 0.0033
+        },
+        {
+          "word": "他们",
+          "class": "function",
+          "songs": 3386,
+          "share": 0.0033
+        },
+        {
+          "word": "to",
+          "class": "english",
+          "songs": 2001,
+          "share": 0.0033
+        },
+        {
+          "word": "我们",
+          "class": "function",
+          "songs": 4142,
+          "share": 0.0033
+        },
+        {
+          "word": "像",
+          "class": "content",
+          "songs": 4635,
+          "share": 0.0033
+        },
+        {
+          "word": "耍",
+          "class": "content",
+          "songs": 794,
+          "share": 0.0032
+        },
+        {
+          "word": "着",
+          "class": "function",
+          "songs": 4768,
+          "share": 0.003
+        },
+        {
+          "word": "不",
+          "class": "adverb",
+          "songs": 5892,
+          "share": 0.0029
+        },
+        {
+          "word": "都",
+          "class": "adverb",
+          "songs": 6246,
+          "share": 0.0028
+        },
+        {
+          "word": "up",
+          "class": "english",
+          "songs": 1438,
+          "share": 0.0028
+        },
+        {
+          "word": "baby",
+          "class": "english",
+          "songs": 1156,
+          "share": 0.0027
+        },
+        {
+          "word": "她",
+          "class": "function",
+          "songs": 1828,
+          "share": 0.0027
+        },
+        {
+          "word": "勒",
+          "class": "content",
+          "songs": 226,
+          "share": 0.0027
+        },
+        {
+          "word": "跟",
+          "class": "function",
+          "songs": 2697,
+          "share": 0.0027
+        },
+        {
+          "word": "他",
+          "class": "function",
+          "songs": 2960,
+          "share": 0.0027
+        },
+        {
+          "word": "兄弟",
+          "class": "content",
+          "songs": 2035,
+          "share": 0.0027
+        },
+        {
+          "word": "说",
+          "class": "content",
+          "songs": 4645,
+          "share": 0.0026
+        },
+        {
+          "word": "that",
+          "class": "english",
+          "songs": 941,
+          "share": 0.0026
+        },
+        {
+          "word": "晓得",
+          "class": "content",
+          "songs": 572,
+          "share": 0.0026
+        },
+        {
+          "word": "got",
+          "class": "english",
+          "songs": 1116,
+          "share": 0.0026
+        },
+        {
+          "word": "and",
+          "class": "english",
+          "songs": 1288,
+          "share": 0.0026
+        },
+        {
+          "word": "就",
+          "class": "adverb",
+          "songs": 5639,
+          "share": 0.0025
+        },
+        {
+          "word": "但",
+          "class": "function",
+          "songs": 3593,
+          "share": 0.0025
+        },
+        {
+          "word": "we",
+          "class": "english",
+          "songs": 1579,
+          "share": 0.0025
+        },
+        {
+          "word": "和",
+          "class": "function",
+          "songs": 4359,
+          "share": 0.0025
+        },
+        {
+          "word": "dont",
+          "class": "english",
+          "songs": 1725,
+          "share": 0.0025
+        },
+        {
+          "word": "爱",
+          "class": "content",
+          "songs": 2798,
+          "share": 0.0024
+        }
+      ]
+    },
+    "competition": {
+      "mean_margin": 0.01973,
+      "share_by_group": {
+        "class: content": 0.2992,
+        "class: person_or_place_name": 0.0693,
+        "class: function": 0.1568,
+        "class: adverb": 0.0465,
+        "class: english": 0.3478,
+        "class: numeral": 0.0218,
+        "class: punctuation_or_symbol": 0.0586,
+        "frequency: words of 2 songs": -0.0271,
+        "frequency: words of 3-5 songs": -0.0222,
+        "frequency: words of 6-49 songs": 0.2045,
+        "frequency: words of 50 or more songs": 0.8449
+      },
+      "largest_check_gap": 3.1e-08,
+      "words_needed_for_half_of_the_margin": 293,
+      "words_that_carry_most": [
+        {
+          "word": "哥们",
+          "class": "content",
+          "songs": 629,
+          "share": 0.0099
+        },
+        {
+          "word": "哩",
+          "class": "function",
+          "songs": 107,
+          "share": 0.0067
+        },
+        {
+          "word": "勒",
+          "class": "content",
+          "songs": 226,
+          "share": 0.0065
+        },
+        {
+          "word": "老子",
+          "class": "content",
+          "songs": 1172,
+          "share": 0.0061
+        },
+        {
+          "word": "我",
+          "class": "function",
+          "songs": 7006,
+          "share": 0.0047
+        },
+        {
+          "word": "你",
+          "class": "function",
+          "songs": 6767,
+          "share": 0.0044
+        },
+        {
+          "word": "ap",
+          "class": "english",
+          "songs": 87,
+          "share": 0.0042
+        },
+        {
+          "word": "啥子",
+          "class": "function",
+          "songs": 359,
+          "share": 0.0042
+        },
+        {
+          "word": "像",
+          "class": "content",
+          "songs": 4635,
+          "share": 0.0042
+        },
+        {
+          "word": "wolf",
+          "class": "english",
+          "songs": 60,
+          "share": 0.0042
+        },
+        {
+          "word": "跟",
+          "class": "function",
+          "songs": 2697,
+          "share": 0.0041
+        },
+        {
+          "word": "但",
+          "class": "function",
+          "songs": 3593,
+          "share": 0.0039
+        },
+        {
+          "word": "我们",
+          "class": "function",
+          "songs": 4142,
+          "share": 0.0035
+        },
+        {
+          "word": "地",
+          "class": "function",
+          "songs": 1082,
+          "share": 0.0033
+        },
+        {
+          "word": "他们",
+          "class": "function",
+          "songs": 3386,
+          "share": 0.0031
+        },
+        {
+          "word": "these",
+          "class": "english",
+          "songs": 245,
+          "share": 0.0031
+        },
+        {
+          "word": "俺",
+          "class": "function",
+          "songs": 52,
+          "share": 0.0031
+        },
+        {
+          "word": "im",
+          "class": "english",
+          "songs": 1756,
+          "share": 0.0031
+        },
+        {
+          "word": "和",
+          "class": "function",
+          "songs": 4359,
+          "share": 0.0031
+        },
+        {
+          "word": "那",
+          "class": "function",
+          "songs": 3632,
+          "share": 0.0029
+        },
+        {
+          "word": "yeh",
+          "class": "english",
+          "songs": 58,
+          "share": 0.0029
+        },
+        {
+          "word": "里",
+          "class": "content",
+          "songs": 3023,
+          "share": 0.0029
+        },
+        {
+          "word": "ay",
+          "class": "english",
+          "songs": 212,
+          "share": 0.0028
+        },
+        {
+          "word": "不得",
+          "class": "content",
+          "songs": 467,
+          "share": 0.0027
+        },
+        {
+          "word": "很",
+          "class": "content",
+          "songs": 2519,
+          "share": 0.0026
+        },
+        {
+          "word": "嘞",
+          "class": "function",
+          "songs": 107,
+          "share": 0.0026
+        },
+        {
+          "word": "那些",
+          "class": "function",
+          "songs": 2293,
+          "share": 0.0025
+        },
+        {
+          "word": "da",
+          "class": "english",
+          "songs": 531,
+          "share": 0.0025
+        },
+        {
+          "word": "可",
+          "class": "content",
+          "songs": 1301,
+          "share": 0.0025
+        },
+        {
+          "word": "晓得",
+          "class": "content",
+          "songs": 572,
+          "share": 0.0025
+        },
+        {
+          "word": "wit",
+          "class": "english",
+          "songs": 235,
+          "share": 0.0025
+        },
+        {
+          "word": "耍",
+          "class": "content",
+          "songs": 794,
+          "share": 0.0025
+        },
+        {
+          "word": "兄弟",
+          "class": "content",
+          "songs": 2035,
+          "share": 0.0023
+        },
+        {
+          "word": "yeah",
+          "class": "english",
+          "songs": 1123,
+          "share": 0.0023
+        },
+        {
+          "word": "啥",
+          "class": "function",
+          "songs": 443,
+          "share": 0.0023
+        },
+        {
+          "word": "她",
+          "class": "function",
+          "songs": 1828,
+          "share": 0.0022
+        },
+        {
+          "word": "you",
+          "class": "english",
+          "songs": 2448,
+          "share": 0.0022
+        },
+        {
+          "word": "像是",
+          "class": "content",
+          "songs": 1618,
+          "share": 0.0022
+        },
+        {
+          "word": "不",
+          "class": "adverb",
+          "songs": 5892,
+          "share": 0.0021
+        },
+        {
+          "word": "他",
+          "class": "function",
+          "songs": 2960,
+          "share": 0.0021
+        }
+      ]
+    }
+  },
+  "inventory": {
+    "content": 42901,
+    "person_or_place_name": 5608,
+    "function": 2261,
+    "adverb": 1997,
+    "english": 9771,
+    "numeral": 2580,
+    "punctuation_or_symbol": 807,
+    "words of 2 songs": 17521,
+    "words of 3-5 songs": 19398,
+    "words of 6-49 songs": 23916,
+    "words of 50 or more songs": 5090
+  },
+  "privacy": "Aggregates over all songs; the only words shown are used in at least 50 songs, are not tagged as names and are no credited name.",
+  "minutes": 4.7
+}

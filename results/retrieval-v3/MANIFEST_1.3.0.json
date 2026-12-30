@@ -445,6 +445,30 @@
       "reading": "R1 to R5 all hold: MRR on folds 1-4 words 0.4541 to 0.5655, characters 0.3284 to 0.5506, meaning 0.2550 to 0.3188, joined 0.4146 to 0.5941; both intervals above zero everywhere",
       "sha256": "cfd5e471fdc3db37ff6e2a9222755a2f3a9de7c8a142cdcae20e9121f9d22eed",
       "written": "2026-12-30T16:46"
+    },
+    "competing_exemplars_controls.json": {
+      "arm": "other corrections of the cosine without training, the ridge, the crowd",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, laptop CPU, 53 min beside other jobs; settings of rivals chosen on fold 0; tests/test_competing_exemplars_arms.py",
+      "reading": "C1: joined, better than every other single correction; words not separated from dropping three patterns and from the power 0.1; meaning: the power 0.25 is better; C2 holds: a crowd without the candidates keeps the gain",
+      "sha256": "c9ef9db293b8984d3e28109b12a7ccf1a16bf54f411a6bcecd77a818b076acb1",
+      "written": "2026-12-30T17:39"
+    },
+    "competing_exemplars_anatomy.json": {
+      "arm": "what the songs share and what is left after the competition, words",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, laptop CPU; common vocabulary only",
+      "reading": "the strongest shared pattern, the everyday words, supplies practically all of the average similarity between songs by different artists; no small group of words carries what is left",
+      "sha256": "fe3d708b326f53455ab62eea6c8de9a3838509598674fcacd1fed0a03d2d5fd7",
+      "written": "2026-12-30T17:03"
+    },
+    "competing_exemplars_encoders.json": {
+      "arm": "the competition on top of six readings by five neural encoders",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, laptop CPU, 11 min; vectors of the lyrics as sung made by src/embed_as_sung_v3.py",
+      "reading": "E1 holds: a gain with every encoder run; E2 holds for one encoder only (Harrier); BGE-M3 adds 0.005 to words and characters over songs, not over artists",
+      "sha256": "d2c65b8361a252290be2d5d33f0a54d1f5f7da32443f8a169211e27f1fcb39b4",
+      "written": "2026-12-30T17:43"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

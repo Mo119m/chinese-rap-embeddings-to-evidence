@@ -63,7 +63,7 @@ def main() -> int:
     for e in present:
         v = encoder_vectors(folder, *stored[e])
         info = json.loads(str(np.load(folder / "songs_{}_{}.npz".format(*stored[e]))["info"]))
-        checkpoints[e] = {k: info[k] for k in ("checkpoint", "revision", "weights_sha256", "unit", "agreement_with_the_recorded_vectors") if k in info} | {"dimensions": int(v.shape[1])}
+        checkpoints[e] = {k: info[k] for k in ("checkpoint", "revision", "weights_sha256", "unit", "alone_and_in_batches", "agreement_with_the_recorded_vectors") if k in info} | {"dimensions": int(v.shape[1])}
         C = cosines(v)
         scores = {"cosine": scored(C), "competition": scored(compete(C)),
                   "average song subtracted": scored(unit_diagonal(C - C.mean(0)[None, :] - C.mean(1)[:, None] + C.mean()))}
