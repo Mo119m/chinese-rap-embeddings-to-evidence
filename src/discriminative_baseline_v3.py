@@ -220,7 +220,9 @@ def as_float64(x):
     """A float64 CSR with sorted indices, or a contiguous float64 array: what liblinear
     takes without a conversion per binary problem."""
     if sparse.issparse(x):
-        out = sparse.csr_matrix(x, dtype=np.float64)
+        # copy=True matters: without it the result shares the index array of x, and sorting it in
+        # place scrambles the caller's matrix (corrected 2026-12-29, see results/retrieval-v3/README.md)
+        out = sparse.csr_matrix(x, dtype=np.float64, copy=True)
         out.sum_duplicates()
         out.sort_indices()
         return out

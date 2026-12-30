@@ -161,6 +161,16 @@ def brute_objective_fit(kind: str, C: float, x: np.ndarray, y01: np.ndarray, s: 
 
 
 # ------------------------------------------------------------------ 1. the restricted prototype
+def test_as_float64_leaves_its_argument_alone():
+    """Regression, 2026-12-29: the function sorted the index array it shared with a float32 matrix, which
+    scrambled the caller's word space after the reproduction check had passed."""
+    x = sparse.csr_matrix((np.array([1, 2, 3], np.float32), np.array([2, 0, 1], np.int32), np.array([0, 3], np.int32)), shape=(1, 3))
+    before = x.toarray().copy()
+    y = db.as_float64(x)
+    check(np.array_equal(x.toarray(), before) and np.array_equal(y.toarray(), before) and bool(y.has_sorted_indices),
+          "as_float64 returns the same matrix with sorted indices and leaves an unsorted argument unchanged")
+
+
 def test_restricted_prototype(d, words):
     li, gi, w = d["label_index"], d["group_ids"], d["weights"]
     rng = np.random.default_rng(1)
@@ -564,6 +574,7 @@ def test_sensitivity(d, words):
 
 def main() -> int:
     d, chars, words = synthetic(20260921)
+    test_as_float64_leaves_its_argument_alone()
     test_restricted_prototype(d, words)
     test_objective(d)
     test_ovr_loop(d, words)

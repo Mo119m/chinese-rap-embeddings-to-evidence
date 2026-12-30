@@ -1,0 +1,527 @@
+#!/usr/bin/env python3
+"""Synthetic tests for the analyses of competing exemplars: every helper against its definition written out.
+
+No corpus is read; all texts and vectors are made up here.
+
+    CHINESE_RAP_CORPUS=v3 python tests/test_competing_exemplars_arms.py
+"""
+
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy import sparse
+
+os.environ.setdefault("CHINESE_RAP_CORPUS", "v3")
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "src"))
+
+from competing_exemplars import (  # noqa: E402
+    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, unit_diagonal, zscore_rows)
+from competing_exemplars_anatomy_v3 import between_share  # noqa: E402
+from competing_exemplars_controls_v3 import (  # noqa: E402
+    JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
+from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
+from competing_exemplars_robustness_v3 import GUEST, average_without, shared_passages, units, without_the_closest  # noqa: E402
+from competing_exemplars_size_v3 import log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
+from competing_exemplars_trained_v3 import (  # noqa: E402
+    choose, feature_sampling, fit_logistic, fit_reader, fit_svm, reader_features, ridge_classifier, within_artist_whitening)
+from competing_exemplars_v3 import above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors  # noqa: E402
+from embed_as_sung_v3 import pieces, read_all  # noqa: E402
+from test_competing_exemplars import corpus, unit  # noqa: E402
+from text_baselines_v3 import (  # noqa: E402
+    bm25_artist, bm25_songs, language_model, noise_corrected, own_part_of_a_song, votes_of_songs, z_norm)
+
+AUTHORS = 12
+
+
+def cosine(a, b):
+    return float(a @ b / np.linalg.norm(a) / np.linalg.norm(b))
+
+
+# ------------------------------------------------------------------ models of an artist
+def test_every_artist_model_equals_its_definition():
+    x, labels, groups, weights = corpus(2)
+    S = x @ x.T
+    queries, support = np.arange(0, len(x), 7), np.setdiff1d(np.arange(len(x)), np.arange(0, len(x), 7))
+    got = artist_scores(S, queries, support, labels, weights, AUTHORS)
+    scale = S[np.ix_(queries, support)].std()
+    for r, q in enumerate(queries[:6]):
+        for l in range(AUTHORS):
+            m = support[labels[support] == l]
+            a = weights[m] / weights[m].sum()
+            s = np.asarray([x[q] @ x[j] for j in m])
+            mean = a @ x[m]
+            assert abs(got["average"][r, l] - cosine(x[q], mean)) < 1e-10
+            assert abs(got["nearest song"][r, l] - s.max()) < 1e-10
+            for k in NEAREST:
+                assert abs(got[f"nearest {k}"][r, l] - np.sort(s)[::-1][:k].mean()) < 1e-10
+            for b in LEAN:
+                e = a * np.exp(b * s / scale)
+                assert abs(got[f"weighted {b:g}"][r, l] - cosine(x[q], e @ x[m])) < 1e-9
+            for rho in RHO:                                               # genre -> artist -> song, normal at each level
+                k = 1.0 / (a ** 2).sum()
+                pull = k * rho / (k * rho + 1 - rho)                      # how far the artist's average is believed
+                spread = (1 - rho) + rho * (1 - rho) / (k * rho + 1 - rho)
+                expect = -np.log(spread) - ((x[q] - pull * mean) ** 2).sum() / spread
+                assert abs(got[f"hierarchy {rho:g}"][r, l] - expect) < 1e-9
+    means = unit(np.stack([weights[m] @ x[m] for m in (support[labels[support] == l] for l in range(AUTHORS))]))
+    both = np.vstack([x[queries], means])                                 # the artists' averages are the crowd
+    for ridge in ARTIST_RIDGE:
+        S2 = compete_with_crowd(both @ both.T, np.arange(len(queries), len(both)), ridge)[:len(queries), len(queries):]
+        ours = got[f"artists compete {ridge:g}"]
+        np.testing.assert_allclose(ours / np.linalg.norm(ours, axis=1, keepdims=True), S2 / np.linalg.norm(S2, axis=1, keepdims=True), atol=1e-8)
+
+
+def test_several_centres_find_artists_with_two_styles():
+    rng = np.random.default_rng(0)
+    styles = rng.normal(size=(4, 2, 200))                                 # four artists, two unrelated styles each
+    labels, style = np.repeat(np.arange(4), 24), np.tile([0, 1], 48)
+    x = unit(styles[labels, style] + rng.normal(size=(96, 200)))
+    A, weights = x @ x.T, np.ones(96)
+    for l in range(4):
+        m = np.flatnonzero(labels == l)
+        part = split_into_centres(A[np.ix_(m, m)], weights[m], 2, np.random.default_rng(l))
+        assert len(set(zip(part.tolist(), style[m].tolist()))) == 2       # the two clusters are the two styles
+    queries, support = np.arange(0, 96, 5), np.setdiff1d(np.arange(96), np.arange(0, 96, 5))
+    got = artist_scores(A, queries, support, labels, weights, 4)
+    for r, q in enumerate(queries):
+        for l in range(4):
+            here = support[labels[support] == l]
+            assert abs(got["centres 2"][r, l] - max(cosine(x[q], x[here[style[here] == k]].sum(0)) for k in (0, 1))) < 1e-10
+    few = np.concatenate([support[labels[support] == l][:9] for l in range(4)])       # nine songs are too few for two centres
+    got = artist_scores(A, queries, few, labels, weights, 4)
+    np.testing.assert_allclose(got["centres 4"], got["average"], atol=1e-12)
+
+
+def test_leaving_out_the_closest_in_topic():
+    x, labels, groups, weights = corpus(2)
+    S, topic = x @ x.T, np.random.default_rng(3).normal(size=(len(x), len(x)))
+    np.testing.assert_allclose(without_the_closest(S, topic, 0.0, labels, groups, weights, AUTHORS),
+                               author_scores(S, labels, groups, weights, AUTHORS), atol=1e-10)
+    got = without_the_closest(S, topic, 0.5, labels, groups, weights, AUTHORS)
+    for q in (0, 1, 9, 10, 40):
+        for l in range(AUTHORS):
+            m = np.flatnonzero((labels == l) & (groups != groups[q]))
+            m = m[np.argsort(-topic[q, m])][int(np.floor(0.5 * len(m))):]
+            assert abs(got[q, l] - cosine(x[q], weights[m] @ x[m])) < 1e-10
+
+
+# ------------------------------------------------------------------ other corrections
+def test_patterns_and_the_ridge_as_a_weight_on_patterns():
+    x, *_ = corpus(3)
+    K = x @ x.T
+    v, U = patterns(K)
+    assert np.all(np.diff(v) <= 1e-9)
+    np.testing.assert_allclose((U * v) @ U.T, K, atol=1e-7)
+    np.testing.assert_allclose(rebuilt(v, U, v / (v + 0.7)), compete(K, 0.7), atol=1e-7)
+
+
+def test_cosine_delta_is_the_cosine_of_standardised_frequencies():
+    rng = np.random.default_rng(1)
+    counts = rng.poisson(0.6, size=(40, 90))
+    counts[:, 0] += 1
+    f = counts / counts.sum(1, keepdims=True)
+    for m in (20, None):
+        pick = np.flatnonzero((counts > 0).sum(0) >= 2) if m is None else np.argsort(-counts.sum(0), kind="stable")[:m]
+        z = (f[:, pick] - f[:, pick].mean(0)) / f[:, pick].std(0)
+        np.testing.assert_allclose(cosine_delta(sparse.csr_matrix(counts, dtype=float), m), unit(z) @ unit(z).T, atol=1e-8)
+
+
+def test_features_on_their_own_and_the_partial_correlation():
+    x, *_ = corpus(2)
+    want = unit(x / np.sqrt((x ** 2).sum(0) + 1.0))
+    np.testing.assert_allclose(each_feature_on_its_own(x), want @ want.T, atol=1e-10)
+    np.testing.assert_allclose(each_feature_on_its_own(sparse.csr_matrix(x)), want @ want.T, atol=1e-10)
+    precision = np.linalg.inv(x @ x.T + np.eye(len(x)))
+    d = np.sqrt(np.diag(precision))
+    P = partial_correlation(x @ x.T)
+    off = ~np.eye(len(x), dtype=bool)
+    np.testing.assert_allclose(P[off], (-precision / d[:, None] / d[None, :])[off], atol=1e-10)
+    np.testing.assert_allclose(np.diag(P), 1.0)
+
+
+def counts_of(seed, texts=40, words=90):
+    counts = np.random.default_rng(seed).poisson(0.6, size=(texts, words))
+    counts[:, 0] += 1
+    counts[:, -1] = 0
+    counts[3, -1] = 2                                                     # a word in one text only is left out
+    return counts
+
+
+def test_correspondence_analysis_against_its_definition():
+    counts = counts_of(2)
+    v, U = correspondence(sparse.csr_matrix(counts, dtype=float))
+    P = counts[:, (counts > 0).sum(0) >= 2].astype(float)
+    P /= P.sum()
+    r, c = P.sum(1), P.sum(0)
+    u, sv, _ = np.linalg.svd((P - np.outer(r, c)) / np.sqrt(np.outer(r, c)), full_matrices=False)
+    for a in (0.5, 1.0):
+        rows = unit(u[:, :12] * sv[:12] ** a / np.sqrt(r)[:, None])       # row coordinates, 12 dimensions, exponent a
+        np.testing.assert_allclose(rebuilt(v, U, np.where(np.arange(len(v)) < 12, np.maximum(v, 1e-15) ** a, 0.0)), rows @ rows.T, atol=1e-7)
+
+
+def test_jgaap_mahalanobis_against_the_word_by_word_covariance():
+    counts = counts_of(4, texts=36, words=60)
+    labels, groups = np.repeat(np.arange(6), 6), np.arange(36)
+    pick = (counts > 0).sum(0) >= 2
+    f = (counts / counts.sum(1, keepdims=True))[:, pick]
+    centred = f - f.mean(0)
+    inverse = np.linalg.inv(centred.T @ centred / (pick.sum() - 1) + JGAAP_RIDGE * np.eye(pick.sum()))
+    got = jgaap_mahalanobis(sparse.csr_matrix(counts, dtype=float), labels, groups, np.ones(36), 6)
+    want = np.zeros((36, 6))
+    for q in range(36):
+        for l in range(6):
+            d = f[q] - f[(labels == l) & (np.arange(36) != q)].mean(0)
+            want[q, l] = -d @ inverse @ d
+    ratio = got / want                                                    # equal up to one constant for all
+    np.testing.assert_allclose(ratio, ratio[0, 0], rtol=1e-6)
+
+
+# ------------------------------------------------------------------ cures of the size effect, text retrieval
+def test_noise_correction_and_z_norm():
+    x, labels, groups, weights = corpus(2)
+    S, fold = x @ x.T, groups % 5
+    sums = author_sums(S, labels, groups, weights, AUTHORS)
+    e = own_part_of_a_song(S, labels, groups, np.arange(len(x)))
+    means = []
+    for l in range(AUTHORS):
+        m = np.flatnonzero(labels == l)
+        means.append(np.mean([S[i, j] for i in m for j in m if groups[i] != groups[j]]))
+    assert abs(e - (1 - np.mean(means))) < 1e-12
+    np.testing.assert_allclose(noise_corrected(*sums, 0.0, 0.9), author_scores(S, labels, groups, weights, AUTHORS), atol=1e-12)
+    got, plain = noise_corrected(*sums, e, 0.5), author_scores(S, labels, groups, weights, AUTHORS)
+    z = z_norm(plain, labels, fold)
+    for q in (0, 9, 33):
+        for l in range(AUTHORS):
+            m = np.flatnonzero((labels == l) & (groups != groups[q]))
+            w = weights[m]
+            length2 = w @ S[np.ix_(m, m)] @ w
+            assert abs(got[q, l] - w @ S[q, m] / np.sqrt(max(length2 - e * w.sum(), 0.5 * length2))) < 1e-10
+            others = plain[(fold != fold[q]) & (labels != l), l]
+            assert abs(z[q, l] - (plain[q, l] - others.mean()) / others.std()) < 1e-10
+
+
+def test_bm25_and_the_language_model_against_their_formulas():
+    _, labels, groups, weights = corpus(1)
+    D = np.random.default_rng(9).poisson(0.6, (len(labels), 40)).astype(float)
+    D[:, 0] += 1
+    C, n = sparse.csr_matrix(D), len(D)
+    df = (D > 0).sum(0)
+    idf, p = np.log1p((n - df + 0.5) / (df + 0.5)), D.sum(0) / D.sum()
+    average = np.mean([(weights[labels == l] @ D[labels == l]).sum() for l in range(AUTHORS)])
+    runs = [((k1, b, k3), bm25_artist(C, labels, groups, weights, AUTHORS, k1, b, k3)) for k1, b, k3 in ((1.2, 0.75, 8.0), (5.0, 1.0, 0.0), (2.0, 0.5, np.inf))]
+    lm = language_model(C, labels, groups, weights, AUTHORS, 30.0)
+    songs = bm25_songs(C, 1.2, 0.75, 8.0)
+    votes = {how: votes_of_songs(songs, labels, groups, weights, AUTHORS, how) for how in ("sum", "mean", "best")}
+    q, j, length = 3, 17, D.sum(1)
+    asked = 9 * D[q] / (8 + D[q]) * idf
+    assert abs(songs[q, j] - (asked * D[j] * 2.2 / (D[j] + 1.2 * (0.25 + 0.75 * length[j] / length.mean()))).sum()) < 1e-10
+    for q in (0, 9, 33):
+        for l in range(AUTHORS):
+            m = np.flatnonzero((labels == l) & (groups != groups[q]))
+            c = weights[m] @ D[m]
+            for (k1, b, k3), got in runs:
+                asked = D[q] if np.isinf(k3) else (k3 + 1) * D[q] / np.maximum(k3 + D[q], 1e-12)
+                want = (asked * idf * c * (k1 + 1) / (c + k1 * (1 - b + b * c.sum() / average))).sum()
+                assert abs(got[q, l] - want) < 1e-9
+            assert abs(lm[q, l] - (D[q] * np.log((c + 30.0 * p) / (c.sum() + 30.0) / p)).sum()) < 1e-9
+            for how, want in (("sum", weights[m] @ songs[q, m]), ("mean", weights[m] @ songs[q, m] / weights[m].sum()), ("best", songs[q, m].max())):
+                assert abs(votes[how][q, l] - want) < 1e-9
+
+
+# ------------------------------------------------------------------ catalogue size
+def test_three_numbers_and_the_two_curves_match_a_simulation():
+    rng = np.random.default_rng(2)
+    dimensions, c, a = 6000, 0.05, 0.03
+    size = np.repeat([4, 12, 40], 12)
+    labels = np.repeat(np.arange(len(size)), size)
+    shared, own = rng.normal(size=dimensions), rng.normal(size=(len(size), dimensions))
+    x = unit(np.sqrt(c) * shared + np.sqrt(a) * own[labels] + np.sqrt(1 - c - a) * rng.normal(size=(len(labels), dimensions)))
+    S, alone = x @ x.T, np.arange(len(labels))
+    got = three_numbers(S, labels, alone)
+    assert abs(got[0] - c) < 0.004 and abs(got[1] - a) < 0.006 and abs(sum(got) - 1) < 1e-12
+    scores = author_scores(S, labels, alone, np.ones(len(labels)), len(size))
+    for k in (4, 12, 40):
+        artists = np.flatnonzero(size == k)
+        q = np.flatnonzero(np.isin(labels, artists))
+        other = np.mean([scores[labels != l, l].mean() for l in artists])
+        assert abs(predicted(*got, k - 1)[0] / scores[q, labels[q]].mean() - 1) < 0.05
+        assert abs(predicted(*got, k)[1] / other - 1) < 0.05
+
+
+def test_a_ridge_classifier_is_the_plain_sum_of_the_credits():
+    x, labels, groups, weights = corpus(2)
+    K, n = x @ x.T, len(x)
+    M = np.linalg.inv(K + np.eye(n))
+    num, _, _ = author_sums(np.eye(n) - M, labels, groups, weights, AUTHORS)
+    alone = np.flatnonzero(np.bincount(groups)[groups] == 1)
+    for q in alone[::9]:
+        rest = np.flatnonzero(np.arange(n) != q)
+        targets = np.zeros((n, AUTHORS))
+        targets[np.arange(n), labels] = weights
+        coef = np.linalg.solve(x[rest].T @ x[rest] + np.eye(x.shape[1]), x[rest].T @ targets[rest])   # primal ridge regression
+        np.testing.assert_allclose(num[q] / M[q, q], x[q] @ coef, atol=1e-8)
+    keep = 1.0 / np.sqrt(1.0 - np.diag(M))                                # and dividing by the length gives the method
+    num, square, _ = author_sums(np.eye(n) - M, labels, groups, weights * keep, AUTHORS)
+    np.testing.assert_allclose(num * keep[:, None] / np.sqrt(square), author_scores(compete(K), labels, groups, weights, AUTHORS), atol=1e-8)
+
+
+def test_similarities_with_one_artist_move_together_when_the_artist_has_a_trait():
+    rng = np.random.default_rng(6)
+    labels, groups = np.repeat(np.arange(30), 10), np.arange(300)
+    trait = rng.normal(size=(300, 30))[:, labels]                         # how close text q is to artist l, whoever wrote q
+    for share in (0.0, 0.3):
+        S = np.sqrt(share) * trait + np.sqrt(1 - share) * rng.normal(size=(300, 300))
+        assert abs(move_together(S, labels, groups) - share) < 0.02
+        twice = np.r_[np.arange(300), np.arange(0, 300, 3)]               # near-copies of a third of the songs change nothing
+        assert abs(move_together(S[np.ix_(twice, twice)], labels[twice], groups[twice]) - move_together(S, labels, groups)) < 1e-12
+
+
+def test_the_log_odds_curve_finds_the_true_log_odds():
+    rng = np.random.default_rng(7)
+    labels, groups = np.repeat(np.arange(40), 15), np.arange(600)
+    same = labels[:, None] == labels[None, :]
+    S = rng.normal(size=(600, 600)) + 1.0 * same
+    S = np.triu(S, 1) + np.triu(S, 1).T
+    curve = log_odds_curve(S, labels, groups, np.arange(600), np.random.default_rng(0))
+    x = np.array([-0.5, 0.0, 0.5, 1.0, 1.5])
+    np.testing.assert_allclose(curve(x), x - 0.5, atol=0.35)              # N(1,1) against N(0,1): log-odds = x - 1/2
+
+
+def test_the_shrink_factor_is_one_for_independent_votes_and_a_half_for_votes_counted_twice():
+    rng = np.random.default_rng(3)
+    evidence = 1.5 * rng.normal(size=(20000, 8))
+    truth = (evidence + rng.gumbel(size=evidence.shape)).argmax(1)        # calibrated: P(author) = softmax(evidence)
+    assert abs(shrink_factor(evidence, truth) - 1.0) < 0.04
+    assert abs(shrink_factor(2 * evidence, truth) - 0.5) < 0.02
+
+
+def test_scores_with_hidden_songs_equal_a_corpus_without_them():
+    x, labels, groups, weights = corpus(2)
+    K, n = x @ x.T, len(x)
+    hiding, rng = HiddenTexts(crowd_inverse(K), 1.0, labels, groups, weights, AUTHORS), np.random.default_rng(4)
+    for q in (0, 1, 33, 70):
+        mine = np.flatnonzero((labels == labels[q]) & (np.arange(n) != q))
+        others = rng.permutation(mine[groups[mine] != groups[q]])
+        for k in (1, 3, len(others)):
+            known, hidden = others[:k], np.setdiff1d(mine, others[:k])
+            keep = np.setdiff1d(np.arange(n), hidden)
+            S, at = compete(K[np.ix_(keep, keep)]), {j: i for i, j in enumerate(keep)}
+            want = np.zeros(AUTHORS)
+            for l in range(AUTHORS):
+                m = known if l == labels[q] else np.flatnonzero((labels == l) & (groups != groups[q]))
+                w, r = np.ones(k) if l == labels[q] else weights[m], [at[j] for j in m]
+                want[l] = S[at[q], r] @ w / np.sqrt(w @ S[np.ix_(r, r)] @ w)
+            ratio = hiding.scores(q, labels[q], known, hidden) / want     # equal up to one factor of the query
+            np.testing.assert_allclose(ratio, ratio[0], rtol=1e-8)
+
+
+# ------------------------------------------------------------------ trained systems
+def test_ridge_classifiers_are_weighted_ridge_regression():
+    x, labels, groups, weights = corpus(1)
+    train, queries = np.arange(0, len(x), 2), np.arange(1, len(x), 2)
+    train = train[~((labels[train] == 3) & (np.arange(len(train)) % 2 == 0))]     # one artist with fewer texts
+    y, w = labels[train], weights[train]
+    mass = np.bincount(y, weights=w, minlength=AUTHORS)
+    for balance in ("none", "per artist", "against the rest"):
+        got, length = ridge_classifier(x @ x.T, labels, weights, AUTHORS, train, queries, 0.5, balance)
+        for l in range(AUTHORS):
+            c = {"none": w, "per artist": w / mass[y] * w.sum() / AUTHORS,
+                 "against the rest": np.where(y == l, w * (w.sum() - mass[l]) / mass[l], w)}[balance]
+            coef = np.linalg.solve(x[train].T @ (c[:, None] * x[train]) + 0.5 * np.eye(x.shape[1]), x[train].T @ (c * (y == l)))
+            np.testing.assert_allclose(got[:, l], x[queries] @ coef, atol=1e-7)
+            assert abs(length[l] - np.linalg.norm(coef)) < 1e-7
+
+
+def test_within_artist_whitening_divides_out_the_scatter_around_the_artists():
+    x, labels, groups, weights = corpus(1)
+    train = np.arange(0, len(x), 2)
+    y, w = labels[train], weights[train]
+    around = x[train] - np.stack([w[y == l] @ x[train][y == l] / w[y == l].sum() for l in range(AUTHORS)])[y]
+    scatter = around.T @ (w[:, None] * around)
+    for lam in (0.1, 3.0):
+        want = unit_diagonal(x @ np.linalg.inv(scatter / lam + np.eye(x.shape[1])) @ x.T)
+        np.testing.assert_allclose(within_artist_whitening(x @ x.T, labels, weights, train, lam), want, atol=1e-8)
+
+
+def test_logistic_regression_reaches_the_minimum():
+    x, labels, groups, weights = corpus(1)
+    keep = labels < 4
+    x, y, c = x[keep], labels[keep], weights[keep]
+    for C in (50.0, 1e4):
+        A, bias, length, steps = fit_logistic(x @ x.T, y, c, 4, C)
+        W = x.T @ A
+        u = x @ W + bias
+        P = np.exp(u - u.max(1, keepdims=True))
+        P /= P.sum(1, keepdims=True)
+        P[np.arange(len(y)), y] -= 1.0
+        gradient = x.T @ (c[:, None] * P) + W / C                         # zero at the minimum of the primal problem
+        assert np.abs(gradient).max() < 1e-4 and np.abs((c[:, None] * P).sum(0)).max() < 1e-4 and steps > 1
+        np.testing.assert_allclose(length, np.linalg.norm(W, axis=0), rtol=1e-6)
+
+
+def test_the_setting_is_chosen_separately_for_songs_and_for_artists():
+    tried = {0.1: {"songs": 0.3, "artists": 0.5}, 1.0: {"songs": 0.6, "artists": 0.4}, 10.0: {"songs": 0.5, "artists": 0.45}}
+    best, note = choose(tried, {0.1: 0, 1.0: 1, 10.0: 2})
+    assert best == {"songs": 1.0, "artists": 0.1} and note["first_or_last_of_its_grid"] == {"songs": False, "artists": True}
+
+
+def test_the_reader_uses_the_right_features():
+    x, labels, groups, weights = corpus(2)
+    K, train = {"a": x @ x.T}, np.flatnonzero(groups % 3 != 0)
+    for support in (np.ones(len(x), bool), groups % 3 != 0):
+        names, F, there = reader_features(K, labels, groups, weights, AUTHORS, train, support)
+        assert F.shape == (len(x), AUTHORS, 7) and there.all()
+        S = compete(x @ x.T)
+        curve = log_odds_curve(S, labels, groups, train, np.random.default_rng(20260825))
+        want = {name: np.zeros((len(x), AUTHORS)) for name in names}
+        for q in range(len(x)):
+            for l in range(AUTHORS):
+                m = np.flatnonzero((labels == l) & (groups != groups[q]) & support)
+                w, s = weights[m], np.sort(S[q, m])[::-1]
+                want["a: fair share, competition"][q, l] = w @ S[q, m] / np.sqrt(w @ S[np.ix_(m, m)] @ w)
+                want["a: fair share, cosine"][q, l] = cosine(x[q], w @ x[m])
+                want["a: sum"][q, l] = w @ S[q, m]
+                want["a: votes added up"][q, l] = w @ curve(S[q, m])
+                want["a: nearest song"][q, l], want["a: nearest three"][q, l] = s[0], s[:3].mean()
+                want["log of the number of songs"][q, l] = np.log(w.sum())
+        for k, name in enumerate(names):
+            u = want[name] if name.startswith("log") else zscore_rows(want[name])
+            np.testing.assert_allclose(F[:, :, k], u, atol=2e-4, err_msg=name)
+    rng = np.random.default_rng(8)                                        # a planted weight is found again
+    X = rng.normal(size=(3000, 6, 2))
+    u = X @ np.array([1.5, -0.5]) + rng.gumbel(size=(3000, 6))
+    b = fit_reader(X, np.ones((3000, 6), bool), u.argmax(1), np.ones(3000))
+    np.testing.assert_allclose(b, [1.5, -0.5], atol=0.15)
+
+
+def test_feature_sampling_with_all_features_is_the_cosine_and_votes_add_up():
+    x, labels, groups, weights = corpus(1)
+    X = sparse.csr_matrix(np.maximum(x, 0))
+    train, queries = np.arange(0, len(x), 2), np.arange(1, len(x), 2)
+    everything = feature_sampling(X, labels, weights, AUTHORS, train, queries, 1.01, np.random.default_rng(0))      # every feature, 100 times
+    profile = np.stack([weights[m] @ np.maximum(x, 0)[m] for m in (train[labels[train] == l] for l in range(AUTHORS))])
+    plain = np.maximum(x, 0)[queries] @ profile.T / np.linalg.norm(profile, axis=1)
+    assert np.array_equal(everything.argmax(1), plain.argmax(1))
+    some = np.floor(feature_sampling(X, labels, weights, AUTHORS, train, queries, 0.3, np.random.default_rng(0)))
+    assert np.all(some.sum(1) == 100) and np.any(some.max(1) < 100)
+    rng, votes = np.random.default_rng(0), np.zeros((len(queries), AUTHORS), int)
+    for _ in range(100):                                                  # the same draws, written out
+        pick = np.flatnonzero(rng.random(X.shape[1]) < 0.3)
+        a, b = np.maximum(x, 0)[queries][:, pick], profile[:, pick]
+        votes[np.arange(len(queries)), (a @ (b / np.linalg.norm(b, axis=1, keepdims=True)).T).argmax(1)] += 1
+    assert np.array_equal(some.astype(int), votes)
+
+
+def test_support_vector_machines_with_and_without_balance():
+    from discriminative_baseline_v3 import make_estimator
+    x, labels, groups, weights = corpus(1)
+    keep = labels < 3
+    weights = weights[keep] * np.random.default_rng(2).uniform(0.5, 1.0, keep.sum())      # unequal weights
+    for balanced in (True, False):
+        coef, bias = fit_svm(x[keep], labels[keep], weights, 3, 1.0, balanced, 1)
+        for l in range(3):
+            y, w = (labels[keep] == l).astype(int), weights.copy()
+            if balanced:
+                w[y == 1] *= weights.sum() / 2 / weights[y == 1].sum()
+                w[y == 0] *= weights.sum() / 2 / weights[y == 0].sum()
+                assert abs(w[y == 1].sum() - w[y == 0].sum()) < 1e-9
+            m = make_estimator("linear_svc", 1.0).fit(x[keep], y, sample_weight=w)
+            np.testing.assert_allclose(coef[l], m.coef_.ravel(), atol=1e-6)
+            assert abs(bias[l] - m.intercept_[0]) < 1e-6
+
+
+# ------------------------------------------------------------------ comparisons
+def test_a_difference_counts_only_if_songs_and_artists_agree():
+    rng = np.random.default_rng(5)
+    labels = np.r_[np.repeat(np.arange(4), 100), np.repeat(np.arange(4, 40), 5)]
+    groups, base = np.arange(len(labels)), rng.uniform(0.2, 0.4, len(labels))
+    everyone, few = base + 0.1 + rng.normal(0, 0.05, len(labels)), base + np.where(labels < 4, 0.2, -0.02) + rng.normal(0, 0.05, len(labels))
+    rows = compare({"base": base, "everyone": everyone, "few": few}, [("everyone", "base"), ("few", "base")], groups, np.ones(len(labels), bool), labels, 40)
+    assert above(rows[0]) and rows[0]["ci95"][0] > 0.09 and rows[0]["artists_better"] >= 38
+    assert rows[1]["ci95"][0] > 0 and not above(rows[1]) and rows[1]["artist_mean_difference"] < 0.02
+    gain = extra_gain_of_small_catalogues(base + np.where(labels < 4, 0.1, 0.3), base, labels, np.ones(len(labels), bool), 40, np.bincount(labels) < 20)
+    assert abs(gain["difference"] - 0.2) < 1e-9 and gain["ci95"][0] > 0.19
+
+
+# ------------------------------------------------------------------ vectors, passages, guests
+def test_long_stanzas_are_read_in_pieces():
+    class Letters:                                                         # one token per letter
+        def __call__(self, text, **_):
+            return {"offset_mapping": [(i, i + 1) for i, c in enumerate(text) if c != " "]}
+    assert pieces(Letters(), "ab cd efg", 3) == [("ab c", 3), ("d ef", 3), ("g", 1)] and pieces(Letters(), "abc", 3) == [("abc", 3)]
+    seen = []
+
+    def encode(texts):
+        seen.extend(texts)
+        return np.array([[1.0, 0.0] if "a" in t else [0.0, 1.0] for t in texts])
+    vectors, cut = read_all(encode, Letters(), ["aaa", "bbba", "aab"], 3)
+    assert cut == 1 and seen == ["aaa", "bbb", "a", "aab"]
+    np.testing.assert_allclose(vectors, [[1, 0], np.array([1, 3]) / 10 ** 0.5, [1, 0]])      # weighted by length
+
+
+def test_nothing_is_left_out_that_two_texts_share():
+    X, v = word_vectors(["天 地", "天 人", "人 你"])
+    assert set(v.get_feature_names_out()) == {"天", "人"}
+    X, v = character_vectors(["天 地 only", "天 人 twice", "人 twice"])
+    names = set(v.get_feature_names_out())
+    assert "天" in names and "twi" in names and "地" not in names
+    np.testing.assert_allclose(np.asarray(X.multiply(X).sum(1)).ravel(), 1.0, atol=1e-6)
+
+
+def test_a_song_is_the_mean_of_its_unit_length_stanzas():
+    v = np.array([[3.0, 0.0], [0.0, 1.0], [0.0, 5.0]])
+    np.testing.assert_allclose(song_means(v, np.array([0, 0, 1]), 2), [[2 ** -0.5, 2 ** -0.5], [0, 1]])
+
+
+def test_shared_passages_and_the_average_without_them():
+    assert units("i don t know你好yeah") == ["i", "don", "t", "know", "你", "好", "yeah"]
+    a, b, c = "今天天气很好我们一起去山上看月亮吧", "他说今天天气很好我们一起后来就走了", "今天天气很好我们完全不同的一句话"
+    assert np.array_equal(shared_passages([a, b, c]), np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]], bool))
+    assert not shared_passages([a, b, c], run=11).any()
+    x, labels, groups, weights = corpus(2)
+    S, n = x @ x.T, len(x)
+    none = np.zeros((n, n), bool)
+    np.testing.assert_allclose(average_without(S, none, labels, groups, weights, AUTHORS, np.arange(n)),
+                               author_scores(S, labels, groups, weights, AUTHORS), atol=1e-10)
+    barred = np.random.default_rng(5).random((n, n)) < 0.3
+    got = average_without(S, barred, labels, groups, weights, AUTHORS, np.arange(5))
+    for q in range(5):
+        for l in range(AUTHORS):
+            m = np.flatnonzero((labels == l) & (groups != groups[q]) & ~barred[q])
+            assert abs(got[q, l] - cosine(x[q], weights[m] @ x[m])) < 1e-10 if len(m) else np.isneginf(got[q, l])
+
+
+def test_guests_in_titles():
+    for title in ("某某 feat. X", "某某feat.X", "某某 (ft X)", "A & B", "甲、乙", "a x b", "featuring me"):
+        assert GUEST.search(title), title
+    for title in ("feature", "after", "left", "extra", "某某", "xx"):
+        assert not GUEST.search(title), title
+
+
+# ------------------------------------------------------------------ anatomy
+def test_the_share_of_variance_between_artists():
+    rng = np.random.default_rng(4)
+    labels = np.repeat(np.arange(300), 8)
+    value = rng.normal(size=300)[labels] * np.sqrt(0.3) + rng.normal(size=len(labels)) * np.sqrt(0.7)
+    assert abs(between_share(value, labels, np.arange(len(labels))) - 0.3) < 0.05
+    assert between_share(rng.normal(size=len(labels)), labels, np.arange(len(labels))) < 0.03
+
+
+def test_reciprocal_ranks_share_ties():
+    np.testing.assert_allclose(reciprocal_ranks(np.array([[3.0, 2.0, 1.0], [1.0, 1.0, 0.0], [0.0, 5.0, 9.0]]), np.array([0, 0, 0])), [1, 1 / 1.5, 1 / 3])
+    try:
+        reciprocal_ranks(np.array([[np.nan, 0.2]]), np.array([0]))
+    except ValueError:
+        return
+    raise AssertionError("a missing score went unnoticed")
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print("ok", name)

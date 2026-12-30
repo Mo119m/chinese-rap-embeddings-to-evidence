@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Do other rules that need no training do as well, what crowd does the competition need, and does the ridge matter?
+
+Runs after src/competing_exemplars_v3.py and changes nothing in the method. Every setting of another rule gets its best
+value on fold 0 (the development songs), the rule is then scored on folds 1-4; the method keeps ridge 1. Where the best
+value is the first or the last of its grid, the JSON says so.
+
+PART 1, OTHER RULES, in words, characters and meaning. Write K = U diag(v) U' with one strength v per pattern
+shared by the corpus. Most corrections of the similarity replace v by f(v) and take the cosine:
+  average song subtracted
+  strongest patterns dropped           f = 0 for the first k (as all-but-the-top, Mu and Viswanath 2018, without its centring)
+  strongest patterns only              f = v for the first r, 0 for the rest (latent semantic analysis)
+  strongest patterns only, whitened    f = 1 for the first r, 0 for the rest; the more patterns are kept, the closer
+                                       this comes to Argamon's Rotated Delta, whitening without a ridge
+  power                                f = v^p
+  competition                          f = v / (v + 1)
+  each feature on its own              not of this form: every word, run or coordinate is divided by the square root of its
+                                       own strength plus 1, the correction without the patterns
+  partial correlation                  -M_ij / sqrt(M_ii M_jj) with M = (K + I)^-1, the textbook scaling
+Corrections of an artist's score, the first two meant for hubness, the other two for the size of a catalogue
+(src/text_baselines_v3.py): CSLS, mutual proximity, Z-norm, noise-corrected average. The last two are also applied after the
+competition, to see whether it leaves them anything to do.
+For words, on relative frequencies or counts:
+  Cosine Delta                         every word standardised, the m most frequent words (Smith and Aldridge 2011)
+  Cosine Delta, then competition       the songs compete under Cosine Delta
+  correspondence analysis              r strongest dimensions, exponent a (Qi et al. 2023); also followed by the competition
+  JGAAP Mahalanobis                    distance to the average song under the inverse covariance of the relative
+                                       frequencies of m words, 0.00001 added to the diagonal, as in the JGAAP program
+  BM25, language model                 three rules of text retrieval, see src/text_baselines_v3.py
+JOINED adds words, characters and meaning, all three under the same rule.
+
+PART 2, THE CROWD. (a) How many songs does it take: random crowds of 250 to 4,000 songs, five draws each. (b) Must
+the crowd contain the candidates: the artists are split in two halves, songs of one half are attributed among the
+artists of that half, and the crowd is made of the other half's songs only, after removing every song whose leakage
+group touches the first half; five splits.
+
+PART 3, THE RIDGE. MRR for ridges from 0.03 to 100, as description; the ridge was fixed at 1 beforehand.
+
+READING RULES, fixed before the run.
+ C1 On folds 1-4 the competition is called better than a rule only where both intervals of the difference, over songs and
+    over artists, are above zero, worse where both are below zero, level where both lie within 0.01 of zero; everything else
+    is called not separated.
+ C2 the crowd need not contain the candidates if, averaged over the five splits, the gain with the other half's
+    songs is at least half of the gain with every song.
+
+    CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_controls_v3.py --private-root <root>
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy import linalg, sparse
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from competing_exemplars import (  # noqa: E402
+    author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, unit_diagonal, zscore_rows)
+from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, above, compare, cosines, encoder_vectors, load_spaces, summary  # noqa: E402
+from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
+from hubness_and_centrality_v3 import csls, mutual_proximity  # noqa: E402
+from identity_probe_v2 import SEED  # noqa: E402
+from text_baselines_v3 import (  # noqa: E402
+    bm25_artist, bm25_songs, language_model, noise_corrected, own_part_of_a_song, votes_of_songs, z_norm)
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
+OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_controls.json"
+DROP, KEEP = (1, 3, 10, 30, 100, 300), (128, 256, 512, 768, 1024, 2048, 4096, 6000, None)      # None: all there are
+POWER, NEIGHBOURS, TAKEN_OFF = (0.01, 0.03, 0.1, 0.25, 0.5, 0.75), (3, 10, 30, 100, 200), (0.25, 0.5, 0.75, 0.9)
+EXPONENT, CA_KEEP = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0), (128, 512, 2048, 4096, None)
+DELTA_WORDS = (100, 300, 1000, 3000, 10000, None)
+JGAAP_RIDGE = 1e-5
+BM25_ARTIST = [(k1, b, k3) for k1 in (1.0, 2.0, 5.0, 10.0, 20.0, 50.0) for b in (0.5, 0.75, 1.0) for k3 in (0.0, 1.0, np.inf)]
+BM25_SONG = [(k1, b, k3) for k1 in (0.5, 1.2, 3.0, 10.0) for b in (0.0, 0.5, 1.0) for k3 in (0.0, 1.0, np.inf)]
+MU = (10.0, 30.0, 100.0, 300.0, 1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6, 3e6)
+MARGIN = 0.01
+CROWDS, DRAWS, SPLITS = (250, 500, 1000, 2000, 4000), 5, 5
+RIDGES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
+
+
+# ------------------------------------------------------------------ patterns
+def patterns(K):
+    """Eigen-decomposition, strongest pattern first; on the GPU when there is one."""
+    try:
+        import torch
+        if not torch.cuda.is_available():
+            raise ImportError
+        v, U = torch.linalg.eigh(torch.tensor(K, device="cuda", dtype=torch.float64))
+        v, U = v.cpu().numpy(), U.cpu().numpy()
+        torch.cuda.empty_cache()
+    except (ImportError, RuntimeError):
+        v, U = linalg.eigh(K, check_finite=False)
+    return np.maximum(v[::-1], 0.0), U[:, ::-1]
+
+
+def rebuilt(v, U, f):
+    keep = f > 0
+    return unit_diagonal((U[:, keep] * f[keep]) @ U[:, keep].T)
+
+
+def each_feature_on_its_own(X):
+    """Cosine after dividing every column by sqrt(its strength + 1): the ridge without what columns have in common."""
+    strength = np.asarray(X.multiply(X).sum(0)).ravel() if sparse.issparse(X) else (X ** 2).sum(0)
+    scale = 1.0 / np.sqrt(strength + 1.0)
+    return unit_diagonal(cosines(X @ sparse.diags(scale) if sparse.issparse(X) else X * scale))
+
+
+def partial_correlation(K):
+    M = crowd_inverse(K)
+    d = np.sqrt(np.diag(M))
+    P = -M / d[:, None] / d[None, :]
+    P[np.diag_indices_from(P)] = 1.0
+    return P
+
+
+# ------------------------------------------------------------------ word counts
+def word_counts(folder: Path):
+    """Counts of every word in every song as sung, written together with the similarity matrices."""
+    return sparse.load_npz(folder / "counts_words.npz").tocsr().astype(np.float64)
+
+
+def shared_words(counts):
+    return np.flatnonzero(np.asarray((counts > 0).sum(0)).ravel() >= 2)
+
+
+def cosine_delta(counts, m):
+    """Cosine similarity of word-by-word standardised relative frequencies, the m most frequent words
+    (m = None: every word used in at least two songs)."""
+    total = np.asarray(counts.sum(1)).ravel()
+    pick = shared_words(counts) if m is None else np.argsort(-np.asarray(counts.sum(0)).ravel(), kind="stable")[:m]
+    X = (sparse.diags(1.0 / total) @ counts).tocsr()[:, pick]
+    mean = np.asarray(X.mean(0)).ravel()
+    sd = np.sqrt(np.maximum(np.asarray(X.multiply(X).mean(0)).ravel() - mean ** 2, 1e-18))
+    Z = (X @ sparse.diags(1.0 / sd)).tocsr()
+    m0 = mean / sd
+    side = np.asarray(Z @ m0).ravel()
+    return unit_diagonal(np.asarray((Z @ Z.T).todense()) - side[:, None] - side[None, :] + float(m0 @ m0))
+
+
+def correspondence(counts):
+    """Row side of a correspondence analysis: D_r^-1/2 (P - r c') D_c^-1/2 times its transpose, and its patterns.
+    The cosine between two songs does not depend on the row scale, so f(v) = v^a gives exponent a."""
+    N = counts[:, shared_words(counts)]
+    P = N / N.sum()
+    r, c = np.asarray(P.sum(1)).ravel(), np.asarray(P.sum(0)).ravel()
+    E = (sparse.diags(1.0 / np.sqrt(r)) @ P @ sparse.diags(1.0 / np.sqrt(c))).tocsr()
+    return patterns(np.asarray((E @ E.T).todense()) - np.sqrt(r)[:, None] * np.sqrt(r)[None, :])
+
+
+def jgaap_mahalanobis(counts, labels, groups, weights, label_count, m=None, queries=None):
+    """Minus the squared Mahalanobis distance to an artist's average song. Covariance of the relative frequencies of the m
+    most frequent words (m = None: every word used in at least two songs) over all songs divided by (words - 1), 0.00001 on
+    its diagonal; computed song by song instead of word by word."""
+    pick = shared_words(counts) if m is None else np.argsort(-np.asarray(counts.sum(0)).ravel(), kind="stable")[:m]
+    X = (sparse.diags(1.0 / np.asarray(counts.sum(1)).ravel()) @ counts).tocsr()[:, pick]
+    G = np.asarray((X @ X.T).todense())
+    G = (G - G.mean(0)[None, :] - G.mean(1)[:, None] + G.mean()) / (len(pick) - 1)
+    B = np.eye(len(G)) - JGAAP_RIDGE * crowd_inverse(G, JGAAP_RIDGE)
+    credit, square, count = author_sums(B, labels, groups, weights, label_count, queries)
+    own = np.diag(B) if queries is None else np.diag(B)[queries]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = -(own[:, None] - 2.0 * credit / count + square / count ** 2)
+    out[count < 1e-9] = -np.inf
+    return out
+
+
+def show(block, chosen):
+    for rule, x in block["systems"].items():
+        row = next((r for r in block["competition_minus"] if r["minus"] == rule), None)
+        print(f"   {rule:44s} {x['mrr']:.4f}  artists {x['artist_mean_mrr']:.4f}  <20 {x['mrr_artists_with_fewer_than_20_songs']:.4f}"
+              + (f"   competition minus it {row['mrr_difference']:+.4f} {row['ci95']}  artists {row['artist_mean_difference']:+.4f} {row['artist_mean_ci95']}" if row else "")
+              + (f"   {chosen[rule]['setting']}" + (" (end of the grid)" if chosen[rule].get("first_or_last_of_its_grid") else "") if rule in chosen else ""), flush=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--private-root", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=OUT)
+    args = parser.parse_args()
+    started = time.time()
+    root = args.private_root.resolve()
+    d, K, folder = load_spaces(root)
+    li, gi, w, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
+    n = len(li)
+    confirm, develop = fold != DEVELOPMENT_FOLD, fold == DEVELOPMENT_FOLD
+    small = np.bincount(li, minlength=L)[li] < 20
+
+    def scored(S):
+        return author_scores(S, li, gi, w, L)
+
+    def development(scores):
+        return float(reciprocal_ranks(scores[develop], li[develop]).mean())
+
+    def tuned(options, open_ended=True):
+        """options: setting -> function giving the scores; the best on fold 0 is kept. Returns the scores and what was seen."""
+        best, seen, kept = -1.0, {}, None
+        for setting, make in options.items():
+            scores = make()
+            seen[str(setting)] = round(development(scores), 4)
+            if development(scores) > best:
+                best, kept = development(scores), (setting, scores)
+        note = {"setting": kept[0], "development_mrr": seen}
+        if open_ended:
+            note["first_or_last_of_its_grid"] = kept[0] in (list(options)[0], list(options)[-1])
+        return kept[1], note
+
+    # ---------------------------------------------------------------- part 1
+    results, ridge, by_rule = {}, {}, {}
+    order = np.arange(n)
+    for space in SPACES:
+        chosen = {}
+        S = compete(K[space])
+        scores = {"cosine": scored(K[space]), "competition": scored(S)}
+        v, U = patterns(K[space])
+        rank = int((v > 1e-6 * v[0]).sum())
+        scores["average song subtracted"] = scored(unit_diagonal(
+            K[space] - K[space].mean(0)[None, :] - K[space].mean(1)[:, None] + K[space].mean()))
+        kept = {(r or "all"): min(r or rank, rank) for r in KEEP if r is None or r < rank}
+        families = {
+            "strongest patterns dropped": {k: np.where(order < k, 0.0, v) for k in DROP},
+            "strongest patterns only": {k: np.where(order < r, v, 0.0) for k, r in kept.items()},
+            "strongest patterns only, whitened": {k: (order < r).astype(float) for k, r in kept.items()},
+            "power": {p: np.where(order < rank, np.maximum(v, 1e-12) ** p, 0.0) for p in POWER}}
+        for family, options in families.items():
+            scores[family], chosen[family] = tuned({k: (lambda f=f: scored(rebuilt(v, U, f))) for k, f in options.items()})
+        scores["each feature on its own"] = scored(each_feature_on_its_own(
+            encoder_vectors(folder) if space == "meaning" else sparse.load_npz(folder / f"X_{space}.npz").astype(np.float64)))
+        scores["partial correlation"] = scored(partial_correlation(K[space]))
+        scores["CSLS"], chosen["CSLS"] = tuned({k: (lambda k=k: csls(scores["cosine"], order, k)) for k in NEIGHBOURS})
+        scores["mutual proximity"] = mutual_proximity(scores["cosine"])
+        for name, A in (("", K[space]), ("competition, then ", S)):
+            sums, own = author_sums(A, li, gi, w, L), own_part_of_a_song(A, li, gi, np.flatnonzero(develop))
+            scores[name + "Z-norm"] = z_norm(scores["competition" if name else "cosine"], li, fold)
+            scores[name + "noise-corrected average"], chosen[name + "noise-corrected average"] = tuned(
+                {t: (lambda t=t: noise_corrected(*sums, own, t)) for t in TAKEN_OFF})
+        ridge[space] = {}
+        for lam in RIDGES:
+            r = reciprocal_ranks(scored(rebuilt(v, U, v / (v + lam))), li)
+            ridge[space][f"{lam:g}"] = {"development": round(float(r[develop].mean()), 4), "confirmation": round(float(r[confirm].mean()), 4)}
+        strongest, above_one = [round(float(x), 1) for x in v[:5]], int((v > 1).sum())
+        del U, S
+        for rule, x in scores.items():
+            by_rule.setdefault(rule, {})[space] = zscore_rows(x).astype(np.float32)
+        if space == "words":
+            counts = word_counts(folder)
+            scores["Cosine Delta"], chosen["Cosine Delta"] = tuned({m or "all": (lambda m=m: scored(cosine_delta(counts, m))) for m in DELTA_WORDS})
+            scores["Cosine Delta, then competition"], chosen["Cosine Delta, then competition"] = tuned(
+                {m or "all": (lambda m=m: scored(compete(cosine_delta(counts, m)))) for m in DELTA_WORDS})
+            cv, cU = correspondence(counts)
+            crank = int((cv > 1e-9 * cv[0]).sum())
+            grid = {f"{r or 'all'} dimensions, exponent {a:g}": np.where(order < min(r or crank, crank), np.maximum(cv, 1e-15) ** a, 0.0)
+                    for r in CA_KEEP for a in EXPONENT}
+            scores["correspondence analysis"], chosen["correspondence analysis"] = tuned(
+                {k: (lambda f=f: scored(rebuilt(cv, cU, f))) for k, f in grid.items()}, open_ended=False)
+            scores["correspondence analysis, then competition"] = scored(compete(rebuilt(cv, cU, np.where(order < crank, cv, 0.0))))
+            del cU
+            scores["JGAAP Mahalanobis"], chosen["JGAAP Mahalanobis"] = tuned(
+                {m or "all": (lambda m=m: jgaap_mahalanobis(counts, li, gi, w, L, m)) for m in DELTA_WORDS})
+            print(f"   counts up to JGAAP done, {time.time() - started:.0f}s", flush=True)
+            scores["BM25, an artist as one text"], chosen["BM25, an artist as one text"] = tuned(
+                {f"k1 {a:g}, b {b:g}, k3 {c:g}": (lambda a=a, b=b, c=c: bm25_artist(counts, li, gi, w, L, a, b, c)) for a, b, c in BM25_ARTIST}, open_ended=False)
+            grid = {}
+            for a, b, c in BM25_SONG:
+                B = bm25_songs(counts, a, b, c)
+                grid |= {f"k1 {a:g}, b {b:g}, k3 {c:g}, {how}": votes_of_songs(B, li, gi, w, L, how) for how in ("sum", "mean", "best")}
+            scores["BM25, song by song"], chosen["BM25, song by song"] = tuned({k: (lambda x=x: x) for k, x in grid.items()}, open_ended=False)
+            del grid, B
+            scores["language model"], chosen["language model"] = tuned({mu: (lambda mu=mu: language_model(counts, li, gi, w, L, mu)) for mu in MU})
+        rr = {s: reciprocal_ranks(x, li) for s, x in scores.items()}
+        results[space] = {"settings_chosen_on_fold_0": chosen, "strongest_patterns": strongest,
+                          "patterns_stronger_than_one": above_one, "rank": rank,
+                          "systems": {s: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for s, x in rr.items()},
+                          "competition_minus": compare(rr, [("competition", s) for s in rr if s != "competition"], gi, confirm, li, L)}
+        print(f"\n{space}   {time.time() - started:.0f}s", flush=True)
+        show(results[space], chosen)
+        print("   ridge", json.dumps(ridge[space]), flush=True)
+    rr = {rule: reciprocal_ranks(sum(parts[s].astype(np.float64) for s in SPACES), li) for rule, parts in by_rule.items()}
+    results["joined"] = {"systems": {s: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for s, x in rr.items()},
+                         "competition_minus": compare(rr, [("competition", s) for s in rr if s != "competition"], gi, confirm, li, L)}
+    print("\njoined", flush=True)
+    show(results["joined"], {})
+
+    # ---------------------------------------------------------------- part 2
+    rng = np.random.default_rng(SEED)
+    crowd = {}
+    for space in ("words", "meaning"):
+        sizes = {}
+        for m in [m for m in CROWDS if m < n]:
+            vals = [float(reciprocal_ranks(scored(compete_with_crowd(K[space], np.sort(rng.choice(n, m, replace=False)))), li)[confirm].mean())
+                    for _ in range(DRAWS)]
+            sizes[str(m)] = {"mean": round(float(np.mean(vals)), 4), "lowest": round(min(vals), 4), "highest": round(max(vals), 4)}
+        splits = []
+        for _ in range(SPLITS):
+            inside = np.zeros(L, bool)
+            inside[rng.permutation(L)[:L // 2]] = True
+            mine = inside[li]
+            touched = np.zeros(int(gi.max()) + 1, bool)
+            touched[gi[mine]] = True
+            other = np.flatnonzero(~mine & ~touched[gi])
+            q = np.flatnonzero(mine & confirm)
+
+            def among(S):
+                s = author_scores(S, li, gi, w, L, queries=q)
+                s[:, ~inside] = -np.inf
+                return float(reciprocal_ranks(s, li[q]).mean())
+            splits.append({"queries": int(len(q)), "crowd_songs": int(len(other)), "cosine": among(K[space]),
+                           "crowd_without_any_candidate": among(compete_with_crowd(K[space], other)),
+                           "crowd_of_all_songs": among(compete(K[space]))})
+        mean = {k: round(float(np.mean([s[k] for s in splits])), 4) for k in ("cosine", "crowd_without_any_candidate", "crowd_of_all_songs")}
+        share = (mean["crowd_without_any_candidate"] - mean["cosine"]) / (mean["crowd_of_all_songs"] - mean["cosine"])
+        crowd[space] = {"random_crowds_five_draws": sizes, "candidates_absent_five_splits": {
+            "mean_mrr_among_half_of_the_artists": mean, "share_of_the_gain_kept": round(float(share), 3),
+            "gain_by_split": [round(s["crowd_without_any_candidate"] - s["cosine"], 4) for s in splits],
+            "crowd_songs": [s["crowd_songs"] for s in splits]}}
+        print(space, json.dumps(crowd[space]), flush=True)
+
+    def named(test):
+        return {s: [r["minus"] for r in results[s]["competition_minus"] if test(r)] for s in results}
+
+    def word(row):
+        low, high = min(row["ci95"][0], row["artist_mean_ci95"][0]), max(row["ci95"][1], row["artist_mean_ci95"][1])
+        return "better" if above(row) else "worse" if high < 0 else "level" if low > -MARGIN and high < MARGIN else "not separated"
+    payload = {"arm": "competing exemplars: other corrections, the crowd and the ridge",
+               "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
+               "queries": {"development_fold_0": int(develop.sum()), "confirmation_folds_1_to_4": int(confirm.sum())},
+               "other_corrections": results, "ridge_curve": ridge, "crowd": crowd,
+               "margin": MARGIN,
+               "verdict": {"C1_competition_better_than": named(lambda r: word(r) == "better"), "C1_worse_than": named(lambda r: word(r) == "worse"),
+                           "C1_level_with": named(lambda r: word(r) == "level"), "C1_not_separated_from": named(lambda r: word(r) == "not separated"),
+                           "C2_crowd_without_candidates_keeps_half_the_gain": {
+                               s: crowd[s]["candidates_absent_five_splits"]["share_of_the_gain_kept"] >= 0.5 for s in crowd}},
+               "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
+               "minutes": round((time.time() - started) / 60, 2)}
+    args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    print(json.dumps(payload["verdict"], indent=1, ensure_ascii=False))
+    print(f"wrote {args.out.name} in {payload['minutes']} min")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
