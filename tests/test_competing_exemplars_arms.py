@@ -27,7 +27,7 @@ from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, arti
 from competing_exemplars_robustness_v3 import GUEST, average_without, shared_passages, units, without_the_closest  # noqa: E402
 from competing_exemplars_size_v3 import log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
 from competing_exemplars_trained_v3 import (  # noqa: E402
-    choose, feature_sampling, fit_logistic, fit_reader, fit_svm, reader_features, ridge_classifier, within_artist_whitening)
+    choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
 from competing_exemplars_v3 import above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors  # noqa: E402
 from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from test_competing_exemplars import corpus, unit  # noqa: E402
@@ -432,6 +432,30 @@ def test_support_vector_machines_with_and_without_balance():
             m = make_estimator("linear_svc", 1.0).fit(x[keep], y, sample_weight=w)
             np.testing.assert_allclose(coef[l], m.coef_.ravel(), atol=1e-6)
             assert abs(bias[l] - m.intercept_[0]) < 1e-6
+
+
+def test_support_vector_machines_on_similarities_are_the_same_classifiers():
+    from sklearn.svm import LinearSVC
+    rng = np.random.default_rng(1)
+    n, label_count = 200, 9                                                                # the last artist has no text
+    y = np.r_[np.arange(8), rng.choice(8, n - 8, p=[.3, .2, .1, .1, .1, .1, .05, .05])]
+    centre = rng.normal(size=(8, 400)) * .35
+    X, Q = unit(rng.normal(size=(n, 400)) + centre[y] + 1.0), unit(rng.normal(size=(30, 400)) + centre[rng.integers(0, 8, 30)] + 1.0)
+    w = 1.0 / rng.integers(1, 4, n)
+    for C in (0.01, 1.0, 100.0):
+        for balanced in (False, True):
+            A, bias, length = fit_svm_on_similarities(X @ X.T, y, w, label_count, C, balanced)
+            score = Q @ X.T @ A + bias
+            for l in range(8):
+                target = (y == l).astype(int)
+                share = w * np.where(target == 1, w.sum() / 2 / w[y == l].sum(), w.sum() / 2 / w[y != l].sum()) if balanced else w
+                m = LinearSVC(dual=False, tol=1e-9, C=C, max_iter=100000).fit(X, target, sample_weight=share)
+                np.testing.assert_allclose(score[:, l], m.decision_function(Q), atol=1e-5)
+                assert abs(length[l] - np.linalg.norm(m.coef_)) < 1e-5
+            assert np.isneginf(score[:, 8]).all()
+    coef, bias = fit_svm(X, y, w, label_count, 1.0, True, 1)
+    assert np.isneginf((Q @ coef.T + bias)[:, 8]).all()
+    assert np.isneginf(ridge_classifier(np.vstack([X, Q]) @ np.vstack([X, Q]).T, np.r_[y, np.zeros(30, int)], np.r_[w, np.ones(30)], label_count, np.arange(n), n + np.arange(30), 1.0)[0][:, 8]).all()
 
 
 # ------------------------------------------------------------------ comparisons

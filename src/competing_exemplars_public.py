@@ -53,7 +53,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import (  # noqa: E402
     author_scores, author_sums, compete, compete_with_crowd, reciprocal_ranks, unit_diagonal, zscore_rows)
-from competing_exemplars_trained_v3 import AIMS, by_aim, choose, fit_svm, ridge_classifier  # noqa: E402
+from competing_exemplars_trained_v3 import AIMS, by_aim, choose, fit_svm, fit_svm_on_similarities, ridge_classifier  # noqa: E402
 from competing_exemplars_v3 import (  # noqa: E402
     REPLICATES, above, artist_means, character_vectors, compare, cosines, into_words, word_vectors)
 from lyrics_as_sung_v3 import digest, fold as one_form, plain, run_together  # noqa: E402
@@ -87,11 +87,11 @@ def published_news(root: Path, as_published: bool):
             np.asarray([f.startswith("C50train/") for _, _, f in found]))
 
 
-def embed(root: Path) -> int:
+def embed(root: Path, only) -> int:
     from embed_as_sung_v3 import ENCODERS, MARGIN, load_encoder, read_all
-    todo = {name: collection(root, name)["texts"] for name in FILES}
-    todo["news as published"] = published_news(root, True)[0]
-    todo["news divided"] = published_news(root, False)[0]
+    make = {name: lambda name=name: collection(root, name)["texts"] for name in FILES} | {
+        "news as published": lambda: published_news(root, True)[0], "news divided": lambda: published_news(root, False)[0]}
+    todo = {name: read() for name, read in make.items() if not only or name in only}
     encode, tokenizer, info = load_encoder("bge-m3")
     for name, texts in todo.items():
         t = time.time()
@@ -191,7 +191,10 @@ def trained(X, K, S, c, queries, support, develop, jobs, clock):
         s[train] = True
         return s
 
-    def svm(train, q, setting):
+    def svm(train, q, setting):                                              # the same classifiers either way; the quicker one
+        if X.nnz / X.shape[0] > len(train) / 20:
+            A, bias, _ = fit_svm_on_similarities(K[np.ix_(train, train)], labels[train], weights[train], L, setting[0], setting[1] == "balanced")
+            return K[np.ix_(q, train)] @ A + bias
         coef, bias = fit_svm(X[train], labels[train], weights[train], L, setting[0], setting[1] == "balanced", jobs)
         return np.asarray(X[q] @ coef.T) + bias
     out["competition"] = filled(lambda tr, q: author_scores(S, labels, c["groups"], weights, L, q, knows(tr)), rounds)
@@ -377,12 +380,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--stage", choices=("embed", "compare"), default="compare")
+    parser.add_argument("--only", nargs="*", help="embed: only these collections")
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     root, started = args.root.resolve(), time.time()
     if args.stage == "embed":
-        return embed(root)
+        return embed(root, args.only)
 
     def clock(what):
         print(f"  {time.time() - started:6.0f}s  {what}", flush=True)

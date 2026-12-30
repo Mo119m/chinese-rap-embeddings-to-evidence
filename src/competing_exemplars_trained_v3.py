@@ -120,6 +120,8 @@ def fit_svm(X, y, w, label_count, C, balanced, jobs):
 
     def one(l):
         target = (y == l).astype(np.int64)
+        if not target.any():                                               # no text to learn from
+            return np.zeros(X.shape[1]), -np.inf
         weight = np.where(target == 1, total / (2 * mass[l]), total / (2 * (total - mass[l]))) * w if balanced else w
         m = make_estimator("linear_svc", C).fit(X, target, sample_weight=weight)
         return m.coef_.ravel(), float(m.intercept_[0])
@@ -128,22 +130,91 @@ def fit_svm(X, y, w, label_count, C, balanced, jobs):
     return np.stack([f[0] for f in fitted]), np.asarray([f[1] for f in fitted])
 
 
+def fit_svm_on_similarities(K, y, w, label_count, C, balanced, rounds=100):
+    """The classifiers of fit_svm, all artists at once, from the similarities K of the training texts. Quicker if texts are long.
+
+    A weight vector is a sum of texts, X' a. With G = K + 1 (the constant counts as one more feature, as in LIBLINEAR) the
+    problem is: minimise a' G a / 2 + sum c_i max(0, 1 - s_i f_i)^2 with f = G a. If the texts inside the margin were known, a
+    would solve a linear system on them; the finite Newton method (Keerthi and DeCoste 2005) guesses them, solves, looks again,
+    and ends at the minimum. Returns the dual coefficients A (scores = K_new,train A + constants), the constants and the lengths
+    of the weight vectors. An artist without a training text has the constant -inf.
+    """
+    mass, total = np.bincount(y, weights=w, minlength=label_count), w.sum()
+    s = np.where(y[:, None] == np.arange(label_count), 1.0, -1.0)
+    c = C * np.repeat(w[:, None], label_count, 1)
+    if balanced:
+        c *= np.where(s > 0, total / (2 * np.maximum(mass, 1e-12)), total / (2 * (total - mass)))
+    G = np.asarray(K, dtype=np.float64) + 1.0
+    A, F, inside, todo = np.zeros_like(s), np.zeros_like(s), np.ones(s.shape, bool), np.flatnonzero(mass > 0)
+    for _ in range(rounds):
+        S, cost, I, a, f = s[:, todo], c[:, todo], inside[:, todo], A[:, todo], F[:, todo]
+        x = solve_inside(G, I, 0.5 / cost, S, np.where(I, a, 0.0))
+        fx = G @ x
+        solved = (((S * fx < 1.0) == I) | (np.abs(S * fx - 1.0) < 1e-7)).all(0)
+        d, fd = x - a, fx - f
+        one, two = np.einsum("ij,ij->j", a, fd), np.einsum("ij,ij->j", d, fd)
+
+        def slope(t):                                                       # of the loss along d: increasing, zero at its minimum
+            return one + t * two - 2.0 * (cost * S * fd * np.maximum(0.0, 1.0 - S * (f + t * fd))).sum(0)
+        low, high = np.zeros(len(todo)), np.ones(len(todo))
+        while (short := slope(high) < 0).any() and high.max() < 1e6:
+            high = np.where(short, 2 * high, high)
+        for _ in range(50):
+            middle = (low + high) / 2
+            short = slope(middle) < 0
+            low, high = np.where(short, middle, low), np.where(short, high, middle)
+        t = np.where(solved, 1.0, high)
+        A[:, todo], F[:, todo] = a + t * d, f + t * fd
+        inside[:, todo] = S * F[:, todo] < 1.0
+        todo = todo[~solved]
+        if not len(todo):
+            constant = A.sum(0)
+            length = np.sqrt(np.maximum(np.einsum("ij,ij->j", A, F) - constant ** 2, 1e-24))
+            return A, np.where(mass > 0, constant, -np.inf), length
+    raise SystemExit(f"support vector machines, C {C:g}: {len(todo)} artists not solved in {rounds} rounds")
+
+
+def solve_inside(G, I, ridge, s, x, steps=5000, exactness=1e-10):
+    """Conjugate gradients for (G + ridge) x = s on the texts that are inside an artist's margin, zero elsewhere."""
+    scale = np.where(I, 1.0 / (G.diagonal()[:, None] + ridge), 0.0)
+    r = np.where(I, s - G @ x - ridge * x, 0.0)
+    goal = exactness * np.sqrt(I.sum(0))
+    p = scale * r
+    old = np.einsum("ij,ij->j", r, p)
+    for _ in range(steps):
+        busy = np.flatnonzero(np.sqrt(np.einsum("ij,ij->j", r, r)) > goal)
+        if not len(busy):
+            return x
+        q = np.where(I[:, busy], G @ p[:, busy] + ridge[:, busy] * p[:, busy], 0.0)
+        step = old[busy] / np.einsum("ij,ij->j", p[:, busy], q)
+        x[:, busy] += step * p[:, busy]
+        r[:, busy] -= step * q
+        z = scale[:, busy] * r[:, busy]
+        new = np.einsum("ij,ij->j", r[:, busy], z)
+        p[:, busy] = z + new / old[busy] * p[:, busy]
+        old[busy] = new
+    raise SystemExit("support vector machines: a linear system was not solved")
+
+
 def svm_stage(private_root: Path, space: str, jobs: int) -> int:
     started = time.time()
     d, K, folder = load_spaces(private_root, (space,))
     li, w, L, fold = d["labels"], d["weights"], d["label_count"], d["fold"]
-    X = features(folder, space)
-    probe = np.asarray((X[:40] @ X.T).todense()) if sparse.issparse(X) else X[:40] @ X.T
-    if np.abs(probe - K[space][:40]).max() > 1e-5:
+    Ks, keep, info = K[space], {}, {"key": cache_key(folder)}
+    X = features(folder, space) if space == "meaning" else None            # few dimensions: LIBLINEAR on the vectors; many: on the similarities
+    if X is not None and np.abs(X[:40] @ X.T - Ks[:40]).max() > 1e-5:
         raise SystemExit(f"{space}: the vectors do not give the cached similarity matrix")
-    del K
-    keep, info = {}, {"key": cache_key(folder)}
 
     def decide(k, C, balanced):
         train, test = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
-        coef, bias = fit_svm(X[train], li[train], w[train], L, C, balanced, jobs)
+        if X is None:
+            A, bias, length = fit_svm_on_similarities(Ks[np.ix_(train, train)], li[train], w[train], L, C, balanced)
+            score = Ks[np.ix_(test, train)] @ A
+        else:
+            coef, bias = fit_svm(X[train], li[train], w[train], L, C, balanced, jobs)
+            score, length = X[test] @ coef.T, np.linalg.norm(coef, axis=1)
         print(f"  {space} fold {k} C {C:g} {'balanced' if balanced else 'plain'}: {time.time() - started:.0f}s", flush=True)
-        return test, np.asarray(X[test] @ coef.T), bias, np.linalg.norm(coef, axis=1)
+        return test, score, bias, length
 
     for name, balanced in (("plain", False), ("balanced", True)):
         done, tried, over_length = {}, {}, {}
@@ -246,7 +317,7 @@ def ridge_classifier(K, labels, weights, label_count, train, queries, lam, balan
 
     balance "none": every song as it is weighted in the corpus; "per artist": every artist the same total weight in one
     regression; "against the rest": one regression per artist, the artist's songs and all others the same total weight.
-    Returns the scores and the lengths of the artists' weight vectors.
+    Returns the scores and the lengths of the artists' weight vectors; an artist without a training text scores -inf.
     """
     y, w = labels[train], weights[train]
     Y = np.zeros((len(train), label_count))
@@ -257,7 +328,7 @@ def ridge_classifier(K, labels, weights, label_count, train, queries, lam, balan
         c = w if balance == "none" else w / mass[y] * w.sum() / label_count
         A = k + np.diag(lam / c)                                          # weighted ridge: (K + lam C^-1) a = y
         B = cho_solve(cho_factor(A, lower=True, overwrite_a=True, check_finite=False), Y, check_finite=False)
-        return new @ B, np.sqrt(np.maximum(np.einsum("il,il->l", B, k @ B), 1e-12))
+        return np.where(mass > 0, new @ B, -np.inf), np.sqrt(np.maximum(np.einsum("il,il->l", B, k @ B), 1e-12))
     # against the rest: negatives keep weight w, positives get w * (rest / own); a low-rank change of one inverse
     A = k + np.diag(lam / w)
     B = cho_solve(cho_factor(A, lower=True, overwrite_a=True, check_finite=False), np.eye(len(train)), check_finite=False)

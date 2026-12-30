@@ -1,5 +1,6 @@
 """The public collections: what is taken off a text, what belongs together, and the experiments on them. Invented texts only."""
 import io
+import json
 import sys
 import unittest
 import zipfile
@@ -75,6 +76,27 @@ class ForumTests(unittest.TestCase):
         self.assertGreaterEqual(min(gap[10:]) - max(gap[:10]), pc.APART)
         self.assertNotIn("sample.org", rows[0][0])
         self.assertNotIn("<br>", rows[0][0])
+
+
+class CollectionTests(unittest.TestCase):
+    def test_an_author_needs_texts_that_do_not_belong_together(self):
+        rng, poems = np.random.default_rng(4), []
+        signs = [chr(c) for c in range(0x4E00, 0x4E00 + 3000)]
+        for author, series in (("\u7532\u7532", 6), ("\u4e59\u4e59", 6), ("\u4e19\u4e19", 1)):          # the third wrote one series of six poems
+            for i in range(6):
+                poems.append({"author": {"canonical": author}, "poem": ["".join(rng.choice(signs, 30)), "".join(rng.choice(signs, 30))],
+                              "uid": f"{author}{i if series == 6 else 0}_{i}"})
+        before = pc.FILES["poems"]
+        with TemporaryDirectory() as folder:
+            (Path(folder) / "p").mkdir()
+            with zipfile.ZipFile(Path(folder) / "p" / "poems.zip", "w") as z:
+                z.writestr("output/all_poems.json", json.dumps(poems))
+            pc.FILES["poems"] = ("p/poems.zip", None)
+            try:
+                c = pc.collection(Path(folder), "poems")
+            finally:
+                pc.FILES["poems"] = before
+        self.assertEqual((c["label_count"], len(c["texts"]), c["about"]["leakage_groups"]), (2, 12, 12))
 
 
 class ExperimentTests(unittest.TestCase):

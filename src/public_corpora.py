@@ -12,8 +12,9 @@
           one topic. Neighbouring samples can be halves of one post, see forum().
 
 The rules are those of the lyrics: letters and digits in one form (src/lyrics_as_sung_v3.py), texts of at least 50 letters
-and digits, authors with at least five of them; near-copies (runs of three characters, Jaccard similarity 0.80 or more)
-form a leakage group; five folds drawn by group. Nothing here was changed after a score had been seen.
+and digits; near-copies (runs of three characters, Jaccard similarity 0.80 or more) form a leakage group; authors with texts
+in at least five such groups, as every artist of the lyrics has; five folds drawn by group. Nothing here was changed after a
+score had been seen.
 
 The archives are not part of this repository. Put them into one folder each:
     <root>/openqts/OpenQTS.zip   <root>/songci/ci_curated.db   <root>/ccat50/reuter+50+50.zip   <root>/ficsit/FICSIT.zip
@@ -38,7 +39,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from leakage_groups_v2 import NEAR_DUPLICATE_JACCARD, TRIGRAM, near_duplicate_pairs  # noqa: E402
 from lyrics_as_sung_v3 import HAN, fold as one_form, plain  # noqa: E402
-from songs_as_sung_v3 import countable, join_groups  # noqa: E402
+from songs_as_sung_v3 import LEAST_SONGS, countable, join_groups  # noqa: E402
 
 SEED = 20260825
 FILES = {"poems": ("openqts/OpenQTS.zip", "55639d1bd2fd54bc1d0d86e4f783203b212e48a80e97c1bb7831c578dfa6e576"),
@@ -187,12 +188,18 @@ def collection(root: Path, name: str) -> dict:
     kept = np.arange(len(texts)) if name == "forum" else np.flatnonzero(countable(letters, labels))
     if letters[kept].min() < 50:
         raise SystemExit(f"{name}: a text is too short")
-    texts, labels = [texts[i] for i in kept], np.unique(labels[kept], return_inverse=True)[1]
-    together = np.unique([found[i][2] for i in kept], return_inverse=True)[1]
-    joined = [t.replace(" ", "") for t in texts]
-    pairs = near_copies(joined) if name in ("news", "forum") else [
-        tuple(sorted((int(a), int(b)))) for a, b in near_duplicate_pairs({str(i): t for i, t in enumerate(joined)})]
-    groups, _ = join_groups(together, np.zeros(len(texts), int), pairs)
+    every_text, every_label = texts, labels
+    while True:
+        texts, labels = [every_text[i] for i in kept], np.unique(every_label[kept], return_inverse=True)[1]
+        together = np.unique([found[i][2] for i in kept], return_inverse=True)[1]
+        joined = [t.replace(" ", "") for t in texts]
+        pairs = near_copies(joined) if name in ("news", "forum") else [
+            tuple(sorted((int(a), int(b)))) for a, b in near_duplicate_pairs({str(i): t for i, t in enumerate(joined)})]
+        groups, _ = join_groups(together, np.zeros(len(texts), int), pairs)
+        apart = np.bincount(np.unique(np.stack([labels, groups]), axis=1)[0])      # groups per author
+        if apart.min() >= LEAST_SONGS:
+            break
+        kept = kept[apart[labels] >= LEAST_SONGS]
     fold = np.random.default_rng(SEED).permutation(groups.max() + 1)[groups] % 5
     same = np.unique(np.stack([groups, labels]), axis=1, return_inverse=True, return_counts=True)
     weights = 1.0 / same[2][same[1].ravel()]
