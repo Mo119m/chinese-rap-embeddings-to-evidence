@@ -1871,6 +1871,31 @@ the repeated-passage arm; its published attention gain is +0.0022, inside the es
 directory records. 19 minutes of CPU at below-normal priority; per-(arm, space) cells are
 cached under a private directory and never published.
 
+## Let the known songs compete (`competing_exemplars.json`, 2026-12-30)
+
+`src/competing_exemplars.py`, `src/competing_exemplars_v3.py`. Two rap songs can be close because one artist wrote both, or
+because both use what everybody in the genre uses. Here every song is rebuilt from all other songs at once (ridge
+regression, ridge 1), so that the known songs compete for the credit; the credits of an artist's songs are added up and
+divided by the length of the sum. No name is read before that last step and nothing is trained. The code and the rules by
+which the result is read were pushed before the run (commit `f4d2ac6`).
+
+The text is stricter than in the sections above: the lyrics as sung (`src/lyrics_as_sung_v3.py`), that is letters and digits
+only, one script, no headings, no lines saying who performs, no names of staff and labels at the edges. 7,211 songs of the 226
+artists have at least 50 letters left. Fold 0 (1,396 songs) chose the text and the features; folds 1-4 (5,815 songs) are the test.
+The numbers are therefore not comparable with those above.
+
+| 5,815 test songs, MRR | cosine with the average | competition | gain, songs | gain, artists |
+|---|---|---|---|---|
+| words | 0.4541 | 0.5655 | +0.1114 [0.1029, 0.1204] | +0.1634 [0.1411, 0.1856] |
+| runs of 1-3 characters | 0.3284 | 0.5506 | +0.2222 [0.2124, 0.2323] | +0.2557 [0.2341, 0.2776] |
+| meaning (BGE-M3) | 0.2550 | 0.3188 | +0.0638 [0.0556, 0.0722] | +0.0731 [0.0599, 0.0861] |
+| the three joined | 0.4146 | 0.5941 | +0.1795 [0.1701, 0.1894] | +0.2169 [0.1968, 0.2392] |
+
+For artists with 5-9 songs the words go from 0.0993 to 0.5014, for artists with 20 or more from 0.4787 to 0.5690. With one
+threshold for all pairs of a song and an artist, the equal error rate of the joined score falls from 0.1926 to 0.1111. All five
+rules hold: a gain in every space (R1), a larger one for small catalogues (R2), a gain for the joined score (R3), no help from
+the song's own leakage group (R4: at most 0.0015), a lower equal error rate in every space (R5).
+
 ## Privacy
 
 Aggregate numbers only. Per-query tables, vectors and text stay under the private root.

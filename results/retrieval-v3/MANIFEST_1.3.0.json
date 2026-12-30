@@ -437,6 +437,14 @@
       "reading": "the attention gain survives the duplicate confound in both lexical spaces | clause 1 (complement-set attention gain): chars_raw: survives, semantic_whitened: survives, words_raw: survives | clause 2 (prototype drop, arm (a) minus size-matched control): chars_raw: twin-specific beyond the size control, semantic_raw: twin-specific beyond the size control, semantic_whitened: twin-specific beyond the size control, words_raw: twin-specific beyond the size control | clause 2 for the attention gain: chars_raw: the attention gain is the same within the margin, semantic_whitened: undecided, words_raw: the attention gain is the same within the margin | control shortfall: 20 of 20 draws short, the control loses 1.0 fewer components than arm (a) on average, which makes 'mostly repertoire shrinkage' conservative",
       "sha256": "6ee014501e42fbe36b48fdfa9739b1dfb19b8c5203bc205fa4902419b7867ba6",
       "written": "2026-09-23T20:13"
+    },
+    "competing_exemplars.json": {
+      "arm": "competing_exemplars_v3 (every song rebuilt from all others, credits fairly shared, against the cosine with the average song)",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, CPU, 4 min; code and reading rules pushed before the run (f4d2ac6); synthetic tests tests/test_competing_exemplars.py",
+      "reading": "R1 to R5 all hold: MRR on folds 1-4 words 0.4541 to 0.5655, characters 0.3284 to 0.5506, meaning 0.2550 to 0.3188, joined 0.4146 to 0.5941; both intervals above zero everywhere",
+      "sha256": "cfd5e471fdc3db37ff6e2a9222755a2f3a9de7c8a142cdcae20e9121f9d22eed",
+      "written": "2026-12-30T16:46"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
