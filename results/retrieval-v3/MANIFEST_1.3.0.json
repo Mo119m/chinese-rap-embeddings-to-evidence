@@ -541,6 +541,14 @@
       "reading": "T1 holds for meaning and the joined score, fails for words and characters; T2 holds everywhere; T3 fails; the rows of the fine-tuned encoder read another text",
       "sha256": "93aa07f128971e713817d1870e1ce22729ff2d21cbc2a5056ebe5f343e20ae2a",
       "written": "2026-12-30T21:21"
+    },
+    "competing_exemplars_public.json": {
+      "arm": "competing exemplars on public collections, second run",
+      "completed_in_pipeline": true,
+      "run": "only known texts compete; the even crowd stands beside the crowd as it is",
+      "reading": "the even crowd is above the cosine for every description in both collections of poems (both intervals); it repairs words and meaning, for characters and the joined score it takes up to 0.017 from the mean over poets; news and forum: better than the cosine, a trained support vector machine better still",
+      "sha256": "c0981e5cde955b26a4895e509b3026a3d7351af9e46a735bd632c51e67e6175c",
+      "written": "2026-12-30T23:13"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

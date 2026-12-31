@@ -2157,6 +2157,149 @@ MRR over texts, in brackets the mean over authors; first run, cosine and competi
 | forum, same topic | 400 | 3,200 | 0.5790 (0.5790) | 0.5367 (0.5367) | 0.5318 (0.5318) | 0.5178 (0.5178) | 0.4519 (0.4519) | 0.4634 (0.4634) | 0.5830 (0.5830) | 0.5882 (0.5882) |
 | forum, other topic | 400 | 3,200 | 0.1712 (0.1712) | 0.1733 (0.1733) | 0.1592 (0.1592) | 0.1632 (0.1632) | 0.1116 (0.1116) | 0.1190 (0.1190) | 0.1622 (0.1622) | 0.1838 (0.1838) |
 
+### Four public collections, second run (`competing_exemplars_public.json`)
+
+The recipe of the lyrics: features, encoder, ridge 1, joined score. Only known texts compete, and the even crowd stands beside the crowd as it is (in news and forum everybody has equally many texts, and the two are the same). Texts of the first fold only set the rivals' settings. MRR over texts, in brackets the mean over authors.
+
+| collection | authors | texts | space | cosine | average text subtracted | noise-corrected average | competition | competition, even crowd | even crowd minus cosine, texts | authors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| poems | 299 | 13,156 | words | 0.4333 (0.1731) | 0.3505 (0.2194) | 0.4341 (0.1740) | 0.3046 (0.2067) | 0.4438 (0.2232) | +0.0105 [0.0063, 0.0147] | +0.0501 [0.0422, 0.0587] |
+| poems | 299 | 13,156 | characters | 0.5000 (0.1686) | 0.5166 (0.2999) | 0.5283 (0.2405) | 0.5077 (0.2953) | 0.5908 (0.2816) | +0.0909 [0.0861, 0.0959] | +0.1130 [0.1005, 0.1253] |
+| poems | 299 | 13,156 | meaning | 0.2325 (0.1554) | 0.2165 (0.1644) | 0.0752 (0.1443) | 0.2617 (0.1860) | 0.2891 (0.1895) | +0.0566 [0.0515, 0.0618] | +0.0341 [0.0251, 0.0437] |
+| poems | 299 | 13,156 | joined | 0.4972 (0.1900) | 0.4846 (0.2963) | 0.5145 (0.2366) | 0.5025 (0.3027) | 0.5767 (0.2923) | +0.0795 [0.0750, 0.0842] | +0.1023 [0.0923, 0.1128] |
+| ci | 295 | 9,572 | words | 0.3893 (0.1750) | 0.3437 (0.2370) | 0.3922 (0.1796) | 0.2981 (0.2163) | 0.3967 (0.2372) | +0.0074 [0.0029, 0.0118] | +0.0622 [0.0522, 0.0728] |
+| ci | 295 | 9,572 | characters | 0.4253 (0.1645) | 0.4715 (0.3029) | 0.4875 (0.2497) | 0.4603 (0.3091) | 0.5301 (0.3026) | +0.1048 [0.0991, 0.1106] | +0.1381 [0.1215, 0.1534] |
+| ci | 295 | 9,572 | meaning | 0.2265 (0.1598) | 0.2118 (0.1745) | 0.0844 (0.1543) | 0.2491 (0.1955) | 0.2642 (0.1965) | +0.0377 [0.0323, 0.0429] | +0.0367 [0.0248, 0.0490] |
+| ci | 295 | 9,572 | joined | 0.4371 (0.1880) | 0.4455 (0.3029) | 0.4680 (0.2429) | 0.4779 (0.3330) | 0.5258 (0.3163) | +0.0887 [0.0832, 0.0940] | +0.1283 [0.1132, 0.1449] |
+| news | 50 | 3,993 | words | 0.8515 (0.8505) | 0.8569 (0.8566) | 0.8516 (0.8508) | 0.9086 (0.9083) | 0.9086 (0.9083) | +0.0571 [0.0503, 0.0642] | +0.0578 [0.0452, 0.0716] |
+| news | 50 | 3,993 | characters | 0.8291 (0.8277) | 0.8365 (0.8356) | 0.8299 (0.8285) | 0.8927 (0.8923) | 0.8927 (0.8923) | +0.0636 [0.0556, 0.0712] | +0.0646 [0.0495, 0.0806] |
+| news | 50 | 3,993 | meaning | 0.7892 (0.7883) | 0.7897 (0.7889) | 0.7898 (0.7890) | 0.8355 (0.8349) | 0.8355 (0.8349) | +0.0462 [0.0392, 0.0537] | +0.0466 [0.0334, 0.0608] |
+| news | 50 | 3,993 | joined | 0.8406 (0.8394) | 0.8451 (0.8444) | 0.8401 (0.8389) | 0.9018 (0.9016) | 0.9018 (0.9016) | +0.0612 [0.0542, 0.0683] | +0.0622 [0.0483, 0.0771] |
+| forum, same topic | 400 | 3,200 | words | 0.5790 (0.5790) | 0.5434 (0.5434) | 0.5790 (0.5790) | 0.5880 (0.5880) | 0.5880 (0.5880) | +0.0091 [0.0018, 0.0167] | +0.0091 [-0.0017, 0.0206] |
+| forum, same topic | 400 | 3,200 | characters | 0.5318 (0.5318) | 0.5127 (0.5127) | 0.5333 (0.5333) | 0.5588 (0.5588) | 0.5588 (0.5588) | +0.0270 [0.0183, 0.0356] | +0.0270 [0.0139, 0.0409] |
+| forum, same topic | 400 | 3,200 | meaning | 0.4519 (0.4519) | 0.4317 (0.4317) | 0.4523 (0.4523) | 0.4711 (0.4711) | 0.4711 (0.4711) | +0.0192 [0.0096, 0.0286] | +0.0192 [0.0040, 0.0357] |
+| forum, same topic | 400 | 3,200 | joined | 0.5830 (0.5830) | 0.5453 (0.5453) | 0.5828 (0.5828) | 0.6073 (0.6073) | 0.6073 (0.6073) | +0.0243 [0.0160, 0.0327] | +0.0243 [0.0116, 0.0367] |
+| forum, other topic | 400 | 3,200 | words | 0.1712 (0.1712) | 0.1751 (0.1751) | 0.1732 (0.1732) | 0.2049 (0.2049) | 0.2049 (0.2049) | +0.0338 [0.0278, 0.0395] | +0.0338 [0.0257, 0.0431] |
+| forum, other topic | 400 | 3,200 | characters | 0.1592 (0.1592) | 0.1690 (0.1690) | 0.1578 (0.1578) | 0.1826 (0.1826) | 0.1826 (0.1826) | +0.0233 [0.0167, 0.0296] | +0.0233 [0.0135, 0.0333] |
+| forum, other topic | 400 | 3,200 | meaning | 0.1116 (0.1116) | 0.1121 (0.1121) | 0.1113 (0.1113) | 0.1232 (0.1232) | 0.1232 (0.1232) | +0.0116 [0.0066, 0.0168] | +0.0116 [0.0047, 0.0184] |
+| forum, other topic | 400 | 3,200 | joined | 0.1622 (0.1622) | 0.1672 (0.1672) | 0.1615 (0.1615) | 0.1972 (0.1972) | 0.1972 (0.1972) | +0.0349 [0.0291, 0.0405] | +0.0349 [0.0272, 0.0430] |
+
+Reading (P1: both intervals above zero). The competition as used for the lyrics is better than the cosine: poems: characters, meaning; ci: characters, meaning, joined; news: words, characters, meaning, joined; forum, same topic: characters, meaning, joined; forum, other topic: words, characters, meaning, joined.
+
+By the number of texts of the author (MRR):
+
+| collection | space | rule | 5-9 | 10-19 | 20-49 | 50-99 | 100 or more |
+|---|---|---|---|---|---|---|---|
+| poems | words | cosine | 0.0719 | 0.1013 | 0.1573 | 0.2297 | 0.5648 |
+| poems | words | competition | 0.1594 | 0.1810 | 0.2032 | 0.2304 | 0.3536 |
+| poems | words | competition, even crowd | 0.1310 | 0.1515 | 0.2205 | 0.2917 | 0.5510 |
+| poems | characters | cosine | 0.0436 | 0.0784 | 0.1083 | 0.2216 | 0.6767 |
+| poems | characters | competition | 0.1868 | 0.2256 | 0.3002 | 0.3669 | 0.6099 |
+| poems | characters | competition, even crowd | 0.1304 | 0.1694 | 0.2789 | 0.4204 | 0.7349 |
+| poems | meaning | cosine | 0.0620 | 0.1537 | 0.2045 | 0.2118 | 0.2573 |
+| poems | meaning | competition | 0.1157 | 0.1706 | 0.2087 | 0.2246 | 0.2933 |
+| poems | meaning | competition, even crowd | 0.1098 | 0.1709 | 0.2107 | 0.2341 | 0.3322 |
+| poems | joined | cosine | 0.0592 | 0.0972 | 0.1600 | 0.2767 | 0.6515 |
+| poems | joined | competition | 0.1960 | 0.2384 | 0.3121 | 0.3744 | 0.5972 |
+| poems | joined | competition, even crowd | 0.1472 | 0.1931 | 0.3000 | 0.4121 | 0.7092 |
+| ci | words | cosine | 0.0546 | 0.1080 | 0.1761 | 0.3001 | 0.5753 |
+| ci | words | competition | 0.1547 | 0.1985 | 0.2503 | 0.2662 | 0.3577 |
+| ci | words | competition, even crowd | 0.1343 | 0.1748 | 0.2677 | 0.3530 | 0.5176 |
+| ci | characters | cosine | 0.0338 | 0.0823 | 0.1433 | 0.3016 | 0.6647 |
+| ci | characters | competition | 0.1869 | 0.2572 | 0.3688 | 0.4493 | 0.5522 |
+| ci | characters | competition, even crowd | 0.1371 | 0.2076 | 0.3713 | 0.5091 | 0.6776 |
+| ci | meaning | cosine | 0.0780 | 0.1710 | 0.2174 | 0.2261 | 0.2534 |
+| ci | meaning | competition | 0.1299 | 0.2067 | 0.2208 | 0.2346 | 0.2839 |
+| ci | meaning | competition, even crowd | 0.1288 | 0.1920 | 0.2241 | 0.2523 | 0.3075 |
+| ci | joined | cosine | 0.0473 | 0.1053 | 0.1960 | 0.3466 | 0.6455 |
+| ci | joined | competition | 0.2092 | 0.2956 | 0.3886 | 0.4640 | 0.5672 |
+| ci | joined | competition, even crowd | 0.1591 | 0.2424 | 0.3773 | 0.5004 | 0.6640 |
+
+P5, the two collections of poems. The even crowd repairs the competition (above the crowd as it is over texts, whole interval, and less than 0.01 lost over authors, whole interval): poems: words, meaning; ci: words, meaning. It is worth having (above the cosine, both intervals): poems: words, characters, meaning, joined; ci: words, characters, meaning, joined. Even crowd minus crowd as it is, over texts and over authors: poems: words +0.1392 [0.1344, 0.1441] and +0.0165 [0.0064, 0.0264], characters +0.0832 [0.0788, 0.0875] and -0.0137 [-0.0238, -0.0038], meaning +0.0274 [0.0244, 0.0307] and +0.0034 [-0.0002, 0.0071], joined +0.0743 [0.0701, 0.0787] and -0.0104 [-0.0198, -0.0015]; ci: words +0.0986 [0.0940, 0.1032] and +0.0208 [0.0121, 0.0300], characters +0.0698 [0.0653, 0.0743] and -0.0064 [-0.0163, 0.0034], meaning +0.0152 [0.0123, 0.0179] and +0.0010 [-0.0030, 0.0048], joined +0.0479 [0.0438, 0.0518] and -0.0167 [-0.0268, -0.0072]. Where it fails the first part, for characters and the joined score, it gains 0.05 to 0.08 over texts and takes a little from authors with few of them.
+
+Classifiers trained on the authors' names, the same texts known to all (settings chosen for the mean over texts | over authors; the competition minus the classifier, with the even crowd where catalogues are uneven):
+
+| collection | classifier | space | texts | difference | authors | difference |
+|---|---|---|---|---|---|---|
+| poems | ridge classifier | words | 0.4250 | -0.0099 [-0.0147, -0.0047] | 0.1442 | +0.0556 [0.0457, 0.0660] |
+| poems | ridge classifier | characters | 0.5184 | +0.0481 [0.0435, 0.0527] | 0.1819 | +0.0788 [0.0687, 0.0893] |
+| poems | ridge classifier | meaning | 0.3335 | -0.0575 [-0.0656, -0.0498] | 0.0816 | +0.0903 [0.0753, 0.1055] |
+| poems | ridge classifier | words + characters | 0.5012 | +0.0402 [0.0356, 0.0448] | 0.1766 | +0.0789 [0.0683, 0.0900] |
+| poems | support vector machine | words | 0.4468 | -0.0317 [-0.0360, -0.0273] | 0.1687 | +0.0311 [0.0230, 0.0397] |
+| poems | support vector machine | characters | 0.5638 | +0.0027 [-0.0009, 0.0063] | 0.2223 | +0.0384 [0.0302, 0.0473] |
+| poems | support vector machine | words + characters | 0.5421 | -0.0008 [-0.0048, 0.0033] | 0.2179 | +0.0376 [0.0290, 0.0474] |
+| ci | ridge classifier | words | 0.3746 | -0.0030 [-0.0076, 0.0019] | 0.1519 | +0.0652 [0.0541, 0.0770] |
+| ci | ridge classifier | characters | 0.4604 | +0.0383 [0.0338, 0.0426] | 0.2009 | +0.0795 [0.0686, 0.0914] |
+| ci | ridge classifier | meaning | 0.2828 | -0.0289 [-0.0353, -0.0222] | 0.0971 | +0.0862 [0.0670, 0.1058] |
+| ci | ridge classifier | words + characters | 0.4500 | +0.0315 [0.0269, 0.0360] | 0.1942 | +0.0774 [0.0657, 0.0899] |
+| ci | support vector machine | words | 0.3933 | -0.0217 [-0.0259, -0.0174] | 0.1809 | +0.0362 [0.0268, 0.0457] |
+| ci | support vector machine | characters | 0.5018 | -0.0031 [-0.0069, 0.0006] | 0.2388 | +0.0416 [0.0324, 0.0514] |
+| ci | support vector machine | words + characters | 0.4840 | -0.0025 [-0.0061, 0.0013] | 0.2361 | +0.0355 [0.0261, 0.0455] |
+| news | ridge classifier | words | 0.9009 | -0.0016 [-0.0054, 0.0020] | 0.9007 | -0.0017 [-0.0058, 0.0022] |
+| news | ridge classifier | characters | 0.8898 | -0.0035 [-0.0069, -0.0002] | 0.8896 | -0.0036 [-0.0072, 0.0002] |
+| news | ridge classifier | meaning | 0.8288 | -0.0007 [-0.0059, 0.0045] | 0.8284 | -0.0009 [-0.0084, 0.0069] |
+| news | ridge classifier | words + characters | 0.9037 | -0.0037 [-0.0068, -0.0005] | 0.9035 | -0.0038 [-0.0081, 0.0011] |
+| news | support vector machine | words | 0.9099 | -0.0107 [-0.0144, -0.0072] | 0.9097 | -0.0108 [-0.0145, -0.0074] |
+| news | support vector machine | characters | 0.9013 | -0.0151 [-0.0199, -0.0103] | 0.9014 | -0.0154 [-0.0224, -0.0086] |
+| news | support vector machine | words + characters | 0.9129 | -0.0128 [-0.0168, -0.0091] | 0.9128 | -0.0130 [-0.0188, -0.0078] |
+| forum, same topic | ridge classifier | words | 0.5743 | +0.0137 [0.0096, 0.0179] | 0.5743 | +0.0137 [0.0083, 0.0197] |
+| forum, same topic | ridge classifier | characters | 0.5373 | +0.0215 [0.0161, 0.0269] | 0.5373 | +0.0215 [0.0143, 0.0288] |
+| forum, same topic | ridge classifier | meaning | 0.4469 | +0.0242 [0.0193, 0.0289] | 0.4469 | +0.0242 [0.0185, 0.0303] |
+| forum, same topic | ridge classifier | words + characters | 0.5822 | +0.0220 [0.0173, 0.0267] | 0.5822 | +0.0220 [0.0162, 0.0281] |
+| forum, same topic | support vector machine | words | 0.6188 | -0.0308 [-0.0362, -0.0256] | 0.6188 | -0.0308 [-0.0373, -0.0243] |
+| forum, same topic | support vector machine | characters | 0.5858 | -0.0270 [-0.0331, -0.0208] | 0.5858 | -0.0270 [-0.0356, -0.0190] |
+| forum, same topic | support vector machine | words + characters | 0.6315 | -0.0274 [-0.0327, -0.0219] | 0.6315 | -0.0274 [-0.0351, -0.0192] |
+| forum, other topic | ridge classifier | words | 0.1998 | +0.0051 [0.0023, 0.0080] | 0.1998 | +0.0051 [0.0022, 0.0081] |
+| forum, other topic | ridge classifier | characters | 0.1796 | +0.0030 [0.0004, 0.0057] | 0.1796 | +0.0030 [0.0000, 0.0061] |
+| forum, other topic | ridge classifier | meaning | 0.1188 | +0.0045 [0.0009, 0.0080] | 0.1188 | +0.0045 [0.0005, 0.0085] |
+| forum, other topic | ridge classifier | words + characters | 0.2061 | +0.0008 [-0.0016, 0.0030] | 0.2061 | +0.0008 [-0.0015, 0.0030] |
+| forum, other topic | support vector machine | words | 0.2335 | -0.0286 [-0.0329, -0.0242] | 0.2335 | -0.0286 [-0.0346, -0.0230] |
+| forum, other topic | support vector machine | characters | 0.2052 | -0.0226 [-0.0276, -0.0179] | 0.2052 | -0.0226 [-0.0290, -0.0167] |
+| forum, other topic | support vector machine | words + characters | 0.2352 | -0.0283 [-0.0330, -0.0237] | 0.2352 | -0.0283 [-0.0348, -0.0222] |
+
+The size of a catalogue set by us (news): the same reports, their author known from 5 to 50 others while ten journalists are known from each number; last column of numbers: everybody known from 23. MRR, mean over the 50 journalists.
+
+| rule | space | 5 | 10 | 20 | 30 | 50 | everybody | advantage of 50 over 5 |
+|---|---|---|---|---|---|---|---|---|
+| cosine | words | 0.4162 | 0.6452 | 0.8021 | 0.8631 | 0.8966 | 0.8180 | +0.4804 [0.4259, 0.5284] |
+| cosine | characters | 0.3169 | 0.5869 | 0.7742 | 0.8421 | 0.8762 | 0.7920 | +0.5593 [0.5114, 0.6063] |
+| cosine | meaning | 0.5342 | 0.6868 | 0.7701 | 0.7958 | 0.8208 | 0.7628 | +0.2867 [0.2469, 0.3235] |
+| cosine | joined | 0.4223 | 0.6586 | 0.8048 | 0.8589 | 0.8865 | 0.8136 | +0.4642 [0.4109, 0.5145] |
+| noise-corrected average | words | 0.4163 | 0.6453 | 0.8023 | 0.8633 | 0.8963 | 0.8180 | +0.4800 [0.4257, 0.5291] |
+| noise-corrected average | characters | 0.4726 | 0.7824 | 0.8008 | 0.8118 | 0.8112 | 0.7922 | +0.3387 [0.2953, 0.3839] |
+| noise-corrected average | meaning | 0.6460 | 0.7472 | 0.7575 | 0.7597 | 0.7654 | 0.7633 | +0.1194 [0.0961, 0.1438] |
+| noise-corrected average | joined | 0.5077 | 0.7402 | 0.8177 | 0.8502 | 0.8677 | 0.8132 | +0.3600 [0.3178, 0.4026] |
+| competition | words | 0.6526 | 0.7653 | 0.8422 | 0.8734 | 0.8983 | 0.8475 | +0.2457 [0.2083, 0.2814] |
+| competition | characters | 0.6285 | 0.7437 | 0.8260 | 0.8534 | 0.8844 | 0.8242 | +0.2559 [0.2181, 0.2942] |
+| competition | meaning | 0.6003 | 0.7062 | 0.7742 | 0.7974 | 0.8196 | 0.7780 | +0.2193 [0.1851, 0.2525] |
+| competition | joined | 0.6499 | 0.7634 | 0.8374 | 0.8667 | 0.8944 | 0.8389 | +0.2445 [0.2066, 0.2815] |
+| competition, even crowd | words | 0.6269 | 0.7435 | 0.8244 | 0.8751 | 0.9124 | 0.8475 | +0.2855 [0.2455, 0.3266] |
+| competition, even crowd | characters | 0.6097 | 0.7270 | 0.8116 | 0.8571 | 0.8973 | 0.8242 | +0.2876 [0.2461, 0.3286] |
+| competition, even crowd | meaning | 0.5990 | 0.7007 | 0.7684 | 0.8055 | 0.8319 | 0.7780 | +0.2330 [0.1957, 0.2662] |
+| competition, even crowd | joined | 0.6340 | 0.7462 | 0.8232 | 0.8693 | 0.9041 | 0.8389 | +0.2701 [0.2296, 0.3101] |
+
+Reading. P2: size matters less after the competition than for the cosine for words, characters, meaning, joined, and less than for the noise-corrected average for words, characters, joined. P3: with equal catalogues there is still a gain for words, characters, meaning, joined.
+
+The published division of the news (50 reports to learn from, 50 to attribute; share of right first places):
+
+| texts | words/cosine | words/competition | words/support vector machine, C = 1 | characters/cosine | characters/competition | characters/support vector machine, C = 1 | meaning/cosine | meaning/competition | joined/cosine | joined/competition |
+|---|---|---|---|---|---|---|---|---|---|---|
+| news as published | 67.28% | 71.20% | 72.20% | 65.40% | 70.16% | 72.04% | 57.92% | 60.44% | 66.80% | 69.92% |
+| news divided | 66.08% | 70.16% | 71.28% | 63.36% | 68.16% | 69.92% | 57.68% | 60.24% | 65.68% | 69.04% |
+
+More candidates (forum; MRR, cosine | competition, mean of twenty draws of the authors to choose from):
+
+| task | space | 50 authors | 100 authors | 200 authors | 400 authors |
+|---|---|---|---|---|---|
+| forum, same topic | words | 0.7972, 0.8125 | 0.7211, 0.7389 | 0.6441, 0.6569 | 0.5790, 0.5880 |
+| forum, same topic | characters | 0.7312, 0.7819 | 0.6684, 0.7082 | 0.5936, 0.6279 | 0.5318, 0.5588 |
+| forum, same topic | meaning | 0.7076, 0.7296 | 0.6152, 0.6305 | 0.5269, 0.5472 | 0.4519, 0.4711 |
+| forum, same topic | joined | 0.7918, 0.8332 | 0.7205, 0.7599 | 0.6459, 0.6788 | 0.5830, 0.6073 |
+| forum, other topic | words | 0.3670, 0.4391 | 0.3047, 0.3626 | 0.2267, 0.2732 | 0.1712, 0.2049 |
+| forum, other topic | characters | 0.3418, 0.4051 | 0.2803, 0.3293 | 0.2112, 0.2460 | 0.1592, 0.1826 |
+| forum, other topic | meaning | 0.2838, 0.2946 | 0.2166, 0.2337 | 0.1544, 0.1694 | 0.1116, 0.1232 |
+| forum, other topic | joined | 0.3545, 0.4341 | 0.2895, 0.3576 | 0.2153, 0.2661 | 0.1622, 0.1972 |
+
 ### A second program (`competing_exemplars_second_program.json`)
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.
