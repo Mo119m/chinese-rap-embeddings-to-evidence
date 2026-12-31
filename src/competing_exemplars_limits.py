@@ -9,6 +9,12 @@ programs is changed by what it shows. It answers three questions that a reader m
   Why a limit on one side?     every author the same: a text by an author with m texts counts median / m, also where that is more than 1
   Why weights at all?          an author's texts beyond the median number are drawn at random and left out of the crowd (they speak);
                                or the texts of the author in question stand aside altogether while the query is rebuilt from the others
+  Why not a weight from the account?   added on 31 December 2026. The m texts of an author repeat each other and are worth
+                               m / (1 + (m - 1) r) independent ones, r = a / (a + e) with the numbers a and e of the first fold
+                               (members: of the known posts). If a text counts 1 / (1 + (m - 1) r) in the crowd, then, in the simple
+                               picture of the account, the scores of wrong authors scatter equally whatever the number of their
+                               texts, and the score of the right author rises with every text. Tried before on the first fold of ci
+                               and on the development songs, where it moved the results less than the limit at the median.
 
 Collections: poems, ci and songshi with the catalogues as they are, four folds known and the fifth attributed, results from
 folds 1 to 4, as in the comparison with trained classifiers in part 1 of src/competing_exemplars_public.py; and the members with
@@ -35,6 +41,7 @@ from competing_exemplars import (  # noqa: E402
     author_scores, compete_with_crowd, crowd_inverse, reciprocal_ranks, scores_of_the_known, shortened, zscore_rows)
 from competing_exemplars_fresh import SIZES, one_vote, places  # noqa: E402
 from competing_exemplars_public import BANDS, SPACES, describe, figures  # noqa: E402
+from competing_exemplars_size_v3 import three_numbers  # noqa: E402
 from competing_exemplars_v3 import compare, cosines  # noqa: E402
 from public_corpora import SEED, collection  # noqa: E402
 
@@ -45,14 +52,22 @@ for _stream in (sys.stdout, sys.stderr):
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_limits.json"
 LIMITS = {"no limit": lambda m: np.inf, "first quartile": lambda m: np.percentile(m, 25), "median": np.median, "mean": np.mean,
           "third quartile": lambda m: np.percentile(m, 75)}
-SAME, CUT, ASIDE = "every author the same", "cut to the median at random", "own texts stand aside"
-RULES = (*LIMITS, SAME, CUT, ASIDE)
+SAME, CUT, ASIDE, WORTH = "every author the same", "cut to the median at random", "own texts stand aside", "what the texts are worth"
+RULES = (*LIMITS, SAME, CUT, ASIDE, WORTH)
 FOLDS = (1, 2, 3, 4)
 
 
-def counts(rule, labels):
+def alike(K, labels, groups, texts):
+    """r: how much two texts by one author agree beyond what all texts share, as a part of what a text has beyond that."""
+    _, a, e = three_numbers(K[np.ix_(texts, texts)], labels[texts], groups[texts])
+    return a / (a + e)
+
+
+def counts(rule, labels, r=None):
     """How much every known text counts in the crowd."""
     size = np.bincount(labels)
+    if rule == WORTH:
+        return 1.0 / (1.0 + (size[labels] - 1.0) * r)
     level = np.median(size[size > 0]) if rule == SAME else LIMITS[rule](size[size > 0])
     ratio = level / size[labels]
     return ratio if rule == SAME else np.minimum(1.0, ratio)
@@ -99,7 +114,7 @@ def aside(K, known, labels, groups, weights, L, queries, lam=1.0):
     return out
 
 
-def scored(rule, K, known, labels, groups, weights, L, queries, rng):
+def scored(rule, K, known, labels, groups, weights, L, queries, rng, r=None):
     if rule == ASIDE:
         return aside(K, known, labels, groups, weights, L, queries)
     if rule == CUT:
@@ -110,7 +125,7 @@ def scored(rule, K, known, labels, groups, weights, L, queries, rng):
         S = compete_with_crowd(K[np.ix_(both, both)], at[cut_crowd(labels, known, rng)])
         return author_scores(S, labels[both], groups[both], weights[both], L, np.arange(len(queries)), support)
     count = np.ones(len(labels))
-    count[known] = counts(rule, labels[known])
+    count[known] = counts(rule, labels[known], r)
     return scores_of_the_known(K if (count == 1).all() else shortened(K, count), known, labels, groups, weights, L, queries)
 
 
@@ -118,14 +133,15 @@ def with_catalogues_as_they_are(root, name, clock):
     c = collection(root, name)
     X = describe(root, name, c["texts"])
     labels, groups, weights, L, fold = c["labels"], c["groups"], c["weights"], c["label_count"], c["fold"]
-    sizes, test, scores = np.bincount(labels, minlength=L), np.isin(fold, FOLDS), {}
+    sizes, test, scores, agree = np.bincount(labels, minlength=L), np.isin(fold, FOLDS), {}, {}
     for s in SPACES:
         K = cosines(X[s]).astype(np.float32)
+        agree[s] = alike(K, labels, groups, np.flatnonzero(fold == 0))
         for rule in RULES:
             rng, got = np.random.default_rng(SEED), np.zeros((len(labels), L), np.float32)
             for k in FOLDS:
                 at = np.flatnonzero(fold == k)
-                got[at] = scored(rule, K, np.flatnonzero(fold != k), labels, groups, weights, L, at, rng)
+                got[at] = scored(rule, K, np.flatnonzero(fold != k), labels, groups, weights, L, at, rng, agree[s])
             scores[s, rule] = got[test]
             clock(f"{name}, {s}: {rule}")
         del K
@@ -136,6 +152,7 @@ def with_catalogues_as_they_are(root, name, clock):
     pairs = [(f"{s}/median", f"{s}/{r}") for s in (*SPACES, "joined") for r in RULES if r != "median"]
     return {"attributed": int(test.sum()), "authors": L,
             "limits_when_fold_1_is_attributed": levels(np.bincount(labels[fold != 1])),
+            "how_alike_two_texts_by_one_author_are": {s: round(x, 5) for s, x in agree.items()},
             "systems": {k: figures(x, truth, L) for k, x in rr.items()},
             "median_minus": compare(rr, pairs, groups[test], everything, truth, L),
             "by_number_of_texts": {band: {k: round(float(x[m].mean()), 4) for k, x in rr.items()}
@@ -151,16 +168,17 @@ def with_numbers_set_by_us(root, clock):
     truth, test = labels[asked], place[asked] % 5 != 0
     start = np.random.default_rng(SEED).permutation(L)
     numbers = [np.asarray(SIZES)[(start + turn) % len(SIZES)] for turn in range(len(SIZES))]
-    size, scores = np.stack([n[truth] for n in numbers]), {}
+    size, scores, agree = np.stack([n[truth] for n in numbers]), {}, {}
     for s in SPACES:
         K = cosines(X[s]).astype(np.float32)
+        agree[s] = alike(K, labels, groups, np.flatnonzero(known & (place < min(SIZES[-1], 40))))
         for rule in RULES:
             rng, got = np.random.default_rng(SEED), []
             for number in numbers:
                 use = np.concatenate([asked, np.flatnonzero(known & (place < number[labels]))])
                 support = np.arange(len(use)) >= len(asked)
                 got.append(scored(rule, K[np.ix_(use, use)], np.flatnonzero(support), labels[use], groups[use],
-                                  one_vote(labels[use], groups[use], support), L, np.arange(len(asked)), rng))
+                                  one_vote(labels[use], groups[use], support), L, np.arange(len(asked)), rng, agree[s]))
             scores[s, rule] = got
             clock(f"members, {s}: {rule}")
         del K
@@ -169,7 +187,7 @@ def with_numbers_set_by_us(root, clock):
     rr = {f"{s}/{r}": np.stack([reciprocal_ranks(x, truth) for x in turns]) for (s, r), turns in scores.items()}
     pairs = [(f"{s}/median", f"{s}/{r}") for s in (*SPACES, "joined") for r in RULES if r != "median"]
     return {"attributed": int(test.sum()), "times": len(SIZES), "authors": L,
-            "limits": levels(numbers[0]),
+            "limits": levels(numbers[0]), "how_alike_two_texts_by_one_author_are": {s: round(x, 5) for s, x in agree.items()},
             "systems": {k: {"mrr": round(float(x[:, test].mean()), 4),
                             "known_posts": {str(n): round(float(x[(size == n) & test].mean()), 4) for n in SIZES}} for k, x in rr.items()},
             "median_minus": compare({k: x.mean(0) for k, x in rr.items()}, pairs, groups[asked], test, truth, L)}
@@ -208,7 +226,8 @@ def main() -> int:
                           "known": "four folds, the fifth attributed (poems, ci, songshi); 5 to 160 posts (members)",
                           "limit": "a text by an author with m known texts counts min(1, limit / m) in the crowd", SAME: "median / m, also above one",
                           CUT: "the crowd holds at most the median number of texts of every author, one draw; all known texts speak",
-                          ASIDE: "every author is scored with a crowd of the known texts by all others"},
+                          ASIDE: "every author is scored with a crowd of the known texts by all others",
+                          WORTH: "1 / (1 + (m - 1) r), so that an author's texts count together for the number of independent texts they are worth"},
                "collections": collections, "same_as_elsewhere": same_as_elsewhere(collections),
                "privacy": "Aggregate scores of public texts; no text is repeated.", "minutes": round((time.time() - started) / 60, 2)}
     args.out.parent.mkdir(parents=True, exist_ok=True)

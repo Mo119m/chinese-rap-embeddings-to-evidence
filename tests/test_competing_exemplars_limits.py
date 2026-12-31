@@ -39,6 +39,27 @@ class RuleTests(unittest.TestCase):
         together = np.bincount(labels, weights=study.counts(study.SAME, labels))
         np.testing.assert_allclose(together, 6.0)                                         # every author weighs as much as the median one
 
+    def test_what_texts_are_worth(self):
+        labels = np.repeat([0, 1, 2], [1, 5, 50])
+        together = np.bincount(labels, weights=study.counts(study.WORTH, labels, 0.1))
+        np.testing.assert_allclose(together, [1.0, 5 / 1.4, 50 / 5.9])
+        np.testing.assert_allclose(study.counts(study.WORTH, labels, 0.0), 1.0)           # independent texts: the crowd as it is
+        rng, D, a, e = np.random.default_rng(1), 3000, 0.05, 0.95                         # wrong authors scatter equally whatever their number of texts
+        sizes = np.repeat([4, 60, 240], [20, 6, 3])
+        labels, L = np.repeat(np.arange(len(sizes)), sizes), len(sizes)
+        unit = lambda x: x / np.linalg.norm(x, axis=1, keepdims=True)
+        X = np.sqrt(a) * unit(rng.normal(size=(L, D)))[labels] + np.sqrt(e) * unit(rng.normal(size=(len(labels), D)))
+        everything = unit(np.concatenate([unit(rng.normal(size=(300, D))), X]))
+        K, who = everything @ everything.T, np.concatenate([np.zeros(300, int), labels])
+        known, queries, groups = np.arange(300, len(K)), np.arange(300), np.arange(len(K))
+        self.assertAlmostEqual(study.alike(K, who, groups, known), a, delta=0.005)
+        spread = {}
+        for rule in ("no limit", study.WORTH):
+            x = study.scored(rule, K, known, who, groups, np.ones(len(K)), L, queries, rng, a / (a + e))
+            spread[rule] = [x[:, sizes == m].std() for m in (4, 60, 240)]
+        self.assertLess(spread["no limit"][2], 0.6 * spread["no limit"][0])
+        self.assertLess(max(spread[study.WORTH]) / min(spread[study.WORTH]), 1.1)
+
     def test_own_texts_that_stand_aside(self):
         got = study.aside(self.K, self.known, self.labels, self.groups, self.weights, self.L, self.queries)
         support = np.isin(np.arange(self.n), self.known)
