@@ -80,7 +80,7 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_trained.json"
-SVM_C = (0.01, 0.1, 1.0, 10.0)
+SVM_C = {"words": (0.01, 0.1, 1.0, 10.0, 100.0), "characters": (0.01, 0.1, 1.0, 10.0, 100.0), "meaning": (0.01, 0.1, 1.0, 10.0)}      # 100 added where 10 had been the best
 LOGISTIC_C = (10.0, 100.0, 1000.0, 10000.0, 100000.0)
 RIDGES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
 BALANCES = ("none", "per artist", "against the rest")
@@ -219,12 +219,12 @@ def svm_stage(private_root: Path, space: str, jobs: int) -> int:
 
     for name, balanced in (("plain", False), ("balanced", True)):
         done, tried, over_length = {}, {}, {}
-        for C in SVM_C:
+        for C in SVM_C[space]:
             q, sc, bias, length = decide(DEVELOPMENT_FOLD, C, balanced)
             done[C], tried[C] = (q, sc + bias), by_aim(reciprocal_ranks(sc + bias, li[q]), li[q], L)
             over_length[f"{C:g}"] = {"score": by_aim(reciprocal_ranks((sc + bias) / length, li[q]), li[q], L),
                                      "score without the constant": by_aim(reciprocal_ranks(sc / length, li[q]), li[q], L)}
-        best, note = choose(tried, {C: i for i, C in enumerate(SVM_C)})
+        best, note = choose(tried, {C: i for i, C in enumerate(SVM_C[space])})
         for C in sorted(set(best.values())):
             out = np.zeros((len(li), L), np.float32)
             out[done[C][0]] = done[C][1]
