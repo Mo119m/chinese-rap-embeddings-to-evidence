@@ -31,6 +31,7 @@ from competing_exemplars_trained_v3 import (  # noqa: E402
     choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
 from competing_exemplars_v3 import (  # noqa: E402
     above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors, wrong_authors_by_size)
+from competing_exemplars_witnesses_v3 import Witnesses, expected_lead, observed_lead, worth  # noqa: E402
 from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from test_competing_exemplars import corpus, unit  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
@@ -351,6 +352,47 @@ def test_the_favour_shown_to_small_catalogues_equals_its_definition():
     assert ahead == 0.5 and abs(reciprocal - 1 / 2.5) < 1e-12              # one below, one equal, one above: rank 2.5
     ranks = [among_the_wrong(row, 7, 3)[1] for row in rng.normal(size=(20000, 40))]
     assert abs(np.mean(ranks) - np.mean(1.0 / np.arange(1, 40))) < 0.01    # a random order of the 39 wrong artists
+
+
+# ------------------------------------------------------------------ what a known song is worth
+def test_the_numbers_of_the_witnesses_equal_their_definition():
+    x, labels, groups, weights = corpus(2)
+    S, asked = x @ x.T, np.arange(1, len(x), 3)
+    tells, agreement = Witnesses(labels, groups, AUTHORS, asked).numbers(S)
+    once = [j for j in range(len(x)) if not any(groups[i] == groups[j] and labels[i] == labels[j] for i in range(j))]
+    lead, single, pair, pairs = {}, [], 0.0, 0
+    for q in asked:
+        near = set(labels[groups == groups[q]].tolist())
+        wrong = [j for j in once if labels[j] not in near]
+        level = np.mean([S[q, j] for j in wrong])
+        own = [S[q, j] - level for j in once if labels[j] == labels[q] and groups[j] != groups[q]]
+        if own:
+            lead.setdefault(labels[q], []).append(np.mean(own))
+        single += [(S[q, j] - level) ** 2 for j in wrong]
+        for i in wrong:
+            for j in wrong:
+                if i != j and labels[i] == labels[j]:
+                    pair, pairs = pair + (S[q, i] - level) * (S[q, j] - level), pairs + 1
+    variance = np.mean(single)
+    assert abs(tells - np.mean([np.mean(v) for v in lead.values()]) / np.sqrt(variance)) < 1e-10
+    assert abs(agreement - pair / pairs / variance) < 1e-10
+
+
+def test_the_lead_follows_from_what_a_song_tells_and_how_far_the_witnesses_agree():
+    rng = np.random.default_rng(3)
+    artists, songs, asked, tells, r = 60, 25, 1500, 0.8, 0.15
+    labels = np.repeat(np.arange(artists), songs)
+    groups, a = np.arange(len(labels)), np.arange(asked)
+    S = rng.normal(size=(asked, 1)) + np.sqrt(r) * rng.normal(size=(asked, artists))[:, labels] + np.sqrt(1 - r) * rng.normal(size=(asked, len(labels)))
+    S += tells * (labels[a][:, None] == labels[None, :])
+    S = np.vstack([S, np.zeros((len(labels) - asked, len(labels)))]) if asked < len(labels) else S
+    got = Witnesses(labels, groups, artists, a).numbers(S)
+    assert abs(got[0] - tells) < 0.05 and abs(got[1] - r) < 0.02
+    credit, square, count = author_sums(S, labels, groups, np.ones(len(labels)), artists, queries=a)
+    leads, reciprocal = observed_lead(credit, count, labels, a, np.arange(artists))
+    assert abs(leads.mean() / expected_lead(*got, reciprocal) - 1) < 0.05
+    assert abs(expected_lead(tells, r, 1 / 25) - tells * np.sqrt(worth(25, r))) < 1e-12
+    assert worth(40, 0.0) == 40 and worth(40, 1.0) == 1 and abs(worth(10**9, 0.2) - 5) < 1e-6
 
 
 # ------------------------------------------------------------------ songs whose artist is not in the list
