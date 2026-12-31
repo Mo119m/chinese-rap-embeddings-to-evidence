@@ -82,7 +82,6 @@ SVM_C = (0.01, 0.1, 1.0, 10.0)
 LOGISTIC_C = (10.0, 100.0, 1000.0, 10000.0, 100000.0)
 RIDGES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
 BALANCES = ("none", "per artist", "against the rest")
-MOST_STEPS = 5000
 SHARES, SUBSETS = (0.2, 0.4, 0.6), 100
 MARGIN = 0.01
 
@@ -241,33 +240,75 @@ def svm_stage(private_root: Path, space: str, jobs: int) -> int:
 
 
 # ------------------------------------------------------------------ logistic regression
-def fit_logistic(K, y, c, label_count, C, steps=MOST_STEPS):
-    """Softmax regression on the vectors behind the kernel K: minimises sum c_i loss_i + |W|^2 / (2 C) with L-BFGS.
-    Returns the dual coefficients A (scores = K_new,train A), the constants, the lengths of the weights and the steps it took."""
+def fit_logistic(K, y, c, label_count, C, rounds=60, inner=600, exactness=1e-7):
+    """Softmax regression on the vectors behind the kernel K: minimises sum c_i loss_i + |W|^2 / (2 C).
+
+    Newton's method, led to a large C over smaller ones (at most three times as large each time), because a step from far away
+    overshoots. The directions come from conjugate gradients in single precision; the loss and its slope are computed in double
+    precision. It ends when a round lowers the loss by less than the share `exactness` of its value. Returns the dual
+    coefficients A (scores = K_new,train A + constants), the constants, which are defined up to a common number and sum to
+    zero, the lengths of the weights and the number of conjugate gradient steps.
+    """
     import torch
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    k = torch.tensor(K, device=device, dtype=torch.float64)
-    v, U = torch.linalg.eigh(k)
+    v, U = torch.linalg.eigh(torch.tensor(K, device=device, dtype=torch.float64))
     keep = v > 1e-9 * v[-1]
-    root = torch.sqrt(v[keep])
-    Z = U[:, keep] * root                                                  # K = Z Z'
-    t, weight = torch.tensor(y, device=device), torch.tensor(c, device=device, dtype=torch.float64)
-    W = torch.zeros((Z.shape[1], label_count), device=device, dtype=torch.float64, requires_grad=True)
-    bias = torch.zeros(label_count, device=device, dtype=torch.float64, requires_grad=True)
-    opt = torch.optim.LBFGS([W, bias], max_iter=steps, max_eval=2 * steps, history_size=20, tolerance_grad=1e-6, tolerance_change=1e-10,
-                            line_search_fn="strong_wolfe")
+    v, U = v[keep], U[:, keep]
+    Z = U * torch.sqrt(v)                                                  # K = Z Z', and Z'Z is diagonal
+    Zf, t = Z.float(), torch.tensor(y, device=device)
+    weight = torch.tensor(c, device=device, dtype=torch.float64)[:, None]
+    wf, Y, spread = weight.float(), torch.nn.functional.one_hot(t, label_count).double(), (v / len(y)).float()[:, None]
 
-    def closure():
-        opt.zero_grad()
-        loss = (weight * torch.nn.functional.cross_entropy(Z @ W + bias, t, reduction="none")).sum() + (W ** 2).sum() / (2 * C)
-        loss.backward()
-        return loss
-    opt.step(closure)
-    taken = int(opt.state[opt._params[0]]["n_iter"])
-    if taken >= steps:
-        raise SystemExit(f"logistic regression, C {C:g}: {steps} steps were not enough")
-    A = (U[:, keep] / root) @ W.detach()
-    return A.cpu().numpy(), bias.detach().cpu().numpy(), torch.linalg.norm(W.detach(), dim=0).cpu().numpy(), taken
+    def look(W, b, C):
+        """The loss, its slope and the probabilities."""
+        F = Z @ W + b
+        P = torch.softmax(F, 1)
+        loss = (weight[:, 0] * (torch.logsumexp(F, 1) - F.gather(1, t[:, None])[:, 0])).sum() + (W ** 2).sum() / (2 * C)
+        R = weight * (P - Y)
+        return float(loss), Z.T @ R + W / C, R.sum(0), P.float()
+
+    def direction(gW, gb, P, C, goal):
+        """Hessian d = -slope, solved until the preconditioned error has fallen to `goal`."""
+        curve = (wf * P * (1 - P)).sum(0)
+        MW, Mb = 1 / (curve[None, :] * spread + 1 / C), 1 / torch.clamp(curve, min=1e-6)
+        rW, rb = -gW.float(), -gb.float()
+        dW, db, zW, zb = torch.zeros_like(rW), torch.zeros_like(rb), MW * rW, Mb * rb
+        pW, pb = zW, zb
+        first = old = (rW * zW).sum() + (rb * zb).sum()
+        for step in range(1, inner + 1):
+            D = Zf @ pW + pb
+            D = wf * P * (D - (P * D).sum(1, keepdim=True))
+            qW, qb = Zf.T @ D + pW / C, D.sum(0)
+            far = old / ((pW * qW).sum() + (pb * qb).sum())
+            dW, db, rW, rb = dW + far * pW, db + far * pb, rW - far * qW, rb - far * qb
+            zW, zb = MW * rW, Mb * rb
+            new = (rW * zW).sum() + (rb * zb).sum()
+            if new <= goal * first:
+                break
+            pW, pb, old = zW + new / old * pW, zb + new / old * pb, new
+        return dW.double(), db.double(), step
+
+    W, b = torch.zeros((Z.shape[1], label_count), device=device, dtype=torch.float64), torch.zeros(label_count, device=device, dtype=torch.float64)
+    path = np.geomspace(min(C, 10.0), C, 1 + max(0, int(np.ceil(np.log(C / 10.0) / np.log(3.0)))))
+    taken = 0
+    for now in path.tolist():
+        loss, gW, gb, P = look(W, b, now)
+        begin = max(float(gW.abs().max()), float(gb.abs().max()))
+        for r in range(rounds):
+            size = max(float(gW.abs().max()), float(gb.abs().max()))
+            if r and before - loss <= (exactness if now == path[-1] else 1e-4) * loss:
+                break
+            before = loss
+            dW, db, steps = direction(gW, gb, P, now, min(0.01, size / begin))
+            taken += steps
+            down, s = float((gW * dW).sum() + (gb * db).sum()), 1.0
+            while (new := look(W + s * dW, b + s * db, now))[0] > loss + 1e-4 * s * down + 1e-12 * abs(loss) and s > 1e-6:
+                s /= 2
+            W, b, (loss, gW, gb, P) = W + s * dW, b + s * db, new
+        else:
+            raise SystemExit(f"logistic regression, C {now:g}: {rounds} rounds were not enough, slope {size:.1e}")
+    b = b - b.mean()
+    return ((U / torch.sqrt(v)) @ W).cpu().numpy(), b.cpu().numpy(), torch.linalg.norm(W, dim=0).cpu().numpy(), taken
 
 
 def logistic_stage(private_root: Path, space: str) -> int:
@@ -304,7 +345,7 @@ def logistic_stage(private_root: Path, space: str) -> int:
         for aim in AIMS:
             if best[aim] == setting:
                 keep[f"scores/{aim}"] = out
-    info = {"key": cache_key(folder), "scores": note | {"settings_are": "(C, artists weighted equally)", "most_steps_taken": most, "steps_allowed": MOST_STEPS,
+    info = {"key": cache_key(folder), "scores": note | {"settings_are": "(C, artists weighted equally)", "most_steps_taken": most,
                                                         "divided_by_the_length_of_the_weights_development_mrr": over_length}}
     np.savez(folder / f"trained_logistic_{space}.npz", info=json.dumps(info), **keep)
     print(f"{space}: {json.dumps(info)}; {time.time() - started:.0f}s", flush=True)
