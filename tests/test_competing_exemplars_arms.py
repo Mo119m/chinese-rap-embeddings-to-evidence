@@ -25,10 +25,11 @@ from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
 from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
 from competing_exemplars_robustness_v3 import GUEST, average_without, shared_passages, units, without_the_closest  # noqa: E402
-from competing_exemplars_size_v3 import log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
+from competing_exemplars_size_v3 import ahead_of, log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
 from competing_exemplars_trained_v3 import (  # noqa: E402
     choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
-from competing_exemplars_v3 import above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors  # noqa: E402
+from competing_exemplars_v3 import (  # noqa: E402
+    above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors, wrong_authors_by_size)
 from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from test_competing_exemplars import corpus, unit  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
@@ -317,6 +318,37 @@ def test_scores_with_hidden_songs_equal_a_corpus_without_them():
                 want[l] = S[at[q], r] @ w / np.sqrt(w @ S[np.ix_(r, r)] @ w)
             ratio = hiding.scores(q, labels[q], known, hidden) / want     # equal up to one factor of the query
             np.testing.assert_allclose(ratio, ratio[0], rtol=1e-8)
+        wrong = next(l for l in range(AUTHORS) if l not in labels[groups == groups[q]])      # the same when a wrong artist is cut
+        theirs = rng.permutation(np.flatnonzero(labels == wrong))
+        keep = np.setdiff1d(np.arange(n), theirs[2:])
+        S, at = compete(K[np.ix_(keep, keep)]), {j: i for i, j in enumerate(keep)}
+        want = np.zeros(AUTHORS)
+        for l in range(AUTHORS):
+            m = theirs[:2] if l == wrong else np.flatnonzero((labels == l) & (groups != groups[q]))
+            w, r = np.ones(2) if l == wrong else weights[m], [at[j] for j in m]
+            want[l] = S[at[q], r] @ w / np.sqrt(w @ S[np.ix_(r, r)] @ w)
+        ratio = hiding.scores(q, wrong, theirs[:2], theirs[2:]) / want
+        np.testing.assert_allclose(ratio, ratio[0], rtol=1e-8)
+
+
+def test_the_favour_shown_to_small_catalogues_equals_its_definition():
+    rng = np.random.default_rng(5)
+    sizes, truth = rng.integers(5, 60, 40), rng.integers(0, 40, 300)
+    scores = rng.normal(size=(300, 40)) + 0.03 * sizes                      # a rule that likes large catalogues
+    bands = (("few", 5, 19), ("many", 20, 10**9), ("nobody", 1, 4))
+    got = wrong_authors_by_size(scores, truth, sizes, bands)
+    assert set(got) == {"few", "many"}
+    for name, lo, hi in bands[:2]:
+        m = np.flatnonzero((sizes >= lo) & (sizes <= hi))
+        ahead = [np.mean([ahead_of(scores[i], l, truth[i]) for i in range(300) if truth[i] != l]) for l in m]
+        assert abs(got[name]["ahead_of"] - np.mean(ahead)) < 1e-4
+        first = [max((l for l in range(40) if l != truth[i]), key=lambda l: scores[i, l]) in m for i in range(300)]
+        chance = [np.mean([l in m for l in range(40) if l != truth[i]]) for i in range(300)]
+        assert abs(got[name]["first_as_a_multiple_of_their_share"] - np.mean(first) / np.mean(chance)) < 1e-3
+    assert got["few"]["ahead_of"] < 0.4 < 0.55 < got["many"]["ahead_of"]
+    even = wrong_authors_by_size(rng.normal(size=(3000, 40)), rng.integers(0, 40, 3000), sizes, bands)
+    assert all(abs(x["ahead_of"] - 0.5) < 0.01 for x in even.values())
+    assert ahead_of(np.asarray([3.0, 1.0, 2.0, 2.0, 9.0]), 2, 0) == 0.5    # one below, one equal, one above
 
 
 # ------------------------------------------------------------------ trained systems

@@ -24,7 +24,9 @@ mean over songs and once by the mean over artists, so that each question is aske
                           only. It learned from less: from the text as typed, stanzas cut at 512 tokens, the artist's name
                           masked, without 34 of the 226 artists and without collaborations
 The words, runs and vectors were chosen on fold 0 for the cosine and the competition, not for the classifiers. For the SVM and
-the logistic regression the JSON also records what dividing by the length of the weights does on fold 0.
+the logistic regression the JSON also records what dividing by the length of the weights does on fold 0. For every system it
+records whether size is favoured: which share of the other wrong artists a wrong artist with fewer than 20 songs is ahead of
+(one half: no favour).
 "Joined" adds the scores of words, characters and meaning after standardising them within a song.
 
 PART 2, IS ANYTHING LEFT ON THE TABLE. Everything else known, as in the main run. A small trained reader (one weight
@@ -69,7 +71,7 @@ from competing_exemplars import (  # noqa: E402
     author_scores, author_sums, compete, compete_with_crowd, reciprocal_ranks, unit_diagonal, zscore_rows)
 from competing_exemplars_size_v3 import log_odds_curve  # noqa: E402
 from competing_exemplars_v3 import (  # noqa: E402
-    DEVELOPMENT_FOLD, SPACES, above, artist_means, cache_key, compare, encoder_vectors, load_spaces, song_means, summary)
+    DEVELOPMENT_FOLD, SPACES, above, artist_means, cache_key, compare, encoder_vectors, load_spaces, song_means, summary, wrong_authors_by_size)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import FOLDS, SEED  # noqa: E402
 
@@ -293,10 +295,10 @@ def fit_logistic(K, y, c, label_count, C, rounds=60, inner=600, exactness=1e-7):
     taken = 0
     for now in path.tolist():
         loss, gW, gb, P = look(W, b, now)
-        begin = max(float(gW.abs().max()), float(gb.abs().max()))
-        for r in range(rounds):
+        begin, before = max(float(gW.abs().max()), float(gb.abs().max())), float("inf")
+        for _ in range(rounds):
             size = max(float(gW.abs().max()), float(gb.abs().max()))
-            if r and before - loss <= (exactness if now == path[-1] else 1e-4) * loss:
+            if before - loss <= (exactness if now == path[-1] else 1e-4) * loss:
                 break
             before = loss
             dW, db, steps = direction(gW, gb, P, now, min(0.01, size / begin))
@@ -497,7 +499,8 @@ def main() -> int:
     n = len(li)
     key_now = cache_key(folder)
     confirm, develop = fold != DEVELOPMENT_FOLD, fold == DEVELOPMENT_FOLD
-    small = np.bincount(li, minlength=L)[li] < 20
+    songs = np.bincount(li, minlength=L)
+    small = songs[li] < 20
     by_fold = [(np.flatnonzero(fold == k), np.flatnonzero(fold != k)) for k in range(FOLDS)]
     scores, chosen = {aim: {} for aim in AIMS}, {}                          # aim -> (space, system) -> scores
 
@@ -590,16 +593,20 @@ def main() -> int:
             rr = {system: reciprocal_ranks(x, li) for (sp, system), x in scores[aim].items() if sp == space}
             rows = compare(rr, [("competition", system) for system in rr if system != "competition"], gi, confirm, li, L)
             on_fold_0 = {system: by_aim(x[develop], li[develop], L) for system, x in rr.items()}
+            few_wrong = {system: wrong_authors_by_size(x[confirm], li[confirm], songs, (("few", 1, 19),))["few"]["ahead_of"]
+                         for (sp, system), x in scores[aim].items() if sp == space}
             strongest = max(trained, key=lambda system: on_fold_0[system][aim])
             row = next(r for r in rows if r["minus"] == strongest)
             verdict[rules[0]][space], verdict[rules[1]][space] = row[low][0] > -MARGIN, row[low][0] > 0
             table[space][f"settings chosen for the mean over {aim}"] = {
-                "systems": {system: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for system, x in rr.items()},
+                "systems": {system: summary(x[confirm], li[confirm], L, w[confirm], small[confirm])
+                            | {"wrong_artists_with_fewer_than_20_songs_are_ahead_of": few_wrong[system]} for system, x in rr.items()},
                 "development_mrr": on_fold_0, "competition_minus": rows, "strongest_trained_classifier_on_fold_0": strongest}
             print(f"\n{space}, chosen for the mean over {aim}   (strongest trained on fold 0: {strongest})", flush=True)
             for system, x in table[space][f"settings chosen for the mean over {aim}"]["systems"].items():
                 r = next((r for r in rows if r["minus"] == system), None)
                 print(f"   {system:46s} {x['mrr']:.4f}  R@1 {x['recall_at_1']:.4f}  artists {x['artist_mean_mrr']:.4f}  <20 {x['mrr_artists_with_fewer_than_20_songs']:.4f}"
+                      f"  wrong ones {few_wrong[system]:.2f}"
                       + (f"   competition minus it {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}" if r else ""), flush=True)
     del scores
 

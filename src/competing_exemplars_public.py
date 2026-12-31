@@ -12,6 +12,8 @@ with ten posts of everybody on another topic.
   not trained   cosine; the average text subtracted; the noise-corrected average; the competition
   trained       linear support vector machines and the ridge classifier, one decision per author. They need texts to learn
                 from: four folds are known, the fifth is attributed; for the comparison the competition then knows the same four.
+Where authors differ in the number of their texts: is size favoured? Which share of the other wrong authors is a wrong author
+ahead of, by the number of texts (one half: no favour).
 
 PART 2, ONE AUTHOR, FEW TEXTS OR MANY. The news has 100 texts of everybody, at least 73 of them without a near-copy among the
 others, so here the size of a catalogue can be set by us. The same 20 texts of every journalist are attributed five times: the
@@ -55,7 +57,7 @@ from competing_exemplars import (  # noqa: E402
     author_scores, author_sums, compete, compete_with_crowd, reciprocal_ranks, unit_diagonal, zscore_rows)
 from competing_exemplars_trained_v3 import AIMS, by_aim, choose, fit_svm, fit_svm_on_similarities, ridge_classifier  # noqa: E402
 from competing_exemplars_v3 import (  # noqa: E402
-    REPLICATES, above, artist_means, character_vectors, compare, cosines, into_words, word_vectors)
+    REPLICATES, above, artist_means, character_vectors, compare, cosines, into_words, word_vectors, wrong_authors_by_size)
 from lyrics_as_sung_v3 import digest, fold as one_form, plain, run_together  # noqa: E402
 from public_corpora import FILES, SEED, archive, collection, news  # noqa: E402
 from text_baselines_v3 import noise_corrected, own_part_of_a_song  # noqa: E402
@@ -244,6 +246,11 @@ def part_1(root, jobs, clock):
                 block["by_number_of_texts"] = {band: {"authors": int(((sizes >= lo) & (sizes <= hi)).sum()), "attributed": int(m.sum())} |
                                                {k: round(float(rr[k][m].mean()), 4) for s in (*SPACES, "joined") for k in (f"{s}/cosine", f"{s}/noise-corrected average", f"{s}/competition")}
                                                for band, lo, hi in BANDS for m in [test & (size >= lo) & (size <= hi)] if m.any()}
+                if sizes.min() < 20 <= sizes.max():
+                    block["wrong_authors_by_number_of_texts"] = {
+                        "not_trained": {f"{s}/{r}": wrong_authors_by_size(x[test], truth[test], sizes, BANDS) for (t, s, r), x in free.items() if t == task},
+                        "same_texts_known, fewer than 20": {f"{s}/{r}": wrong_authors_by_size(x[test], truth[test], sizes, (("few", 1, 19),))["few"]["ahead_of"]
+                                                            for (t, s, r), x in learned.items() if t == task}}
             else:
                 block["more_candidates"] = part_4({(s, r): free[task, s, r] for s in SPACES for r in ("cosine", "competition")}, truth, test, L)
             results[name + task] = block | {"collection": c["about"]}
@@ -396,7 +403,6 @@ def main() -> int:
     everything = (*SPACES, "joined")
 
     def side(row):
-        lo, hi = max(row["ci95"][0], row["artist_mean_ci95"][0]), min(row["ci95"][1], row["artist_mean_ci95"][1])
         return "competition better" if above(row) else "competition worse" if max(row["ci95"][1], row["artist_mean_ci95"][1]) < 0 else "not separated"
     payload = {
         "arm": "competing exemplars on public collections",

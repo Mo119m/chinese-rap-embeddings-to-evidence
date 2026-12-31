@@ -56,6 +56,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
+from scipy.stats import rankdata
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -237,6 +238,26 @@ def extra_gain_of_small_catalogues(better, worse, labels, mask, label_count, sma
     parts = float(gain[few].sum() / count[few].sum()), float(gain[many].sum() / count[many].sum())
     return {"gain_with_fewer_than_20_songs": round(parts[0], 4), "gain_with_20_or_more": round(parts[1], 4), "difference": round(parts[0] - parts[1], 4),
             "ci95": [round(float(x), 4) for x in np.percentile(boot, [2.5, 97.5])]}
+
+
+def wrong_authors_by_size(scores, truth, sizes, bands):
+    """Is a catalogue favoured for its size? For the authors who did NOT write a text, by the number of their texts: the share of the
+    other wrong authors that such an author is ahead of (one half: no favour; interval over authors), and how often one of them is
+    the first of the wrong authors, as a multiple of their share among the candidates (one: no favour)."""
+    x = np.where(np.isfinite(scores), scores, -np.inf).astype(np.float64)
+    x[np.arange(len(truth)), truth] = np.nan
+    ahead = (rankdata(x, axis=1, nan_policy="omit") - 1.0) / (x.shape[1] - 2.0)
+    first, per_author = np.nanargmax(x, 1), np.nanmean(ahead, 0)
+    rng, out = np.random.default_rng(SEED), {}
+    for name, lo, hi in bands:
+        m = np.flatnonzero((sizes >= lo) & (sizes <= hi))
+        if len(m):
+            boot = per_author[m][rng.integers(0, len(m), (REPLICATES, len(m)))].mean(1)
+            candidates = (~np.isnan(x[:, m])).sum(1).mean() / (x.shape[1] - 1.0)
+            out[name] = {"authors": int(len(m)), "ahead_of": round(float(per_author[m].mean()), 4),
+                         "ci95": [round(float(v), 4) for v in np.percentile(boot, [2.5, 97.5])],
+                         "first_as_a_multiple_of_their_share": round(float(np.isin(first, m).mean() / candidates), 3)}
+    return out
 
 
 def equal_error_rate(scores, truth):

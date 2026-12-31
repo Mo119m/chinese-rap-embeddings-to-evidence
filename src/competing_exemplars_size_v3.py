@@ -32,6 +32,12 @@ PART 4, HOW MANY SONGS MUST BE KNOWN. Artists with at least 21 distinct songs, s
 song in question is cut to k songs, k = 1 to 20, drawn at random (two draws, nested over k); every other artist keeps
 all songs, and the hidden songs do not take part in the competition either. The same songs are attributed at every k.
 
+PART 5, HELPED OR FAVOURED? Added on 30 December 2026, after parts 1-4 had been read. Cutting only the right artist cannot
+tell a rule that sees more in few songs from a rule that likes whoever has few. So look at the wrong artists: which share of
+the other wrong artists does one of them get ahead of? One half means that size brings no favour. First by the size of the
+catalogues as they are, then as the mirror image of part 4: the same songs, the right artist whole, and one wrong artist,
+drawn at random from the same artists with at least 21 songs and sharing no leakage group with the song, cut to k songs.
+
 READING RULES, fixed before the run.
  Z1 dividing by the length serves small catalogues better than the plain sum if, after the competition, fair share minus sum is
     above zero for artists with fewer than 20 songs, both intervals (songs, artists), in words, characters and meaning; the
@@ -40,8 +46,13 @@ READING RULES, fixed before the run.
     after the competition, both intervals, and fall below -0.01 before it, both intervals;
  Z3 the competition helps an artist known from few songs if, at k = 5, it beats the cosine and the noise-corrected average, both
     intervals above zero, in words, characters, meaning and joined; the smallest k at which this holds is reported.
+ Z4 (fixed before the cuts of part 5 were run; the catalogues as they are had been looked at for the cosine and the competition)
+    a rule neither favours nor holds back an artist known from few songs if a wrong artist cut to 5 songs gets ahead of
+    45% to 55% of the other wrong artists, the whole interval over artists inside; read for every rule, in words,
+    characters, meaning and joined.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_size_v3.py --private-root <root>
+    (--part 5 runs the last part alone and adds it to the file of the others)
 """
 
 from __future__ import annotations
@@ -61,7 +72,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import HiddenTexts, author_scores, author_sums, compete, crowd_inverse, members_of, reciprocal_ranks, zscore_rows  # noqa: E402
-from competing_exemplars_v3 import DEVELOPMENT_FOLD, LAMBDA, SPACES, above, artist_means, compare, load_spaces  # noqa: E402
+from competing_exemplars_v3 import (  # noqa: E402
+    DEVELOPMENT_FOLD, LAMBDA, REPLICATES, SPACES, above, artist_means, compare, load_spaces, wrong_authors_by_size)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import FOLDS, SEED  # noqa: E402
 from text_baselines_v3 import noise_corrected, own_part_of_a_song  # noqa: E402
@@ -77,7 +89,8 @@ CURVE = (1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 60)
 OTHER_PAIRS = 1_500_000
 KNOWN, DRAWS = (1, 2, 3, 5, 10, 20), 2
 TAKEN_OFF = (0.25, 0.5, 0.75, 0.9)
-MARGIN = 0.01
+SYSTEMS = ("cosine", "noise-corrected average", "competition")
+MARGIN, NO_FAVOUR = 0.01, (0.45, 0.55)
 
 
 def group_mask(groups):
@@ -147,13 +160,113 @@ def shrink_factor(votes, truth):
     return float(minimize_scalar(lambda b: -(b * votes[rows, truth] - logsumexp(b * votes, axis=1)).mean(), bounds=(0.0, 3.0), method="bounded").x)
 
 
+# ------------------------------------------------------------------ parts 4 and 5: one artist cut to k songs
+class Cutting:
+    """Scores of a song when one artist, right or wrong, is known from chosen songs only and the artist's other songs are hidden."""
+
+    def __init__(self, d, K):
+        self.li, self.gi, w, L = d["labels"], d["groups"], d["weights"], d["label_count"]
+        self.K, develop = K, np.flatnonzero(d["fold"] == DEVELOPMENT_FOLD)
+        self.whole, self.own_part, self.share, self.hiding = {}, {}, {}, {}
+        for name in SPACES:
+            sums = author_sums(K[name], self.li, self.gi, w, L)
+            own = self.own_part[name] = own_part_of_a_song(K[name], self.li, self.gi, develop)
+            self.share[name] = max(TAKEN_OFF, key=lambda t: reciprocal_ranks(noise_corrected(*sums, own, t)[develop], self.li[develop]).mean())
+            self.whole[name, "cosine"] = author_scores(K[name], self.li, self.gi, w, L)
+            self.whole[name, "noise-corrected average"] = noise_corrected(*sums, own, self.share[name])
+            M = crowd_inverse(K[name], LAMBDA)
+            self.whole[name, "competition"] = author_scores(compete(K[name], LAMBDA, M), self.li, self.gi, w, L)
+            self.hiding[name] = HiddenTexts(M, LAMBDA, self.li, self.gi, w, L)
+        for x in SYSTEMS:
+            self.whole["joined", x] = sum(zscore_rows(self.whole[s, x]) for s in SPACES)
+
+    def one_of_every_group(self, songs, rng):
+        """The songs in random order, one of every leakage group."""
+        mixed = rng.permutation(songs)
+        return mixed[np.sort(np.unique(self.gi[mixed], return_index=True)[1])]
+
+    def rows(self, q, artist, known, hidden):
+        """(space, rule) -> the scores of song q for all artists."""
+        out, k = {}, np.asarray([float(len(known))])
+        for s in SPACES:
+            credit, square = self.K[s][q, known].sum()[None], self.K[s][np.ix_(known, known)].sum()[None]
+            for x in SYSTEMS[:2]:
+                out[s, x] = self.whole[s, x][q].copy()
+            out[s, "cosine"][artist] = (credit / np.sqrt(square))[0]
+            out[s, "noise-corrected average"][artist] = noise_corrected(credit, square, k, self.own_part[s], self.share[s])[0]
+            out[s, "competition"] = self.hiding[s].scores(q, artist, known, hidden)
+        for x in SYSTEMS:
+            out["joined", x] = sum(zscore_rows(out[s, x][None, :])[0] for s in SPACES)
+        return out
+
+
+def ahead_of(row, artist, own):
+    """The share of the other wrong artists that this wrong artist is ahead of; ties count half."""
+    others = np.delete(row, [artist, own])
+    return float((others < row[artist]).mean() + (others == row[artist]).mean() / 2)
+
+
+def wrong_artists(d, cut, started):
+    """Part 5. Returns the block for the JSON and the verdict Z4."""
+    li, gi, L = d["labels"], d["groups"], d["label_count"]
+    confirm, songs = np.flatnonzero(d["fold"] != DEVELOPMENT_FOLD), np.bincount(li, minlength=L)
+    names = [(f"{lo} or more" if hi > 10**6 else f"{lo}-{hi}", lo, hi) for lo, hi in BANDS]
+    as_they_are = {s: {x: wrong_authors_by_size(cut.whole[s, x][confirm], li[confirm], songs, names) for x in SYSTEMS} for s in (*SPACES, "joined")}
+    for s, table in as_they_are.items():
+        for x, bands in table.items():
+            print(f"   wrong artists, {s:10s} {x:24s} " + "  ".join(f"[{b}] {v['ahead_of']:.3f}, first {v['first_as_a_multiple_of_their_share']:.2f}x" for b, v in bands.items()), flush=True)
+    distinct = np.asarray([len(np.unique(gi[li == l])) for l in range(L)])
+    often = np.flatnonzero(distinct >= max(KNOWN) + 1)
+    queries = confirm[distinct[li[confirm]] >= max(KNOWN) + 1]
+    rng, who = np.random.default_rng(SEED), np.zeros(len(queries), int)
+    got = {(s, x, k): np.zeros(len(queries)) for s in (*SPACES, "joined") for x in SYSTEMS for k in (*KNOWN, "all")}
+    for number, q in enumerate(queries):
+        own, near = int(li[q]), np.unique(li[gi == gi[q]])
+        l = who[number] = int(rng.choice(np.setdiff1d(often, near)))
+        songs_of = np.flatnonzero(li == l)
+        order = cut.one_of_every_group(songs_of, rng)
+        for k in KNOWN:
+            for (s, x), row in cut.rows(q, l, order[:k], np.setdiff1d(songs_of, order[:k])).items():
+                got[s, x, k][number] = ahead_of(row, l, own)
+        for s in (*SPACES, "joined"):
+            for x in SYSTEMS:
+                got[s, x, "all"][number] = ahead_of(cut.whole[s, x][q], l, own)
+        if number % 1000 == 999:
+            print(f"   wrong artists: {number + 1:,} of {len(queries):,} songs, {time.time() - started:.0f}s", flush=True)
+    curves, fair = {}, {}
+    boot = np.random.default_rng(SEED)
+    for s in (*SPACES, "joined"):
+        curves[s], fair[s] = {}, {}
+        for x in SYSTEMS:
+            curves[s][x] = {}
+            for k in (*KNOWN, "all"):
+                per_artist = artist_means(got[s, x, k], who, L)
+                per_artist = per_artist[np.isfinite(per_artist)]
+                lo, hi = np.percentile(per_artist[boot.integers(0, len(per_artist), (REPLICATES, len(per_artist)))].mean(1), [2.5, 97.5])
+                curves[s][x][str(k)] = {"ahead_of": round(float(per_artist.mean()), 4), "ci95": [round(float(lo), 4), round(float(hi), 4)]}
+            fair[s][x] = NO_FAVOUR[0] < curves[s][x]["5"]["ci95"][0] and curves[s][x]["5"]["ci95"][1] < NO_FAVOUR[1]
+            print(f"   one wrong artist cut, {s:10s} {x:24s} " + "  ".join(f"{k}: {v['ahead_of']:.3f}" for k, v in curves[s][x].items()) + f"   Z4 {fair[s][x]}", flush=True)
+    return {"one_half_means": "size brings no favour", "catalogues_as_they_are": as_they_are,
+            "one_wrong_artist_cut_to_k_songs": {"songs": int(len(queries)), "artists_cut": int(len(often)), "curves": curves}}, fair
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--private-root", type=Path, required=True)
+    parser.add_argument("--part", choices=("all", "5"), default="all")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     started = time.time()
     d, K, _ = load_spaces(args.private_root.resolve())
+    if args.part == "5":
+        payload = json.loads(args.out.read_text(encoding="utf-8"))
+        if payload["corpus"] != {"content_sha256": V3_CONTENT_SHA256, "songs": len(d["labels"]), "artists": d["label_count"]}:
+            raise SystemExit(f"{args.out.name} belongs to another corpus")
+        payload["wrong_artists"], payload["verdict"]["Z4_no_favour_at_5_known_songs"] = wrong_artists(d, Cutting(d, K), started)
+        payload["minutes_part_5"] = round((time.time() - started) / 60, 2)
+        args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        print(f"added part 5 to {args.out.name} in {payload['minutes_part_5']} min")
+        return 0
     li, gi, w, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     n = len(li)
     develop, confirm = np.flatnonzero(fold == DEVELOPMENT_FOLD), np.flatnonzero(fold != DEVELOPMENT_FOLD)
@@ -258,64 +371,38 @@ def main() -> int:
             print(f"      {r['system']} - {r['minus']}: {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}", flush=True)
 
     # ---------------------------------------------------------------- part 4
-    systems = ("cosine", "noise-corrected average", "competition")
     distinct = np.asarray([len(np.unique(gi[li == l])) for l in range(L)])
     queries = np.flatnonzero(tested & (distinct[li] >= max(KNOWN) + 1))
-    whole, own_part, share, hiding = {}, {}, {}, {}
-    for name in SPACES:
-        sums = author_sums(K[name], li, gi, w, L)
-        own_part[name] = own_part_of_a_song(K[name], li, gi, develop)
-        share[name] = max(TAKEN_OFF, key=lambda t: reciprocal_ranks(noise_corrected(*sums, own_part[name], t)[develop], li[develop]).mean())
-        whole[name, "cosine"] = author_scores(K[name], li, gi, w, L)
-        whole[name, "noise-corrected average"] = noise_corrected(*sums, own_part[name], share[name])
-        M = crowd_inverse(K[name], LAMBDA)
-        whole[name, "competition"] = author_scores(compete(K[name], LAMBDA, M), li, gi, w, L)
-        hiding[name] = HiddenTexts(M, LAMBDA, li, gi, w, L)
-    got = {f"{s}/{x}/{k}": np.full(n, np.nan) for s in (*SPACES, "joined") for x in systems for k in (*KNOWN, "all")}
-    for x in systems:
-        for s in SPACES:
-            got[f"{s}/{x}/all"] = reciprocal_ranks(whole[s, x], li)
-        got[f"joined/{x}/all"] = reciprocal_ranks(sum(zscore_rows(whole[s, x]) for s in SPACES), li)
+    cut = Cutting(d, K)
+    got = {f"{s}/{x}/{k}": np.full(n, np.nan) for s in (*SPACES, "joined") for x in SYSTEMS for k in (*KNOWN, "all")}
+    for (s, x), scores in cut.whole.items():
+        got[f"{s}/{x}/all"] = reciprocal_ranks(scores, li)
     for key in got:
         if not key.endswith("/all"):
             got[key][queries] = 0.0
     rng = np.random.default_rng(SEED)
     for number, q in enumerate(queries):
         l, me = int(li[q]), li[[q]]
-        same = np.flatnonzero(li == l)
-        copies = same[(gi[same] == gi[q]) & (same != q)]
-        others = same[gi[same] != gi[q]]
+        same = np.flatnonzero((li == l) & (np.arange(n) != q))
         for _ in range(DRAWS):
-            mixed = rng.permutation(others)
-            order = mixed[np.sort(np.unique(gi[mixed], return_index=True)[1])]      # one song of every leakage group
+            order = cut.one_of_every_group(same[gi[same] != gi[q]], rng)
             for k in KNOWN:
-                known = order[:k]
-                hidden = np.setdiff1d(np.r_[others, copies], known)
-                total = dict.fromkeys(systems, 0.0)
-                for s in SPACES:
-                    credit, square = float(K[s][q, known].sum()), float(K[s][np.ix_(known, known)].sum())
-                    row = {"cosine": whole[s, "cosine"][q].copy(), "noise-corrected average": whole[s, "noise-corrected average"][q].copy(),
-                           "competition": hiding[s].scores(q, l, known, hidden)}
-                    row["cosine"][l] = credit / np.sqrt(square)
-                    row["noise-corrected average"][l] = noise_corrected(np.asarray([credit]), np.asarray([square]), np.asarray([float(k)]), own_part[s], share[s])[0]
-                    for x in systems:
-                        got[f"{s}/{x}/{k}"][q] += float(reciprocal_ranks(row[x][None, :], me)[0]) / DRAWS
-                        total[x] = total[x] + zscore_rows(row[x][None, :])
-                for x in systems:
-                    got[f"joined/{x}/{k}"][q] += float(reciprocal_ranks(total[x], me)[0]) / DRAWS
+                for (s, x), row in cut.rows(q, l, order[:k], np.setdiff1d(same, order[:k])).items():
+                    got[f"{s}/{x}/{k}"][q] += float(reciprocal_ranks(row[None, :], me)[0]) / DRAWS
         if number % 1000 == 999:
             print(f"   known songs: {number + 1:,} of {len(queries):,} songs, {time.time() - started:.0f}s", flush=True)
     mask = np.zeros(n, bool)
     mask[queries] = True
     curves, helps = {}, {}
     for s in (*SPACES, "joined"):
-        pairs = [(f"{s}/competition/{k}", f"{s}/{x}/{k}") for k in (*KNOWN, "all") for x in systems[:2]]
+        pairs = [(f"{s}/competition/{k}", f"{s}/{x}/{k}") for k in (*KNOWN, "all") for x in SYSTEMS[:2]]
         rows = compare({key: np.nan_to_num(x) for key, x in got.items() if key.startswith(s + "/")}, pairs, gi, mask, li, L)
-        curves[s] = {"mrr": {x: {str(k): round(float(got[f"{s}/{x}/{k}"][queries].mean()), 4) for k in (*KNOWN, "all")} for x in systems},
+        curves[s] = {"mrr": {x: {str(k): round(float(got[f"{s}/{x}/{k}"][queries].mean()), 4) for k in (*KNOWN, "all")} for x in SYSTEMS},
                      "competition_minus": rows}
         good = [k for k in KNOWN if all(above(r) for r in rows if r["system"].endswith(f"/{k}"))]
         helps[s] = {"at_5_known_songs": 5 in good, "holds_at": good}
         print(s, json.dumps(curves[s]["mrr"]), helps[s], flush=True)
+    wrong, fair = wrong_artists(d, cut, started)
 
     payload = {"arm": "competing exemplars: catalogue size, how to add credits, and how many songs must be known",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
@@ -324,10 +411,10 @@ def main() -> int:
                "classifier_identity": identity, "adding_credits": adding,
                "similarities_with_two_songs_of_a_wrong_artist_move_together": moves, "summed_votes_have_to_be_shrunk_to": shrink,
                "known_songs": {"songs_attributed": int(len(queries)), "artists": int((distinct >= max(KNOWN) + 1).sum()), "candidates": L, "draws": DRAWS,
-                               "noise_correction_takes_off_at_most": share, "curves": curves},
-               "margin": MARGIN,
+                               "noise_correction_takes_off_at_most": cut.share, "curves": curves},
+               "wrong_artists": wrong, "margin": MARGIN,
                "verdict": {"Z1_fair_share_beats_the_sum_for_small_catalogues": z1, "Z2_votes_add_up_only_after_the_competition": z2,
-                           "Z3_helps_with_few_known_songs": helps},
+                           "Z3_helps_with_few_known_songs": helps, "Z4_no_favour_at_5_known_songs": fair},
                "privacy": "Aggregates over bands of at least ten artists; no text, song identifier, per-artist value or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     if min(b["artists"] for b in law["words"]["cosine"]["bands"]) < 10:
