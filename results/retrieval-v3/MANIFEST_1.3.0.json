@@ -447,20 +447,20 @@
       "written": "2026-12-30T16:46"
     },
     "competing_exemplars_controls.json": {
-      "arm": "other corrections of the cosine without training, the ridge, the crowd",
+      "arm": "other corrections of the cosine without training, the ridge, the crowd, the same constant tuned for all rules that contain it",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, laptop CPU, 53 min beside other jobs; settings of rivals chosen on fold 0; tests/test_competing_exemplars_arms.py",
-      "reading": "C1: joined, better than every other single correction; words not separated from dropping three patterns and from the power 0.1; meaning: the power 0.25 is better; C2 holds: a crowd without the candidates keeps the gain",
-      "sha256": "c9ef9db293b8984d3e28109b12a7ccf1a16bf54f411a6bcecd77a818b076acb1",
-      "written": "2026-12-30T17:39"
+      "run": "2026-12-30, laptop CPU, 53 min beside other jobs, part 4 another 9 min; settings of rivals chosen on fold 0; tests/test_competing_exemplars_arms.py",
+      "reading": "C1: joined, better than every other single correction; words not separated from dropping three patterns and from the power 0.1; meaning: the power 0.25 is better; C2 holds: a crowd without the candidates keeps the gain; C3: with the best constant for each, better than partial correlation and than each feature on its own in every space",
+      "sha256": "01d500d63a0ff6f8d564b06308f039b9eeffeaf70b75a2222fb34dcfb9daa6a4",
+      "written": "2026-12-30T19:18"
     },
     "competing_exemplars_anatomy.json": {
       "arm": "what the songs share and what is left after the competition, words",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, laptop CPU; common vocabulary only",
+      "run": "2026-12-30, laptop CPU; common vocabulary only; run again to name the strength after the competition for what it is, all other values unchanged",
       "reading": "the strongest shared pattern, the everyday words, supplies practically all of the average similarity between songs by different artists; no small group of words carries what is left",
-      "sha256": "fe3d708b326f53455ab62eea6c8de9a3838509598674fcacd1fed0a03d2d5fd7",
-      "written": "2026-12-30T17:03"
+      "sha256": "f0fd8048d1bb7ada29c07ebce8e140e66cdd9b2fe0ab6a9be570527bad50a9e3",
+      "written": "2026-12-30T19:23"
     },
     "competing_exemplars_encoders.json": {
       "arm": "the competition on top of six readings by five neural encoders",
@@ -485,6 +485,30 @@
       "reading": "the gain holds in every version and space; without any name or credit word 96% of the joined score stays; it holds for words when every artist loses the half of the songs closest in meaning to the query",
       "sha256": "951e18839d596f3d1d074d318a82f2dac5bfdb33a4183c7e408fd4562f5bdfb6",
       "written": "2026-12-30T17:55"
+    },
+    "competing_exemplars_size.json": {
+      "arm": "why the cosine loses artists with few songs: the account in three numbers, ways of adding up evidence, the same artists known from fewer songs, helped or favoured",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, laptop CPU, parts 1-4 and part 5 (30 min) beside other jobs; tests/test_competing_exemplars_arms.py",
+      "reading": "Z1 holds; Z2 fails (votes do not simply add up, even after the competition); Z3 holds for words, characters and joined, fails for meaning at five known songs; Z4 (no favour at five known songs) holds for words and meaning, characters and joined lie just below the range; Z5: small catalogues are never put on top without reason, except by the noise-corrected average for meaning",
+      "sha256": "bc5f1dc059204890004b826061062810f32f0ba54eb20cef6ad74e95b67c1262",
+      "written": "2026-12-30T19:24"
+    },
+    "competing_exemplars_witnesses.json": {
+      "arm": "why artists with many songs gain too: how far the songs of a wrong artist agree, and how many independent songs they are worth",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, laptop CPU, 3 min; run twice, all common values identical; median lead and closest wrong artist added after the first run, rules unchanged",
+      "reading": "W1 holds for words and meaning, fails for characters (predicted lead 38% too high); W2 fails: the numbers do not tell which correction works for words",
+      "sha256": "eed3e2f8de3559fb68f6e4e9af3feadc7890d15eea3893783f27eb691c23edf0",
+      "written": "2026-12-30T19:21"
+    },
+    "competing_exemplars_absent.json": {
+      "arm": "songs whose artist is not in the list",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, laptop CPU; every test song asked once with its artist known and once with all other songs of its artist hidden",
+      "reading": "O1 and O2 hold in every space: larger area under the curve than the cosine and more songs named rightly at 10% false alarms; the question stays hard (joined: area 0.66)",
+      "sha256": "72f263e96f732cb43e2d2c7341fbaca49656618c5ca6027ab570add992526c9b",
+      "written": "2026-12-30T18:54"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

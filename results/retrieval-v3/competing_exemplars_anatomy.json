@@ -21,7 +21,7 @@
     {
       "pattern": 1,
       "strength": 323.2,
-      "weight_after_the_competition": 0.0031,
+      "strength_after_the_competition": 0.9969,
       "share_of_similarity_between_different_artists": 1.0052,
       "between_artist_share_of_its_variance": 0.2194,
       "words_on_one_side": [
@@ -43,7 +43,7 @@
     {
       "pattern": 2,
       "strength": 59.4,
-      "weight_after_the_competition": 0.0166,
+      "strength_after_the_competition": 0.9834,
       "share_of_similarity_between_different_artists": -0.0004,
       "between_artist_share_of_its_variance": 0.4063,
       "words_on_one_side": [
@@ -78,7 +78,7 @@
     {
       "pattern": 3,
       "strength": 29.3,
-      "weight_after_the_competition": 0.033,
+      "strength_after_the_competition": 0.967,
       "share_of_similarity_between_different_artists": -0.0001,
       "between_artist_share_of_its_variance": 0.3012,
       "words_on_one_side": [
@@ -113,7 +113,7 @@
     {
       "pattern": 4,
       "strength": 15.5,
-      "weight_after_the_competition": 0.0606,
+      "strength_after_the_competition": 0.9394,
       "share_of_similarity_between_different_artists": -0.0001,
       "between_artist_share_of_its_variance": 0.3421,
       "words_on_one_side": [
@@ -148,7 +148,7 @@
     {
       "pattern": 5,
       "strength": 12.2,
-      "weight_after_the_competition": 0.0755,
+      "strength_after_the_competition": 0.9245,
       "share_of_similarity_between_different_artists": -0.0,
       "between_artist_share_of_its_variance": 0.1729,
       "words_on_one_side": [
@@ -726,5 +726,5 @@
     "words of 50 or more songs": 5090
   },
   "privacy": "Aggregates over all songs; the only words shown are used in at least 50 songs, are not tagged as names and are no credited name.",
-  "minutes": 4.7
+  "minutes": 1.46
 }

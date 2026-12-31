@@ -1,0 +1,758 @@
+{
+  "arm": "competing exemplars, songs whose artist is not in the list",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4",
+    "songs": 7211,
+    "artists": 226
+  },
+  "design": {
+    "test_songs": 5815,
+    "each_asked": "once with its artist known, once with all other songs of its artist hidden from everything",
+    "evidence_chosen_on": "fold 0",
+    "added": "2026-12-30, after the other analyses; rules fixed before the run"
+  },
+  "systems": {
+    "words": {
+      "cosine": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5969,
+          "rightly_named_at_1%_false_alarms": 0.0316,
+          "rightly_named_at_5%_false_alarms": 0.1212,
+          "rightly_named_at_10%_false_alarms": 0.1788
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.583,
+          "rightly_named_at_1%_false_alarms": 0.0342,
+          "rightly_named_at_5%_false_alarms": 0.1063,
+          "rightly_named_at_10%_false_alarms": 0.1583
+        }
+      },
+      "noise-corrected average": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.6118,
+          "rightly_named_at_1%_false_alarms": 0.0303,
+          "rightly_named_at_5%_false_alarms": 0.1247,
+          "rightly_named_at_10%_false_alarms": 0.1914
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.6122,
+          "rightly_named_at_1%_false_alarms": 0.037,
+          "rightly_named_at_5%_false_alarms": 0.1263,
+          "rightly_named_at_10%_false_alarms": 0.1962
+        }
+      },
+      "competition": {
+        "evidence": "best score",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.6404,
+          "rightly_named_at_1%_false_alarms": 0.0237,
+          "rightly_named_at_5%_false_alarms": 0.1412,
+          "rightly_named_at_10%_false_alarms": 0.2181
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.6429,
+          "rightly_named_at_1%_false_alarms": 0.0283,
+          "rightly_named_at_5%_false_alarms": 0.1457,
+          "rightly_named_at_10%_false_alarms": 0.2113
+        }
+      }
+    },
+    "characters": {
+      "cosine": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5577,
+          "rightly_named_at_1%_false_alarms": 0.0258,
+          "rightly_named_at_5%_false_alarms": 0.0777,
+          "rightly_named_at_10%_false_alarms": 0.1218
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.5524,
+          "rightly_named_at_1%_false_alarms": 0.0335,
+          "rightly_named_at_5%_false_alarms": 0.0747,
+          "rightly_named_at_10%_false_alarms": 0.1128
+        }
+      },
+      "noise-corrected average": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5907,
+          "rightly_named_at_1%_false_alarms": 0.0253,
+          "rightly_named_at_5%_false_alarms": 0.0917,
+          "rightly_named_at_10%_false_alarms": 0.1501
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.585,
+          "rightly_named_at_1%_false_alarms": 0.0338,
+          "rightly_named_at_5%_false_alarms": 0.0985,
+          "rightly_named_at_10%_false_alarms": 0.1478
+        }
+      },
+      "competition": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.6169,
+          "rightly_named_at_1%_false_alarms": 0.0277,
+          "rightly_named_at_5%_false_alarms": 0.1283,
+          "rightly_named_at_10%_false_alarms": 0.2064
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.6165,
+          "rightly_named_at_1%_false_alarms": 0.0324,
+          "rightly_named_at_5%_false_alarms": 0.1225,
+          "rightly_named_at_10%_false_alarms": 0.2027
+        }
+      }
+    },
+    "meaning": {
+      "cosine": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5233,
+          "rightly_named_at_1%_false_alarms": 0.0131,
+          "rightly_named_at_5%_false_alarms": 0.0382,
+          "rightly_named_at_10%_false_alarms": 0.0566
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.5264,
+          "rightly_named_at_1%_false_alarms": 0.0171,
+          "rightly_named_at_5%_false_alarms": 0.0438,
+          "rightly_named_at_10%_false_alarms": 0.0615
+        }
+      },
+      "noise-corrected average": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5185,
+          "rightly_named_at_1%_false_alarms": 0.0084,
+          "rightly_named_at_5%_false_alarms": 0.0227,
+          "rightly_named_at_10%_false_alarms": 0.0383
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.5276,
+          "rightly_named_at_1%_false_alarms": 0.0169,
+          "rightly_named_at_5%_false_alarms": 0.0362,
+          "rightly_named_at_10%_false_alarms": 0.0563
+        }
+      },
+      "competition": {
+        "evidence": "best score",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5519,
+          "rightly_named_at_1%_false_alarms": 0.0172,
+          "rightly_named_at_5%_false_alarms": 0.0605,
+          "rightly_named_at_10%_false_alarms": 0.0894
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.5554,
+          "rightly_named_at_1%_false_alarms": 0.0197,
+          "rightly_named_at_5%_false_alarms": 0.0664,
+          "rightly_named_at_10%_false_alarms": 0.0964
+        }
+      }
+    },
+    "joined": {
+      "cosine": {
+        "evidence": "best score",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5879,
+          "rightly_named_at_1%_false_alarms": 0.0203,
+          "rightly_named_at_5%_false_alarms": 0.0848,
+          "rightly_named_at_10%_false_alarms": 0.124
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.5751,
+          "rightly_named_at_1%_false_alarms": 0.0259,
+          "rightly_named_at_5%_false_alarms": 0.0767,
+          "rightly_named_at_10%_false_alarms": 0.1118
+        }
+      },
+      "noise-corrected average": {
+        "evidence": "lead over the second",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.5949,
+          "rightly_named_at_1%_false_alarms": 0.0289,
+          "rightly_named_at_5%_false_alarms": 0.1147,
+          "rightly_named_at_10%_false_alarms": 0.1811
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.5934,
+          "rightly_named_at_1%_false_alarms": 0.0346,
+          "rightly_named_at_5%_false_alarms": 0.1169,
+          "rightly_named_at_10%_false_alarms": 0.1807
+        }
+      },
+      "competition": {
+        "evidence": "best score",
+        "every_song_counts_the_same": {
+          "area_under_curve": 0.6607,
+          "rightly_named_at_1%_false_alarms": 0.0315,
+          "rightly_named_at_5%_false_alarms": 0.1228,
+          "rightly_named_at_10%_false_alarms": 0.2055
+        },
+        "every_artist_counts_the_same": {
+          "area_under_curve": 0.6562,
+          "rightly_named_at_1%_false_alarms": 0.0409,
+          "rightly_named_at_5%_false_alarms": 0.1289,
+          "rightly_named_at_10%_false_alarms": 0.2068
+        }
+      }
+    }
+  },
+  "differences": {
+    "words": {
+      "competition minus cosine": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0435,
+            "ci95": [
+              0.0352,
+              0.0514
+            ]
+          },
+          "artists": {
+            "difference": 0.06,
+            "ci95": [
+              0.0487,
+              0.071
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": -0.0079,
+            "ci95": [
+              -0.0131,
+              0.0002
+            ]
+          },
+          "artists": {
+            "difference": -0.0059,
+            "ci95": [
+              -0.0166,
+              0.0093
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0199,
+            "ci95": [
+              0.0071,
+              0.0331
+            ]
+          },
+          "artists": {
+            "difference": 0.0394,
+            "ci95": [
+              0.019,
+              0.0604
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0392,
+            "ci95": [
+              0.0261,
+              0.0502
+            ]
+          },
+          "artists": {
+            "difference": 0.053,
+            "ci95": [
+              0.0367,
+              0.0759
+            ]
+          }
+        }
+      },
+      "competition minus noise-corrected average": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0286,
+            "ci95": [
+              0.0216,
+              0.0365
+            ]
+          },
+          "artists": {
+            "difference": 0.0308,
+            "ci95": [
+              0.021,
+              0.0407
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": -0.0065,
+            "ci95": [
+              -0.0151,
+              0.001
+            ]
+          },
+          "artists": {
+            "difference": -0.0087,
+            "ci95": [
+              -0.0224,
+              0.0077
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0165,
+            "ci95": [
+              0.0036,
+              0.0301
+            ]
+          },
+          "artists": {
+            "difference": 0.0194,
+            "ci95": [
+              0.0031,
+              0.0386
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0267,
+            "ci95": [
+              0.0135,
+              0.0367
+            ]
+          },
+          "artists": {
+            "difference": 0.015,
+            "ci95": [
+              0.0018,
+              0.0371
+            ]
+          }
+        }
+      }
+    },
+    "characters": {
+      "competition minus cosine": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0592,
+            "ci95": [
+              0.0513,
+              0.0674
+            ]
+          },
+          "artists": {
+            "difference": 0.064,
+            "ci95": [
+              0.0521,
+              0.0753
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": 0.0019,
+            "ci95": [
+              -0.003,
+              0.0131
+            ]
+          },
+          "artists": {
+            "difference": -0.0011,
+            "ci95": [
+              -0.0062,
+              0.0166
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0506,
+            "ci95": [
+              0.0363,
+              0.0633
+            ]
+          },
+          "artists": {
+            "difference": 0.0477,
+            "ci95": [
+              0.0254,
+              0.0734
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0846,
+            "ci95": [
+              0.0721,
+              0.095
+            ]
+          },
+          "artists": {
+            "difference": 0.0899,
+            "ci95": [
+              0.0675,
+              0.1106
+            ]
+          }
+        }
+      },
+      "competition minus noise-corrected average": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0262,
+            "ci95": [
+              0.0177,
+              0.0352
+            ]
+          },
+          "artists": {
+            "difference": 0.0315,
+            "ci95": [
+              0.0198,
+              0.0428
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": 0.0024,
+            "ci95": [
+              -0.0022,
+              0.0137
+            ]
+          },
+          "artists": {
+            "difference": -0.0014,
+            "ci95": [
+              -0.008,
+              0.0144
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0366,
+            "ci95": [
+              0.023,
+              0.0501
+            ]
+          },
+          "artists": {
+            "difference": 0.024,
+            "ci95": [
+              0.0034,
+              0.0486
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0562,
+            "ci95": [
+              0.0444,
+              0.0671
+            ]
+          },
+          "artists": {
+            "difference": 0.0549,
+            "ci95": [
+              0.0345,
+              0.0732
+            ]
+          }
+        }
+      }
+    },
+    "meaning": {
+      "competition minus cosine": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0286,
+            "ci95": [
+              0.0222,
+              0.035
+            ]
+          },
+          "artists": {
+            "difference": 0.029,
+            "ci95": [
+              0.0203,
+              0.0372
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": 0.0041,
+            "ci95": [
+              -0.0041,
+              0.0095
+            ]
+          },
+          "artists": {
+            "difference": 0.0026,
+            "ci95": [
+              -0.0053,
+              0.0126
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0224,
+            "ci95": [
+              0.0151,
+              0.0291
+            ]
+          },
+          "artists": {
+            "difference": 0.0227,
+            "ci95": [
+              0.0127,
+              0.0315
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0328,
+            "ci95": [
+              0.0251,
+              0.0402
+            ]
+          },
+          "artists": {
+            "difference": 0.0348,
+            "ci95": [
+              0.023,
+              0.0458
+            ]
+          }
+        }
+      },
+      "competition minus noise-corrected average": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0334,
+            "ci95": [
+              0.0272,
+              0.0396
+            ]
+          },
+          "artists": {
+            "difference": 0.0278,
+            "ci95": [
+              0.0182,
+              0.0371
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": 0.0088,
+            "ci95": [
+              0.0012,
+              0.0139
+            ]
+          },
+          "artists": {
+            "difference": 0.0027,
+            "ci95": [
+              -0.0045,
+              0.0144
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0378,
+            "ci95": [
+              0.0304,
+              0.0438
+            ]
+          },
+          "artists": {
+            "difference": 0.0302,
+            "ci95": [
+              0.0193,
+              0.0409
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0511,
+            "ci95": [
+              0.0429,
+              0.0583
+            ]
+          },
+          "artists": {
+            "difference": 0.0401,
+            "ci95": [
+              0.0272,
+              0.0518
+            ]
+          }
+        }
+      }
+    },
+    "joined": {
+      "competition minus cosine": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0728,
+            "ci95": [
+              0.0669,
+              0.0786
+            ]
+          },
+          "artists": {
+            "difference": 0.0812,
+            "ci95": [
+              0.0707,
+              0.092
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": 0.0112,
+            "ci95": [
+              0.0044,
+              0.0174
+            ]
+          },
+          "artists": {
+            "difference": 0.0149,
+            "ci95": [
+              0.0032,
+              0.0225
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.038,
+            "ci95": [
+              0.0245,
+              0.0528
+            ]
+          },
+          "artists": {
+            "difference": 0.0522,
+            "ci95": [
+              0.0246,
+              0.0764
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0815,
+            "ci95": [
+              0.0669,
+              0.0986
+            ]
+          },
+          "artists": {
+            "difference": 0.0951,
+            "ci95": [
+              0.0701,
+              0.1223
+            ]
+          }
+        }
+      },
+      "competition minus noise-corrected average": {
+        "area_under_curve": {
+          "songs": {
+            "difference": 0.0658,
+            "ci95": [
+              0.0588,
+              0.0731
+            ]
+          },
+          "artists": {
+            "difference": 0.0628,
+            "ci95": [
+              0.0529,
+              0.073
+            ]
+          }
+        },
+        "rightly_named_at_1%_false_alarms": {
+          "songs": {
+            "difference": 0.0026,
+            "ci95": [
+              -0.0046,
+              0.0078
+            ]
+          },
+          "artists": {
+            "difference": 0.0063,
+            "ci95": [
+              -0.0062,
+              0.0126
+            ]
+          }
+        },
+        "rightly_named_at_5%_false_alarms": {
+          "songs": {
+            "difference": 0.0081,
+            "ci95": [
+              -0.0077,
+              0.022
+            ]
+          },
+          "artists": {
+            "difference": 0.012,
+            "ci95": [
+              -0.0066,
+              0.0272
+            ]
+          }
+        },
+        "rightly_named_at_10%_false_alarms": {
+          "songs": {
+            "difference": 0.0244,
+            "ci95": [
+              0.0116,
+              0.0415
+            ]
+          },
+          "artists": {
+            "difference": 0.0261,
+            "ci95": [
+              0.0078,
+              0.0471
+            ]
+          }
+        }
+      }
+    }
+  },
+  "verdict": {
+    "O1_area_under_curve": {
+      "words": true,
+      "characters": true,
+      "meaning": true,
+      "joined": true
+    },
+    "O2_rightly_named_at_10%_false_alarms": {
+      "words": true,
+      "characters": true,
+      "meaning": true,
+      "joined": true
+    }
+  },
+  "privacy": "Aggregate scores only: no text, song identifier, per-artist value or similarity.",
+  "minutes": 9.6
+}

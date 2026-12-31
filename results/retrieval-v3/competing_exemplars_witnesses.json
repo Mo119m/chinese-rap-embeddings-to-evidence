@@ -1,0 +1,607 @@
+{
+  "arm": "competing exemplars: what a known song is worth, before and after the competition",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4",
+    "songs": 7211,
+    "artists": 226
+  },
+  "numbers_measured_with": "songs of fold 0 asked, all other songs known",
+  "leads_and_mrr_observed_on": "songs of folds 1-4",
+  "why_artists_with_many_songs_gain": {
+    "words": {
+      "cosine": {
+        "one_song_tells": 0.998,
+        "agreement_of_two_songs_of_a_wrong_artist": 0.1991,
+        "independent_songs_that_are_worth_as_much_as": {
+          "5": 2.8,
+          "10": 3.6,
+          "20": 4.2,
+          "40": 4.6
+        },
+        "lead_by_the_number_of_songs_of_the_artists": {
+          "5-9": {
+            "songs_asked": 127,
+            "known_songs": 7.4,
+            "predicted": 1.8,
+            "observed": 2.266
+          },
+          "10-19": {
+            "songs_asked": 393,
+            "known_songs": 12.9,
+            "predicted": 1.953,
+            "observed": 2.132
+          },
+          "20-29": {
+            "songs_asked": 772,
+            "known_songs": 22.8,
+            "predicted": 2.062,
+            "observed": 1.954
+          },
+          "30-39": {
+            "songs_asked": 1267,
+            "known_songs": 33.6,
+            "predicted": 2.114,
+            "observed": 1.949
+          },
+          "40 or more": {
+            "songs_asked": 3256,
+            "known_songs": 42.4,
+            "predicted": 2.137,
+            "observed": 1.963
+          }
+        },
+        "lead_artists_with_at_least_20_songs": {
+          "predicted": 2.121,
+          "observed": 1.959
+        }
+      },
+      "competition": {
+        "one_song_tells": 1.097,
+        "agreement_of_two_songs_of_a_wrong_artist": 0.0073,
+        "independent_songs_that_are_worth_as_much_as": {
+          "5": 4.9,
+          "10": 9.4,
+          "20": 17.6,
+          "40": 31.1
+        },
+        "lead_by_the_number_of_songs_of_the_artists": {
+          "5-9": {
+            "songs_asked": 127,
+            "known_songs": 7.4,
+            "predicted": 2.916,
+            "observed": 6.089
+          },
+          "10-19": {
+            "songs_asked": 393,
+            "known_songs": 12.9,
+            "predicted": 3.783,
+            "observed": 6.199
+          },
+          "20-29": {
+            "songs_asked": 772,
+            "known_songs": 22.8,
+            "predicted": 4.863,
+            "observed": 5.161
+          },
+          "30-39": {
+            "songs_asked": 1267,
+            "known_songs": 33.6,
+            "predicted": 5.718,
+            "observed": 5.039
+          },
+          "40 or more": {
+            "songs_asked": 3256,
+            "known_songs": 42.4,
+            "predicted": 6.26,
+            "observed": 4.526
+          }
+        },
+        "lead_artists_with_at_least_20_songs": {
+          "predicted": 5.927,
+          "observed": 4.741
+        }
+      },
+      "share_of_the_predicted_rise_due_to_lower_agreement": 0.908
+    },
+    "characters": {
+      "cosine": {
+        "one_song_tells": 0.635,
+        "agreement_of_two_songs_of_a_wrong_artist": 0.3546,
+        "independent_songs_that_are_worth_as_much_as": {
+          "5": 2.1,
+          "10": 2.4,
+          "20": 2.6,
+          "40": 2.7
+        },
+        "lead_by_the_number_of_songs_of_the_artists": {
+          "5-9": {
+            "songs_asked": 127,
+            "known_songs": 7.4,
+            "predicted": 0.956,
+            "observed": 1.741
+          },
+          "10-19": {
+            "songs_asked": 393,
+            "known_songs": 12.9,
+            "predicted": 0.999,
+            "observed": 1.337
+          },
+          "20-29": {
+            "songs_asked": 772,
+            "known_songs": 22.8,
+            "predicted": 1.027,
+            "observed": 0.988
+          },
+          "30-39": {
+            "songs_asked": 1267,
+            "known_songs": 33.6,
+            "predicted": 1.039,
+            "observed": 1.004
+          },
+          "40 or more": {
+            "songs_asked": 3256,
+            "known_songs": 42.4,
+            "predicted": 1.045,
+            "observed": 0.92
+          }
+        },
+        "lead_artists_with_at_least_20_songs": {
+          "predicted": 1.041,
+          "observed": 0.95
+        }
+      },
+      "competition": {
+        "one_song_tells": 1.45,
+        "agreement_of_two_songs_of_a_wrong_artist": 0.0167,
+        "independent_songs_that_are_worth_as_much_as": {
+          "5": 4.7,
+          "10": 8.7,
+          "20": 15.2,
+          "40": 24.2
+        },
+        "lead_by_the_number_of_songs_of_the_artists": {
+          "5-9": {
+            "songs_asked": 127,
+            "known_songs": 7.4,
+            "predicted": 3.748,
+            "observed": 8.331
+          },
+          "10-19": {
+            "songs_asked": 393,
+            "known_songs": 12.9,
+            "predicted": 4.759,
+            "observed": 8.283
+          },
+          "20-29": {
+            "songs_asked": 772,
+            "known_songs": 22.8,
+            "predicted": 5.924,
+            "observed": 6.025
+          },
+          "30-39": {
+            "songs_asked": 1267,
+            "known_songs": 33.6,
+            "predicted": 6.764,
+            "observed": 5.489
+          },
+          "40 or more": {
+            "songs_asked": 3256,
+            "known_songs": 42.4,
+            "predicted": 7.257,
+            "observed": 4.596
+          }
+        },
+        "lead_artists_with_at_least_20_songs": {
+          "predicted": 6.945,
+          "observed": 5.018
+        }
+      },
+      "share_of_the_predicted_rise_due_to_lower_agreement": 0.565
+    },
+    "meaning": {
+      "cosine": {
+        "one_song_tells": 0.386,
+        "agreement_of_two_songs_of_a_wrong_artist": 0.1357,
+        "independent_songs_that_are_worth_as_much_as": {
+          "5": 3.2,
+          "10": 4.5,
+          "20": 5.6,
+          "40": 6.4
+        },
+        "lead_by_the_number_of_songs_of_the_artists": {
+          "5-9": {
+            "songs_asked": 127,
+            "known_songs": 7.4,
+            "predicted": 0.767,
+            "observed": 1.016
+          },
+          "10-19": {
+            "songs_asked": 393,
+            "known_songs": 12.9,
+            "predicted": 0.857,
+            "observed": 1.061
+          },
+          "20-29": {
+            "songs_asked": 772,
+            "known_songs": 22.8,
+            "predicted": 0.925,
+            "observed": 0.893
+          },
+          "30-39": {
+            "songs_asked": 1267,
+            "known_songs": 33.6,
+            "predicted": 0.96,
+            "observed": 0.875
+          },
+          "40 or more": {
+            "songs_asked": 3256,
+            "known_songs": 42.4,
+            "predicted": 0.976,
+            "observed": 0.97
+          }
+        },
+        "lead_artists_with_at_least_20_songs": {
+          "predicted": 0.965,
+          "observed": 0.936
+        }
+      },
+      "competition": {
+        "one_song_tells": 0.499,
+        "agreement_of_two_songs_of_a_wrong_artist": 0.0194,
+        "independent_songs_that_are_worth_as_much_as": {
+          "5": 4.6,
+          "10": 8.5,
+          "20": 14.6,
+          "40": 22.8
+        },
+        "lead_by_the_number_of_songs_of_the_artists": {
+          "5-9": {
+            "songs_asked": 127,
+            "known_songs": 7.4,
+            "predicted": 1.28,
+            "observed": 2.276
+          },
+          "10-19": {
+            "songs_asked": 393,
+            "known_songs": 12.9,
+            "predicted": 1.617,
+            "observed": 2.343
+          },
+          "20-29": {
+            "songs_asked": 772,
+            "known_songs": 22.8,
+            "predicted": 1.997,
+            "observed": 2.087
+          },
+          "30-39": {
+            "songs_asked": 1267,
+            "known_songs": 33.6,
+            "predicted": 2.265,
+            "observed": 2.1
+          },
+          "40 or more": {
+            "songs_asked": 3256,
+            "known_songs": 42.4,
+            "predicted": 2.42,
+            "observed": 2.033
+          }
+        },
+        "lead_artists_with_at_least_20_songs": {
+          "predicted": 2.321,
+          "observed": 2.057
+        }
+      },
+      "share_of_the_predicted_rise_due_to_lower_agreement": 0.707
+    }
+  },
+  "which_correction_works": {
+    "words": {
+      "rank_correlation_of_lead_and_mrr": -0.258,
+      "corrections": {
+        "cosine": {
+          "one_song_tells": 0.998,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1991,
+          "lead_predicted": 2.113,
+          "lead_observed_mean": 1.915,
+          "lead_observed_median": 1.481,
+          "closest_wrong_artist_median": 2.479,
+          "mrr_artists_with_at_least_20_songs": 0.4787
+        },
+        "average song subtracted": {
+          "one_song_tells": 1.284,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.2061,
+          "lead_predicted": 2.678,
+          "lead_observed_mean": 2.376,
+          "lead_observed_median": 1.797,
+          "closest_wrong_artist_median": 2.413,
+          "mrr_artists_with_at_least_20_songs": 0.4806
+        },
+        "each feature on its own": {
+          "one_song_tells": 1.251,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1424,
+          "lead_predicted": 3.052,
+          "lead_observed_mean": 2.638,
+          "lead_observed_median": 1.957,
+          "closest_wrong_artist_median": 2.732,
+          "mrr_artists_with_at_least_20_songs": 0.5041
+        },
+        "strongest patterns dropped": {
+          "one_song_tells": 1.257,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0526,
+          "lead_predicted": 4.417,
+          "lead_observed_mean": 3.828,
+          "lead_observed_median": 2.938,
+          "closest_wrong_artist_median": 3.053,
+          "mrr_artists_with_at_least_20_songs": 0.575
+        },
+        "strongest patterns only": {
+          "one_song_tells": 1.053,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1725,
+          "lead_predicted": 2.372,
+          "lead_observed_mean": 2.054,
+          "lead_observed_median": 1.536,
+          "closest_wrong_artist_median": 2.57,
+          "mrr_artists_with_at_least_20_songs": 0.5201
+        },
+        "strongest patterns only, whitened": {
+          "one_song_tells": 0.951,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0231,
+          "lead_predicted": 4.161,
+          "lead_observed_mean": 3.497,
+          "lead_observed_median": 2.624,
+          "closest_wrong_artist_median": 3.295,
+          "mrr_artists_with_at_least_20_songs": 0.4982
+        },
+        "power": {
+          "one_song_tells": 1.156,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0159,
+          "lead_predicted": 5.434,
+          "lead_observed_mean": 4.462,
+          "lead_observed_median": 3.318,
+          "closest_wrong_artist_median": 3.347,
+          "mrr_artists_with_at_least_20_songs": 0.5832
+        },
+        "partial correlation": {
+          "one_song_tells": 1.074,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0066,
+          "lead_predicted": 5.642,
+          "lead_observed_mean": 4.516,
+          "lead_observed_median": 3.228,
+          "closest_wrong_artist_median": 3.495,
+          "mrr_artists_with_at_least_20_songs": 0.5609
+        },
+        "competition": {
+          "one_song_tells": 1.097,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0073,
+          "lead_predicted": 5.708,
+          "lead_observed_mean": 4.578,
+          "lead_observed_median": 3.216,
+          "closest_wrong_artist_median": 3.367,
+          "mrr_artists_with_at_least_20_songs": 0.569
+        },
+        "Cosine Delta": {
+          "one_song_tells": 1.34,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0263,
+          "lead_predicted": 5.696,
+          "lead_observed_mean": 4.241,
+          "lead_observed_median": 2.572,
+          "closest_wrong_artist_median": 3.759,
+          "mrr_artists_with_at_least_20_songs": 0.429
+        },
+        "Cosine Delta, then competition": {
+          "one_song_tells": 1.23,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0051,
+          "lead_predicted": 6.596,
+          "lead_observed_mean": 4.609,
+          "lead_observed_median": 2.382,
+          "closest_wrong_artist_median": 4.129,
+          "mrr_artists_with_at_least_20_songs": 0.3883
+        },
+        "correspondence analysis": {
+          "one_song_tells": 1.398,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0524,
+          "lead_predicted": 4.924,
+          "lead_observed_mean": 3.715,
+          "lead_observed_median": 2.281,
+          "closest_wrong_artist_median": 3.311,
+          "mrr_artists_with_at_least_20_songs": 0.4306
+        },
+        "correspondence analysis, then competition": {
+          "one_song_tells": 1.249,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0064,
+          "lead_predicted": 6.573,
+          "lead_observed_mean": 4.561,
+          "lead_observed_median": 2.377,
+          "closest_wrong_artist_median": 4.039,
+          "mrr_artists_with_at_least_20_songs": 0.4046
+        }
+      }
+    },
+    "characters": {
+      "rank_correlation_of_lead_and_mrr": 0.883,
+      "corrections": {
+        "cosine": {
+          "one_song_tells": 0.635,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.3546,
+          "lead_predicted": 1.039,
+          "lead_observed_mean": 0.921,
+          "lead_observed_median": 0.43,
+          "closest_wrong_artist_median": 1.646,
+          "mrr_artists_with_at_least_20_songs": 0.3466
+        },
+        "average song subtracted": {
+          "one_song_tells": 0.84,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.3659,
+          "lead_predicted": 1.355,
+          "lead_observed_mean": 1.188,
+          "lead_observed_median": 0.741,
+          "closest_wrong_artist_median": 1.504,
+          "mrr_artists_with_at_least_20_songs": 0.3272
+        },
+        "each feature on its own": {
+          "one_song_tells": 0.763,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.3449,
+          "lead_predicted": 1.264,
+          "lead_observed_mean": 1.086,
+          "lead_observed_median": 0.526,
+          "closest_wrong_artist_median": 1.522,
+          "mrr_artists_with_at_least_20_songs": 0.3598
+        },
+        "strongest patterns dropped": {
+          "one_song_tells": 1.41,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0674,
+          "lead_predicted": 4.571,
+          "lead_observed_mean": 3.651,
+          "lead_observed_median": 2.424,
+          "closest_wrong_artist_median": 2.865,
+          "mrr_artists_with_at_least_20_songs": 0.5167
+        },
+        "strongest patterns only": {
+          "one_song_tells": 0.719,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.2999,
+          "lead_predicted": 1.269,
+          "lead_observed_mean": 1.076,
+          "lead_observed_median": 0.593,
+          "closest_wrong_artist_median": 1.458,
+          "mrr_artists_with_at_least_20_songs": 0.4478
+        },
+        "strongest patterns only, whitened": {
+          "one_song_tells": 0.933,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.007,
+          "lead_predicted": 4.872,
+          "lead_observed_mean": 3.601,
+          "lead_observed_median": 2.316,
+          "closest_wrong_artist_median": 3.355,
+          "mrr_artists_with_at_least_20_songs": 0.466
+        },
+        "power": {
+          "one_song_tells": 1.226,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.023,
+          "lead_predicted": 5.369,
+          "lead_observed_mean": 4.17,
+          "lead_observed_median": 2.698,
+          "closest_wrong_artist_median": 2.799,
+          "mrr_artists_with_at_least_20_songs": 0.5485
+        },
+        "partial correlation": {
+          "one_song_tells": 1.382,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0152,
+          "lead_predicted": 6.544,
+          "lead_observed_mean": 4.88,
+          "lead_observed_median": 3.059,
+          "closest_wrong_artist_median": 3.432,
+          "mrr_artists_with_at_least_20_songs": 0.5509
+        },
+        "competition": {
+          "one_song_tells": 1.45,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0167,
+          "lead_predicted": 6.754,
+          "lead_observed_mean": 5.005,
+          "lead_observed_median": 2.937,
+          "closest_wrong_artist_median": 3.121,
+          "mrr_artists_with_at_least_20_songs": 0.5562
+        }
+      }
+    },
+    "meaning": {
+      "rank_correlation_of_lead_and_mrr": 0.681,
+      "corrections": {
+        "cosine": {
+          "one_song_tells": 0.386,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1357,
+          "lead_predicted": 0.959,
+          "lead_observed_mean": 0.899,
+          "lead_observed_median": 0.894,
+          "closest_wrong_artist_median": 2.536,
+          "mrr_artists_with_at_least_20_songs": 0.2587
+        },
+        "average song subtracted": {
+          "one_song_tells": 0.644,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1621,
+          "lead_predicted": 1.489,
+          "lead_observed_mean": 1.362,
+          "lead_observed_median": 1.229,
+          "closest_wrong_artist_median": 2.594,
+          "mrr_artists_with_at_least_20_songs": 0.2552
+        },
+        "each feature on its own": {
+          "one_song_tells": 0.472,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1402,
+          "lead_predicted": 1.16,
+          "lead_observed_mean": 1.074,
+          "lead_observed_median": 1.036,
+          "closest_wrong_artist_median": 2.583,
+          "mrr_artists_with_at_least_20_songs": 0.2583
+        },
+        "strongest patterns dropped": {
+          "one_song_tells": 0.639,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1634,
+          "lead_predicted": 1.472,
+          "lead_observed_mean": 1.35,
+          "lead_observed_median": 1.212,
+          "closest_wrong_artist_median": 2.576,
+          "mrr_artists_with_at_least_20_songs": 0.252
+        },
+        "strongest patterns only": {
+          "one_song_tells": 0.386,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.1357,
+          "lead_predicted": 0.959,
+          "lead_observed_mean": 0.899,
+          "lead_observed_median": 0.894,
+          "closest_wrong_artist_median": 2.536,
+          "mrr_artists_with_at_least_20_songs": 0.2587
+        },
+        "strongest patterns only, whitened": {
+          "one_song_tells": 0.422,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0137,
+          "lead_predicted": 2.033,
+          "lead_observed_mean": 1.81,
+          "lead_observed_median": 1.553,
+          "closest_wrong_artist_median": 2.949,
+          "mrr_artists_with_at_least_20_songs": 0.289
+        },
+        "power": {
+          "one_song_tells": 0.554,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0255,
+          "lead_predicted": 2.37,
+          "lead_observed_mean": 2.069,
+          "lead_observed_median": 1.785,
+          "closest_wrong_artist_median": 3.029,
+          "mrr_artists_with_at_least_20_songs": 0.3446
+        },
+        "partial correlation": {
+          "one_song_tells": 0.493,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0174,
+          "lead_predicted": 2.283,
+          "lead_observed_mean": 1.968,
+          "lead_observed_median": 1.6,
+          "closest_wrong_artist_median": 3.04,
+          "mrr_artists_with_at_least_20_songs": 0.3169
+        },
+        "competition": {
+          "one_song_tells": 0.499,
+          "agreement_of_two_songs_of_a_wrong_artist": 0.0194,
+          "lead_predicted": 2.262,
+          "lead_observed_mean": 1.982,
+          "lead_observed_median": 1.716,
+          "closest_wrong_artist_median": 3.025,
+          "mrr_artists_with_at_least_20_songs": 0.3179
+        }
+      }
+    }
+  },
+  "verdict": {
+    "W1_the_account_explains_the_gain": {
+      "words": true,
+      "characters": false,
+      "meaning": true
+    },
+    "W2_the_numbers_tell_which_correction_works": {
+      "words": false,
+      "characters": true,
+      "meaning": false
+    }
+  },
+  "privacy": "Aggregates over bands of at least ten artists; no text, song identifier, per-artist value or similarity.",
+  "minutes": 3.14
+}

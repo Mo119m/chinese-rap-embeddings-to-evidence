@@ -1935,6 +1935,8 @@ Reading (C1: better or worse only if both intervals, over songs and over artists
 
 The crowd (C2). Artists split in two halves, songs of one half attributed among its artists, only songs of the other half compete: 110% of the gain remains for words and 98% for meaning, so the crowd need not contain the candidates. 500 songs drawn at random give 0.5453 for words (all songs: 0.5655).
 
+Partial correlation and the correction of each feature on its own contain the constant of the method. With the best constant on fold 0 for each of the three (C3), the competition is better than both in words, characters, meaning and joined (MRR, joined: competition 0.5925, partial correlation 0.5804, each feature on its own 0.4767; words: competition 0.5788, partial correlation 0.5748, each feature on its own 0.4976).
+
 The ridge was fixed at 1 beforehand. MRR on the test songs for other values:
 
 | ridge | 0.03 | 0.1 | 0.3 | 1 | 3 | 10 | 30 | 100 |
@@ -1945,7 +1947,109 @@ The ridge was fixed at 1 beforehand. MRR on the test songs for other values:
 
 ### What the songs share and what is left (`competing_exemplars_anatomy.json`)
 
-Words. An average pattern shared by songs has strength 1; the strongest has 323. It holds the everyday words of the language and supplies 101% of the average similarity between songs by different artists. The next ones set English against Chinese (59), street talk and southwestern dialect against love and longing (29), and love songs against rap about rap (16). The other songs can rebuild 43% of a song on average. After the competition 293 words supply half of the lead of a song's own artist; words used in at least 50 songs supply 84% of it, names of persons and places 7%. The file lists common vocabulary only (words used in at least 50 songs).
+Words. An average pattern shared by songs has strength 1; the strongest has 323. It holds the everyday words of the language and supplies practically all of the average similarity between songs by different artists. The next ones set English against Chinese (59), street talk and southwestern dialect against love and longing (29), and love songs against rap about rap (16). The other songs can rebuild 43% of a song on average. After the competition 293 words supply half of the lead of a song's own artist; words used in at least 50 songs supply 84% of it, names of persons and places 7%. The file lists common vocabulary only (words used in at least 50 songs).
+
+### Why: the size of a catalogue (`competing_exemplars_size.json`)
+
+Three numbers from pairs of development songs: c, what two songs by different artists share; a, what two songs by one artist share on top; the rest is private to a song. They predict the cosine of a song with its own artist, (c+a)/sqrt(c+a+e/k), and with another artist, c/sqrt(c+a+e/k), for k known songs.
+
+| space | c, cosine | a, cosine | c, competition | a, competition | right artist with 5-9 songs beats a random other one: cosine | competition |
+|---|---|---|---|---|---|---|
+| words | 0.0428 | 0.0167 | 0.00015 | 0.0042 | 47.8% | 91.6% |
+| characters | 0.0353 | 0.0154 | 0.00014 | 0.0029 | 37.9% | 91.8% |
+| meaning | 0.6376 | 0.0225 | 0.00265 | 0.0174 | 58.7% | 78.1% |
+
+How the evidence is added up (MRR, all test songs / artists with 5-9 songs):
+
+| rule | words | characters | meaning |
+|---|---|---|---|
+| similarities, sum | 0.1962 / 0.0223 | 0.1127 / 0.0076 | 0.0469 / 0.0046 |
+| similarities, mean | 0.2549 / 0.4001 | 0.1384 / 0.3105 | 0.0937 / 0.1519 |
+| similarities, fair share | 0.4541 / 0.0993 | 0.3284 / 0.0928 | 0.2550 / 0.1383 |
+| credits, sum | 0.5446 / 0.1816 | 0.5240 / 0.1653 | 0.2924 / 0.0667 |
+| credits, mean | 0.4575 / 0.6833 | 0.4523 / 0.6474 | 0.2336 / 0.4047 |
+| credits, fair share | 0.5655 / 0.5014 | 0.5506 / 0.4368 | 0.3188 / 0.2520 |
+
+The same songs with fewer known songs of their artist (joined, MRR):
+
+| known songs | 1 | 2 | 3 | 5 | 10 | 20 | all |
+|---|---|---|---|---|---|---|---|
+| cosine | 0.0060 | 0.0080 | 0.0113 | 0.0208 | 0.0573 | 0.1924 | 0.4480 |
+| noise-corrected average | 0.0110 | 0.0232 | 0.0331 | 0.0598 | 0.1742 | 0.4056 | 0.4817 |
+| competition | 0.0889 | 0.1269 | 0.1594 | 0.2178 | 0.3353 | 0.4740 | 0.6052 |
+
+Reading. Z1 holds in words, characters and meaning: after the competition the fair share finds more songs of artists with fewer than 20 songs than the plain sum, which ranks like a one-vs-rest ridge classifier. **Z2 does not hold.** After the competition, similarities turned into log-odds and simply added up stay behind the fair share by more than 0.01 for words (-0.0251 [-0.0299, -0.0203]) and characters (-0.0328 [-0.0379, -0.0280]); for meaning they are level over songs, not over artists. Z3 holds for words, characters and the three joined, and **fails for meaning**: with five known songs the noise-corrected average has the higher MRR there.
+
+Helped or favoured? A rule that merely likes small catalogues also finds their artists more often. So look at the wrong artists: which share of the other wrong artists is one of them ahead of? 50% means that size brings no favour. First by the number of songs an artist has, then for one wrong artist cut to five songs while the right one keeps all:
+
+| rule | space | 5-9 songs | 10-19 | 20-29 | 30-39 | 40 or more | cut to 5 songs |
+|---|---|---|---|---|---|---|---|
+| cosine | words | 12.7% | 25.6% | 43.0% | 58.8% | 65.9% | 8.5% [8.0, 9.0] |
+| cosine | characters | 14.5% | 26.2% | 44.4% | 58.4% | 64.8% | 9.4% [8.6, 10.2] |
+| cosine | meaning | 24.4% | 38.5% | 49.3% | 55.9% | 57.1% | 21.0% [20.0, 22.1] |
+| cosine | joined | 13.9% | 27.4% | 45.2% | 58.6% | 64.0% | 9.4% [8.9, 10.0] |
+| noise-corrected average | words | 18.0% | 36.8% | 52.7% | 55.5% | 57.8% | 11.0% [10.4, 11.7] |
+| noise-corrected average | characters | 17.2% | 31.7% | 51.2% | 57.6% | 59.5% | 11.0% [10.0, 12.0] |
+| noise-corrected average | meaning | 42.9% | 46.5% | 49.7% | 52.3% | 51.8% | 52.1% [50.2, 54.1] |
+| noise-corrected average | joined | 21.6% | 36.1% | 51.6% | 56.2% | 57.4% | 17.3% [16.4, 18.3] |
+| competition | words | 47.1% | 48.1% | 49.6% | 50.5% | 51.2% | 46.8% [46.2, 47.4] |
+| competition | characters | 45.0% | 46.6% | 49.4% | 50.9% | 52.1% | 44.3% [43.6, 45.0] |
+| competition | meaning | 46.4% | 48.1% | 49.5% | 50.8% | 51.3% | 46.7% [45.9, 47.5] |
+| competition | joined | 45.1% | 46.9% | 49.5% | 51.0% | 51.9% | 44.8% [44.1, 45.5] |
+
+Reading. Z4 asks whether a wrong artist cut to five songs is ahead of 45% to 55% of the others, the whole interval inside. After the competition it holds for words, meaning; elsewhere the share lies just below. For the cosine it holds nowhere, for the noise-corrected average for meaning. The average place is not everything, so Z5 looks at the top of the list: the MRR of the cut artist among the wrong ones, which is 0.0266 in a random order. It lies above that (small catalogues put on top without reason) for the competition: nowhere; for the noise-corrected average: meaning. MRR among the wrong artists at five known songs: cosine words 0.0051, characters 0.0051, meaning 0.0073, joined 0.0052; noise-corrected average words 0.0059, characters 0.0062, meaning 0.0727, joined 0.0065; competition words 0.0231, characters 0.0178, meaning 0.0211, joined 0.0184. With the catalogues as they are, artists with 5-9 songs come first among the wrong ones 0.78 (words), 0.62 (characters), 0.74 (meaning), 0.51 (joined) times as often as their share after the competition, and 0.14 (words), 0.69 (characters), 2.76 (meaning), 0.13 (joined) times with the noise-corrected average.
+
+### Why artists with many songs gain too (`competing_exemplars_witnesses.json`)
+
+Every known song of an artist is a witness, and an average of witnesses errs less only as far as they err independently. Measured with the development songs asked: what one song of the right artist tells, in units of the scatter of songs by wrong artists; how far two songs of the same wrong artist agree (correlation r); how many independent songs 5 or 40 known ones are worth, k / (1 + (k - 1) r). The lead of the right artist over wrong artists with about as many songs is predicted from these numbers and observed on the test songs of artists with at least 20 songs.
+
+| space | rule | one song tells | agreement | 5 songs are worth | 40 songs are worth | lead, predicted | lead, observed |
+|---|---|---|---|---|---|---|---|
+| words | cosine | 0.998 | 0.1991 | 2.8 | 4.6 | 2.12 | 1.96 |
+| words | competition | 1.097 | 0.0073 | 4.9 | 31.1 | 5.93 | 4.74 |
+| characters | cosine | 0.635 | 0.3546 | 2.1 | 2.7 | 1.04 | 0.95 |
+| characters | competition | 1.450 | 0.0167 | 4.7 | 24.2 | 6.95 | 5.02 |
+| meaning | cosine | 0.386 | 0.1357 | 3.2 | 6.4 | 0.96 | 0.94 |
+| meaning | competition | 0.499 | 0.0194 | 4.6 | 22.8 | 2.32 | 2.06 |
+
+Reading. W1 (predicted leads within a third of the observed ones, more than half of the rise due to the lower agreement) holds for words and meaning and **fails for characters**, where the predicted lead after the competition is 38% too high. **W2 fails:** the rank correlation of the predicted lead and the MRR over the corrections is -0.26 (words), 0.88 (characters), 0.68 (meaning). For words the exceptions are Cosine Delta and correspondence analysis: their mean lead is large, their median lead is not, and the closest wrong artist stands out further. The file lists both for every correction.
+
+| correction | words: lead predicted | mean | median | closest wrong artist | MRR | characters: lead predicted | mean | median | closest wrong artist | MRR | meaning: lead predicted | mean | median | closest wrong artist | MRR |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cosine | 2.11 | 1.92 | 1.48 | 2.48 | 0.4787 | 1.04 | 0.92 | 0.43 | 1.65 | 0.3466 | 0.96 | 0.90 | 0.89 | 2.54 | 0.2587 |
+| average song subtracted | 2.68 | 2.38 | 1.80 | 2.41 | 0.4806 | 1.35 | 1.19 | 0.74 | 1.50 | 0.3272 | 1.49 | 1.36 | 1.23 | 2.59 | 0.2552 |
+| each feature on its own | 3.05 | 2.64 | 1.96 | 2.73 | 0.5041 | 1.26 | 1.09 | 0.53 | 1.52 | 0.3598 | 1.16 | 1.07 | 1.04 | 2.58 | 0.2583 |
+| strongest patterns dropped | 4.42 | 3.83 | 2.94 | 3.05 | 0.5750 | 4.57 | 3.65 | 2.42 | 2.87 | 0.5167 | 1.47 | 1.35 | 1.21 | 2.58 | 0.2520 |
+| strongest patterns only | 2.37 | 2.05 | 1.54 | 2.57 | 0.5201 | 1.27 | 1.08 | 0.59 | 1.46 | 0.4478 | 0.96 | 0.90 | 0.89 | 2.54 | 0.2587 |
+| strongest patterns only, whitened | 4.16 | 3.50 | 2.62 | 3.29 | 0.4982 | 4.87 | 3.60 | 2.32 | 3.35 | 0.4660 | 2.03 | 1.81 | 1.55 | 2.95 | 0.2890 |
+| power | 5.43 | 4.46 | 3.32 | 3.35 | 0.5832 | 5.37 | 4.17 | 2.70 | 2.80 | 0.5485 | 2.37 | 2.07 | 1.78 | 3.03 | 0.3446 |
+| partial correlation | 5.64 | 4.52 | 3.23 | 3.50 | 0.5609 | 6.54 | 4.88 | 3.06 | 3.43 | 0.5509 | 2.28 | 1.97 | 1.60 | 3.04 | 0.3169 |
+| competition | 5.71 | 4.58 | 3.22 | 3.37 | 0.5690 | 6.75 | 5.00 | 2.94 | 3.12 | 0.5562 | 2.26 | 1.98 | 1.72 | 3.02 | 0.3179 |
+| Cosine Delta | 5.70 | 4.24 | 2.57 | 3.76 | 0.4290 |  |  |  |  |  |  |  |  |  |  |
+| Cosine Delta, then competition | 6.60 | 4.61 | 2.38 | 4.13 | 0.3883 |  |  |  |  |  |  |  |  |  |  |
+| correspondence analysis | 4.92 | 3.71 | 2.28 | 3.31 | 0.4306 |  |  |  |  |  |  |  |  |  |  |
+| correspondence analysis, then competition | 6.57 | 4.56 | 2.38 | 4.04 | 0.4046 |  |  |  |  |  |  |  |  |  |  |
+
+### Is the artist in the list at all (`competing_exemplars_absent.json`)
+
+Every test song is asked twice: with its artist known, and with all other songs of its artist hidden from everything, so that every name given is wrong. Area: the chance that there is more evidence for the best candidate of a song whose artist is known. Rightly named: songs of known artists that get the right name when the threshold lets 1%, 5% or 10% of the songs of unknown artists through.
+
+| rule | space | area | 1% | 5% | 10% |
+|---|---|---|---|---|---|
+| cosine | words | 0.5969 | 3.2% | 12.1% | 17.9% |
+| cosine | characters | 0.5577 | 2.6% | 7.8% | 12.2% |
+| cosine | meaning | 0.5233 | 1.3% | 3.8% | 5.7% |
+| cosine | joined | 0.5879 | 2.0% | 8.5% | 12.4% |
+| noise-corrected average | words | 0.6118 | 3.0% | 12.5% | 19.1% |
+| noise-corrected average | characters | 0.5907 | 2.5% | 9.2% | 15.0% |
+| noise-corrected average | meaning | 0.5185 | 0.8% | 2.3% | 3.8% |
+| noise-corrected average | joined | 0.5949 | 2.9% | 11.5% | 18.1% |
+| competition | words | 0.6404 | 2.4% | 14.1% | 21.8% |
+| competition | characters | 0.6169 | 2.8% | 12.8% | 20.6% |
+| competition | meaning | 0.5519 | 1.7% | 6.0% | 8.9% |
+| competition | joined | 0.6607 | 3.1% | 12.3% | 20.5% |
+
+Reading. O1 and O2 hold in words, characters, meaning and joined: the competition is better than the cosine at noticing that an artist is not in the list, and it names more songs rightly at 10% false alarms, both intervals above zero (joined: area +0.0728 [0.0669, 0.0786]). The question stays hard for every rule: among 225 wrong names the best one often looks convincing.
 
 ### An average, examples or a hierarchy (`competing_exemplars_models.json`)
 
