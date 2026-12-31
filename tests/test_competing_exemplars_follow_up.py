@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -11,7 +12,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import competing_exemplars_trained_together_v3 as together  # noqa: E402
 import competing_exemplars_which_crowd as crowd  # noqa: E402
+import trained_on_a_card  # noqa: E402
+from competing_exemplars import reciprocal_ranks  # noqa: E402
 from competing_exemplars_public import EVEN, subtracted  # noqa: E402
+from competing_exemplars_trained_v3 import AIMS, by_aim, fit_svm_on_similarities, ridge_classifier  # noqa: E402
 
 
 def unit(X):
@@ -113,17 +117,20 @@ class OneClassifierTests(unittest.TestCase):
                 seen.append(C)
                 return {"songs": -abs(np.log10(C) - songs), "artists": -abs(np.log10(C) - artists)}
             return sorted(round(float(C), 6) for C in together.going_on(figure, together.COSTS, together.FIRST_COSTS)), seen
-        self.assertEqual(peak(0, 0)[0], [0.1, 1, 10])
-        self.assertEqual(peak(0, 2)[0], [0.1, 1, 10, 100, 1000])
-        self.assertEqual(peak(9, 9)[0], [1, 10, 100, 1000])                                # stops at the dearest value
-        self.assertEqual(peak(-9, -9)[0], [0.01, 0.1, 1, 10])
+        self.assertEqual(peak(0, 0)[0], [0.3, 1, 3, 10])
+        self.assertEqual(peak(0, 2)[0], [0.3, 1, 3, 10, 30, 100, 300])
+        self.assertEqual(peak(9, 9)[0], [1, 3, 10, 30, 100, 300, 1000])                    # stops at the dearest value
+        self.assertEqual(peak(-9, -9)[0], [0.01, 0.03, 0.1, 0.3, 1, 3, 10])
         self.assertEqual(len(peak(0, 2)[1]), len(set(peak(0, 2)[1])))                      # nothing twice
 
     def test_a_setting_at_the_end_of_its_range_is_named(self):
-        tried = {(u, C, b): 0 for u in (0.3, 1.0, 3.0) for C in (1.0, 10.0, 100.0) for b in (False, True)}
-        self.assertEqual(together.at_an_end(tried, (1.0, 10.0, True)), [])
-        self.assertEqual(together.at_an_end(tried, (0.3, 10.0, False)), ["u"])
-        self.assertEqual(together.at_an_end(tried, (3.0, 1.0, False)), ["u", "C or ridge"])
+        tried = {(u, C, kind): 0 for u in (0.3, 1.0, 3.0) for C in (1.0, 10.0, 100.0) for kind in together.KINDS}
+        self.assertEqual(together.at_an_end(tried, (1.0, 10.0, "balanced")), [])
+        self.assertEqual(together.at_an_end(tried, (0.3, 10.0, "plain")), ["u"])
+        self.assertEqual(together.at_an_end(tried, (3.0, 1.0, "plain")), ["u", "C or ridge"])
+        alone = {(C, kind): 0 for C in (1.0, 10.0, 100.0) for kind in together.KINDS}
+        self.assertEqual(together.at_an_end(alone, (10.0, "plain")), [])
+        self.assertEqual(together.at_an_end(alone, (100.0, "plain")), ["C or ridge"])
 
     def test_the_search_over_u_goes_below_one(self):
         def settings_of(u):                                                                # the second setting is the better one; songs want u = 0.1
@@ -140,6 +147,74 @@ class OneClassifierTests(unittest.TestCase):
                 got = together.remembered(file, lambda: calls.append(1) or np.arange(6.0).reshape(2, 3))
             np.testing.assert_array_equal(got, np.arange(6.0).reshape(2, 3))
             self.assertEqual((len(calls), [p.name for p in Path(folder).iterdir()]), (1, ["fit_0.3_10.npy"]))
+
+    def test_every_combination_of_settings_is_tried(self):
+        rng = np.random.default_rng(4)
+        truth = np.repeat(np.arange(6), 4)
+        Z = {s: {(C, "plain"): rng.normal(size=(24, 6)) + C * np.eye(6)[truth] for C in (0.1, 0.4, 0.2)[:n]} for s, n in (("words", 3), ("characters", 2), ("meaning", 3))}
+        best, count = together.chosen_together(Z, truth, 6)
+        found = {(a, b, c): by_aim(reciprocal_ranks(Z["words"][a] + Z["characters"][b] + Z["meaning"][c], truth), truth, 6)
+                 for a in Z["words"] for b in Z["characters"] for c in Z["meaning"]}
+        self.assertEqual(count, 18)
+        for aim in AIMS:
+            settings, value = best[aim]
+            self.assertEqual(value, max(x[aim] for x in found.values()))
+            self.assertEqual(found[settings["words"], settings["characters"], settings["meaning"]][aim], value)
+
+
+class RivalsTests(unittest.TestCase):
+    """The whole search on invented texts, against the functions of the earlier program."""
+
+    @classmethod
+    def setUpClass(cls):
+        rng = np.random.default_rng(8)
+        cls.labels = np.r_[np.repeat(np.arange(6), 5), rng.integers(0, 6, 90)]
+        cls.fold = np.r_[np.tile(np.arange(5), 6), rng.integers(0, 5, 90)]
+        centre = {s: rng.normal(size=(6, 40)) * strength for s, strength in (("words", 0.5), ("characters", 0.4), ("meaning", 0.3))}
+        X = {s: unit(rng.normal(size=(120, 40)) + c[cls.labels] + 0.5) for s, c in centre.items()}
+        cls.K, cls.weights = {s: (x @ x.T).astype(np.float32) for s, x in X.items()}, 1.0 / rng.integers(1, 3, 120)
+        cls.rounds = [(np.flatnonzero(cls.fold == k), np.flatnonzero(cls.fold != k)) for k in range(5)]
+
+    def setUp(self):
+        few = {together.SVM: [(C, kind) for kind in together.KINDS for C in (0.3, 3.0)], together.RIDGE: [(0.3, "none"), (3.0, "none"), (1.0, "against the rest")]}
+        for where, name, value in ((trained_on_a_card, "card", lambda: "cpu"), (together, "SETTINGS", few)):       # enough to see that it works
+            change = mock.patch.object(where, name, value)
+            change.start()
+            self.addCleanup(change.stop)
+
+    def rivals(self, folder, rounds=None):
+        return together.Rivals(self.K, self.labels, self.weights, 6, np.arange(120), rounds or self.rounds, np.ones(len(self.rounds[0][0]), bool), Path(folder), "x", lambda what: None)
+
+    def test_the_scores_are_those_of_the_earlier_functions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            r = self.rivals(folder)
+            for x in ("words", 3.0):
+                K = self.K[x] if isinstance(x, str) else together.side_by_side(self.K, x)
+                for k, (q, s) in enumerate(self.rounds[:2]):
+                    A, b, _ = fit_svm_on_similarities(K[np.ix_(s, s)], self.labels[s], self.weights[s], 6, 3.0, True)
+                    np.testing.assert_allclose(r.scores(together.SVM, x, (3.0, "balanced"), k), K[np.ix_(q, s)] @ A + b, atol=1e-5)
+                    a, length = ridge_classifier(K, self.labels, self.weights, 6, s, q, 0.3, "per artist")
+                    np.testing.assert_allclose(r.scores(together.RIDGE, x, (0.3, "per artist"), k), a / length, atol=1e-5)
+
+    def test_the_choice_is_made_on_the_first_fold_alone_and_a_run_can_be_broken_off(self):
+        first = self.fold == 0
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as second:
+            for system in (together.SVM, together.RIDGE):
+                scores, notes = self.rivals(folder).chosen(system)
+                files = {p.name: p.stat().st_mtime_ns for p in Path(folder).iterdir()}
+                again, same = self.rivals(folder).chosen(system)                           # everything is there already
+                self.assertEqual((notes, files), (same, {p.name: p.stat().st_mtime_ns for p in Path(folder).iterdir()}))
+                fresh, same = self.rivals(second, self.rounds[:1]).chosen(system)            # the other folds are not even attributed
+                self.assertEqual(notes, same)
+                for aim in AIMS:
+                    self.assertEqual(set(scores[aim]), {"words", "characters", "meaning", together.TOGETHER, together.JOINED})
+                    for x in scores[aim]:
+                        np.testing.assert_array_equal(scores[aim][x], again[aim][x])
+                        np.testing.assert_allclose(scores[aim][x][first], fresh[aim][x][first], atol=1e-4)
+                    on_fold_0 = {x: by_aim(reciprocal_ranks(v[first], self.labels[first]), self.labels[first], 6)[aim] for x, v in scores[aim].items()}
+                    self.assertEqual(on_fold_0[together.JOINED], notes[together.JOINED]["development_mrr"][aim])
+                    for x in ("words", "characters", "meaning", together.TOGETHER):         # the best of all that were tried
+                        self.assertEqual(on_fold_0[x], max(f[aim] for f in notes[x]["development_mrr"].values()))
 
 
 if __name__ == "__main__":
