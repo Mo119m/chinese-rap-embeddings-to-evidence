@@ -487,12 +487,12 @@
       "written": "2026-12-30T17:55"
     },
     "competing_exemplars_size.json": {
-      "arm": "why the cosine loses artists with few songs: the account in three numbers, ways of adding up evidence, the same artists known from fewer songs, helped or favoured",
+      "arm": "why the cosine loses artists with few songs: the account in three numbers, ways of adding up evidence, the same artists known from fewer songs, helped or favoured, and an even crowd",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, laptop CPU, parts 1-4 and part 5 (30 min) beside other jobs; tests/test_competing_exemplars_arms.py",
-      "reading": "Z1 holds; Z2 fails (votes do not simply add up, even after the competition); Z3 holds for words, characters and joined, fails for meaning at five known songs; Z4 (no favour at five known songs) holds for words and meaning, characters and joined lie just below the range; Z5: small catalogues are never put on top without reason, except by the noise-corrected average for meaning",
-      "sha256": "bc5f1dc059204890004b826061062810f32f0ba54eb20cef6ad74e95b67c1262",
-      "written": "2026-12-30T19:24"
+      "run": "2026-12-31, second run (54 min, laptop processor): where four folds are known only their songs compete; the even crowd is new; tests/test_competing_exemplars_arms.py",
+      "reading": "same conclusions as in the first run: Z1 holds; Z2 fails (votes do not simply add up, even after the competition); Z3 holds for words, characters and joined, fails for meaning at five known songs; Z4 (no favour at five known songs) holds for words and meaning, characters and joined lie just below the range; Z5: small catalogues are never put on top without reason, except by the noise-corrected average for meaning; Z6, new: an even crowd costs the lyrics nothing",
+      "sha256": "4ebab450ff6cd7496a9713f3966a43d3233bcbb40f1dbf531dfa2073c841c799",
+      "written": "2026-12-31T00:12"
     },
     "competing_exemplars_witnesses.json": {
       "arm": "why artists with many songs gain too: how far the songs of a wrong artist agree, and how many independent songs they are worth",

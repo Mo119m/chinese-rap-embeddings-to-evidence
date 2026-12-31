@@ -1978,7 +1978,7 @@ The same songs with fewer known songs of their artist (joined, MRR):
 | noise-corrected average | 0.0110 | 0.0232 | 0.0331 | 0.0598 | 0.1742 | 0.4056 | 0.4817 |
 | competition | 0.0889 | 0.1269 | 0.1594 | 0.2178 | 0.3353 | 0.4740 | 0.6052 |
 
-Reading. Z1 holds in words, characters and meaning: after the competition the fair share finds more songs of artists with fewer than 20 songs than the plain sum, which ranks like a one-vs-rest ridge classifier. **Z2 does not hold.** After the competition, similarities turned into log-odds and simply added up stay behind the fair share by more than 0.01 for words (-0.0251 [-0.0299, -0.0203]) and characters (-0.0328 [-0.0379, -0.0280]); for meaning they are level over songs, not over artists. Z3 holds for words, characters and the three joined, and **fails for meaning**: with five known songs the noise-corrected average has the higher MRR there.
+Reading. Z1 holds in words, characters and meaning: after the competition the fair share finds more songs of artists with fewer than 20 songs than the plain sum, which ranks like a one-vs-rest ridge classifier. **Z2 does not hold.** After the competition, similarities turned into log-odds and simply added up stay behind the fair share by more than 0.01 for words (-0.0284 [-0.0334, -0.0232]) and characters (-0.0349 [-0.0408, -0.0295]); for meaning they are level over songs, not over artists. Z3 holds for words, characters and the three joined, and **fails for meaning**: with five known songs the noise-corrected average has the higher MRR there.
 
 Helped or favoured? A rule that merely likes small catalogues also finds their artists more often. So look at the wrong artists: which share of the other wrong artists is one of them ahead of? 50% means that size brings no favour. First by the number of songs an artist has, then for one wrong artist cut to five songs while the right one keeps all:
 
@@ -1998,6 +1998,19 @@ Helped or favoured? A rule that merely likes small catalogues also finds their a
 | competition | joined | 45.1% | 46.9% | 49.5% | 51.0% | 51.9% | 44.8% [44.1, 45.5] |
 
 Reading. Z4 asks whether a wrong artist cut to five songs is ahead of 45% to 55% of the others, the whole interval inside. After the competition it holds for words, meaning; elsewhere the share lies just below. For the cosine it holds nowhere, for the noise-corrected average for meaning. The average place is not everything, so Z5 looks at the top of the list: the MRR of the cut artist among the wrong ones, which is 0.0266 in a random order. It lies above that (small catalogues put on top without reason) for the competition: nowhere; for the noise-corrected average: meaning. MRR among the wrong artists at five known songs: cosine words 0.0051, characters 0.0051, meaning 0.0073, joined 0.0052; noise-corrected average words 0.0059, characters 0.0062, meaning 0.0727, joined 0.0065; competition words 0.0231, characters 0.0178, meaning 0.0211, joined 0.0184. With the catalogues as they are, artists with 5-9 songs come first among the wrong ones 0.78 (words), 0.62 (characters), 0.74 (meaning), 0.51 (joined) times as often as their share after the competition, and 0.14 (words), 0.69 (characters), 2.76 (meaning), 0.13 (joined) times with the noise-corrected average.
+
+An even crowd (added after the main run). The known songs of one artist compete with each other as well. By the account above, a further known song lowers the score of its artist beyond 82 (words), 90 (characters), 31 (meaning) known songs. In an even crowd a song by an artist with m songs counts min(1, median / m), here with a median of 35, so that no artist weighs more than the one in the middle:
+
+| space | as it is, songs | artists | even, songs | artists | difference, songs | artists |
+|---|---|---|---|---|---|---|
+| words | 0.5655 | 0.5572 | 0.5748 | 0.5599 | +0.0092 [0.0066, 0.0121] | +0.0027 [-0.0003, 0.0061] |
+| characters | 0.5506 | 0.5380 | 0.5550 | 0.5352 | +0.0044 [0.0018, 0.0073] | -0.0027 [-0.0059, 0.0008] |
+| meaning | 0.3188 | 0.3178 | 0.3210 | 0.3182 | +0.0022 [0.0007, 0.0038] | +0.0004 [-0.0013, 0.0020] |
+| joined | 0.5941 | 0.5802 | 0.5979 | 0.5786 | +0.0038 [0.0014, 0.0064] | -0.0017 [-0.0046, 0.0013] |
+
+Z6 (the even crowd costs the lyrics nothing: both intervals above -0.01) holds for words, characters, meaning, joined. The main result keeps the crowd as it was.
+
+In the first run of the part with four folds known (votes against the fair share), the songs to be attributed had still competed. They no longer do; the file keeps the first numbers under `first_run`.
 
 ### Why artists with many songs gain too (`competing_exemplars_witnesses.json`)
 
