@@ -18,7 +18,9 @@ PART 1. Measured with the development songs asked and all other songs known. The
 
 PART 2. The same numbers for every correction of competing_exemplars_controls_v3.py that acts on pairs of songs, with the
 settings chosen there on the development songs. The lead they predict for artists with at least 20 songs is set beside the MRR
-of the songs of folds 1-4 by these artists.
+of the songs of folds 1-4 by these artists. Added after W1 and W2 had been read (W2 fails for words), as description only: the
+mean and the median of the observed lead, and how far the closest wrong artist lies above the others (median over the songs). A
+mean lead says little about a ranking if it comes from a few songs, or if the closest strangers stick out.
 
 READING RULES, written on 30 December 2026 after a look at the development songs and before the numbers below were computed for
 folds 1-4 (the MRR of the corrections over all songs of folds 1-4 had been read before, in the arm on corrections).
@@ -110,8 +112,8 @@ def expected_lead(tells, agreement, one_over_k):
 def observed_lead(credit, count, labels, asked, artists):
     """For the asked songs by these artists: own average minus the mean of the wrong artists' averages, over their scatter.
 
-    credit, count: summed similarity and number of known songs, asked songs x artists. Returns the leads and the mean reciprocal
-    number of known songs."""
+    credit, count: summed similarity and number of known songs, asked songs x artists. Returns the leads, how far the closest wrong
+    artist lies above the mean of the wrong ones in the same units, and the mean reciprocal number of known songs."""
     q = np.flatnonzero(np.isin(labels[asked], artists))
     mean = credit[np.ix_(q, artists)] / np.maximum(count[np.ix_(q, artists)], 1e-9)
     at = np.searchsorted(artists, labels[asked[q]])
@@ -119,7 +121,7 @@ def observed_lead(credit, count, labels, asked, artists):
     mean[np.arange(len(q)), at] = np.nan
     middle = np.nanmean(mean, 1)
     scatter = float(np.sqrt(np.nanmean((mean - middle[:, None]) ** 2)))
-    return (own - middle) / scatter, float((1.0 / np.maximum(count[np.ix_(q, artists)], 1e-9)).mean())
+    return (own - middle) / scatter, (np.nanmax(mean, 1) - middle) / scatter, float((1.0 / np.maximum(count[np.ix_(q, artists)], 1e-9)).mean())
 
 
 def corrections(space, K, folder, chosen):
@@ -173,15 +175,18 @@ def main() -> int:
             tells, agreement = asks.numbers(S)
             credit, square, count = author_sums(S, li, gi, w, L, queries=confirm)
             rr = reciprocal_ranks(np.where(count > 1e-9, credit / np.sqrt(np.maximum(square, 1e-12)), -np.inf), li[confirm])
+            leads, closest, _ = observed_lead(credit, count, li, confirm, np.flatnonzero(songs >= MANY))
             which[space][rule] = {"one_song_tells": round(tells, 3), "agreement_of_two_songs_of_a_wrong_artist": round(agreement, 4),
                                   "lead_predicted": round(float(expected_lead(tells, agreement, one_over_k)), 3),
+                                  "lead_observed_mean": round(float(leads.mean()), 3), "lead_observed_median": round(float(np.median(leads)), 3),
+                                  "closest_wrong_artist_median": round(float(np.median(closest)), 3),
                                   "mrr_artists_with_at_least_20_songs": round(float(rr[by_many].mean()), 4)}
             print(f"{space:10s} {rule:42s} " + "  ".join(f"{v:.4f}" for v in which[space][rule].values()), flush=True)
             if rule not in ("cosine", "competition"):
                 continue
             bands, seen, said = {}, [], []
             for lo, hi in BANDS:
-                leads, reciprocal = observed_lead(credit, count, li, confirm, np.flatnonzero((songs >= lo) & (songs <= hi)))
+                leads, _, reciprocal = observed_lead(credit, count, li, confirm, np.flatnonzero((songs >= lo) & (songs <= hi)))
                 predicted = float(expected_lead(tells, agreement, reciprocal))
                 bands[f"{lo} or more" if hi > 10**6 else f"{lo}-{hi}"] = {
                     "songs_asked": int(len(leads)), "known_songs": round(1.0 / reciprocal, 1), "predicted": round(predicted, 3), "observed": round(float(leads.mean()), 3)}

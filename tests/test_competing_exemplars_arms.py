@@ -394,7 +394,12 @@ def test_the_lead_follows_from_what_a_song_tells_and_how_far_the_witnesses_agree
     got = Witnesses(labels, groups, artists, a).numbers(S)
     assert abs(got[0] - tells) < 0.05 and abs(got[1] - r) < 0.02
     credit, square, count = author_sums(S, labels, groups, np.ones(len(labels)), artists, queries=a)
-    leads, reciprocal = observed_lead(credit, count, labels, a, np.arange(artists))
+    leads, closest, reciprocal = observed_lead(credit, count, labels, a, np.arange(artists))
+    average = credit[:5] / count[:5]
+    for q in range(5):
+        others = np.delete(average[q], labels[q])
+        scale = (average[q, labels[q]] - others.mean()) / leads[q]
+        assert abs(closest[q] - (others.max() - others.mean()) / scale) < 1e-9
     assert abs(leads.mean() / expected_lead(*got, reciprocal) - 1) < 0.05
     assert abs(expected_lead(tells, r, 1 / 25) - tells * np.sqrt(worth(25, r))) < 1e-12
     assert worth(40, 0.0) == 40 and worth(40, 1.0) == 1 and abs(worth(10**9, 0.2) - 5) < 1e-6
