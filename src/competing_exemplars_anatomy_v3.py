@@ -128,7 +128,7 @@ def main() -> int:
         load = np.where(listable, load, 0.0)
         top = [features[i] for i in np.argsort(-load)[:WORDS] if load[i] > 0]
         low = [features[i] for i in np.argsort(load)[:WORDS] if load[i] < 0]
-        shared.append({"pattern": r + 1, "strength": round(float(v[r]), 1), "weight_after_the_competition": round(float(1 / (v[r] + 1)), 4),
+        shared.append({"pattern": r + 1, "strength": round(float(v[r]), 1), "strength_after_the_competition": round(float(v[r] / (v[r] + 1)), 4),
                        "share_of_similarity_between_different_artists": round(part / total, 4),
                        "between_artist_share_of_its_variance": round(between_share(u, li, gi), 4),
                        "words_on_one_side": top, "words_on_the_other_side": low})
