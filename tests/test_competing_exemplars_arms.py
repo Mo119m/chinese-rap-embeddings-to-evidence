@@ -140,6 +140,11 @@ def test_features_on_their_own_and_the_partial_correlation():
     np.testing.assert_allclose(each_feature_on_its_own(sparse.csr_matrix(x)), want @ want.T, atol=1e-10)
     precision = np.linalg.inv(x @ x.T + np.eye(len(x)))
     d = np.sqrt(np.diag(precision))
+    lam, K = 0.4, x @ x.T
+    v, U = patterns(K)
+    np.testing.assert_allclose(partial_correlation(None, lam, (U / (v + lam)) @ U.T), partial_correlation(K, lam), atol=1e-8)
+    strength = (x ** 2).sum(0)
+    np.testing.assert_allclose(each_feature_on_its_own(x, lam), unit(x / np.sqrt(strength + lam)) @ unit(x / np.sqrt(strength + lam)).T, atol=1e-10)
     P = partial_correlation(x @ x.T)
     off = ~np.eye(len(x), dtype=bool)
     np.testing.assert_allclose(P[off], (-precision / d[:, None] / d[None, :])[off], atol=1e-10)

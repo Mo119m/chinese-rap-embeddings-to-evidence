@@ -36,14 +36,20 @@ group touches the first half; five splits.
 
 PART 3, THE RIDGE. MRR for ridges from 0.03 to 100, as description; the ridge was fixed at 1 beforehand.
 
+PART 4, THE SAME CONSTANT TUNED. Added on 30 December 2026, after parts 1-3 had been read. Partial correlation and the
+correction of each feature on its own contain the constant of the method, and in part 1 it stays at 1 for all three. Here each
+of the three gets the value of part 3 that is best for it on fold 0.
+
 READING RULES, fixed before the run.
  C1 On folds 1-4 the competition is called better than a rule only where both intervals of the difference, over songs and
     over artists, are above zero, worse where both are below zero, level where both lie within 0.01 of zero; everything else
     is called not separated.
  C2 the crowd need not contain the candidates if, averaged over the five splits, the gain with the other half's
     songs is at least half of the gain with every song.
+ C3 (part 4, fixed before it was run) read as C1, the method with its tuned constant against the two rules with theirs.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_controls_v3.py --private-root <root>
+    (--part 4 runs the last part alone and adds it to the file of the others)
 """
 
 from __future__ import annotations
@@ -107,15 +113,16 @@ def rebuilt(v, U, f):
     return unit_diagonal((U[:, keep] * f[keep]) @ U[:, keep].T)
 
 
-def each_feature_on_its_own(X):
-    """Cosine after dividing every column by sqrt(its strength + 1): the ridge without what columns have in common."""
+def each_feature_on_its_own(X, lam=1.0):
+    """Cosine after dividing every column by sqrt(its strength + ridge): the ridge without what columns have in common."""
     strength = np.asarray(X.multiply(X).sum(0)).ravel() if sparse.issparse(X) else (X ** 2).sum(0)
-    scale = 1.0 / np.sqrt(strength + 1.0)
+    scale = 1.0 / np.sqrt(strength + lam)
     return unit_diagonal(cosines(X @ sparse.diags(scale) if sparse.issparse(X) else X * scale))
 
 
-def partial_correlation(K):
-    M = crowd_inverse(K)
+def partial_correlation(K, lam=1.0, M=None):
+    """-M_ij / sqrt(M_ii M_jj) with M = (K + ridge I)^-1, which may be given."""
+    M = crowd_inverse(K, lam) if M is None else M
     d = np.sqrt(np.diag(M))
     P = -M / d[:, None] / d[None, :]
     P[np.diag_indices_from(P)] = 1.0
@@ -173,6 +180,44 @@ def jgaap_mahalanobis(counts, labels, groups, weights, label_count, m=None, quer
     return out
 
 
+def word(row):
+    """C1 in one word."""
+    low, high = min(row["ci95"][0], row["artist_mean_ci95"][0]), max(row["ci95"][1], row["artist_mean_ci95"][1])
+    return "better" if above(row) else "worse" if high < 0 else "level" if low > -MARGIN and high < MARGIN else "not separated"
+
+
+def same_constant(d, K, folder, started):
+    """Part 4: the method and the two rules that contain its constant, each with the ridge that is best for it on fold 0."""
+    li, gi, w, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
+    confirm, develop = fold != DEVELOPMENT_FOLD, fold == DEVELOPMENT_FOLD
+    small = np.bincount(li, minlength=L)[li] < 20
+    out, parts = {}, {}
+    for space in SPACES:
+        v, U = patterns(K[space])
+        X = encoder_vectors(folder) if space == "meaning" else sparse.load_npz(folder / f"X_{space}.npz").astype(np.float64)
+        rules = {"competition": lambda lam: rebuilt(v, U, v / (v + lam)),
+                 "partial correlation": lambda lam: partial_correlation(None, lam, (U / (v + lam)) @ U.T),
+                 "each feature on its own": lambda lam: each_feature_on_its_own(X, lam)}
+        rr, chosen = {}, {}
+        for rule, similarities in rules.items():
+            best, seen = -1.0, {}
+            for lam in RIDGES:
+                scores = author_scores(similarities(lam), li, gi, w, L)
+                r = reciprocal_ranks(scores, li)
+                seen[f"{lam:g}"] = round(float(r[develop].mean()), 4)
+                if r[develop].mean() > best:
+                    best, rr[rule], chosen[rule] = float(r[develop].mean()), r, {"ridge": lam}
+                    parts.setdefault(rule, {})[space] = zscore_rows(scores).astype(np.float32)
+            chosen[rule] |= {"development_mrr": seen, "first_or_last_of_its_grid": chosen[rule]["ridge"] in (RIDGES[0], RIDGES[-1])}
+            print(f"   the same constant tuned, {space:10s} {rule:24s} ridge {chosen[rule]['ridge']:g}  MRR {rr[rule][confirm].mean():.4f}  {time.time() - started:.0f}s", flush=True)
+        out[space] = {"settings_chosen_on_fold_0": chosen, "systems": {s: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for s, x in rr.items()},
+                      "competition_minus": compare(rr, [("competition", s) for s in rr if s != "competition"], gi, confirm, li, L)}
+    rr = {rule: reciprocal_ranks(sum(p[s].astype(np.float64) for s in SPACES), li) for rule, p in parts.items()}
+    out["joined"] = {"systems": {s: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for s, x in rr.items()},
+                     "competition_minus": compare(rr, [("competition", s) for s in rr if s != "competition"], gi, confirm, li, L)}
+    return out, {s: {r["minus"]: word(r) for r in x["competition_minus"]} for s, x in out.items()}
+
+
 def show(block, chosen):
     for rule, x in block["systems"].items():
         row = next((r for r in block["competition_minus"] if r["minus"] == rule), None)
@@ -184,11 +229,22 @@ def show(block, chosen):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--private-root", type=Path, required=True)
+    parser.add_argument("--part", choices=("all", "4"), default="all")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     started = time.time()
     root = args.private_root.resolve()
     d, K, folder = load_spaces(root)
+    if args.part == "4":
+        payload = json.loads(args.out.read_text(encoding="utf-8"))
+        if payload["corpus"] != {"content_sha256": V3_CONTENT_SHA256, "songs": len(d["labels"]), "artists": d["label_count"]}:
+            raise SystemExit(f"{args.out.name} belongs to another corpus")
+        payload["the_same_constant_tuned"], payload["verdict"]["C3_the_same_constant_tuned_competition_is"] = same_constant(d, K, folder, started)
+        payload["minutes_part_4"] = round((time.time() - started) / 60, 2)
+        args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        print(json.dumps(payload["verdict"]["C3_the_same_constant_tuned_competition_is"], indent=1))
+        print(f"added part 4 to {args.out.name} in {payload['minutes_part_4']} min")
+        return 0
     li, gi, w, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     n = len(li)
     confirm, develop = fold != DEVELOPMENT_FOLD, fold == DEVELOPMENT_FOLD
@@ -326,18 +382,17 @@ def main() -> int:
     def named(test):
         return {s: [r["minus"] for r in results[s]["competition_minus"] if test(r)] for s in results}
 
-    def word(row):
-        low, high = min(row["ci95"][0], row["artist_mean_ci95"][0]), max(row["ci95"][1], row["artist_mean_ci95"][1])
-        return "better" if above(row) else "worse" if high < 0 else "level" if low > -MARGIN and high < MARGIN else "not separated"
+    tuned_block, tuned_words = same_constant(d, K, folder, started)
     payload = {"arm": "competing exemplars: other corrections, the crowd and the ridge",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "queries": {"development_fold_0": int(develop.sum()), "confirmation_folds_1_to_4": int(confirm.sum())},
-               "other_corrections": results, "ridge_curve": ridge, "crowd": crowd,
+               "other_corrections": results, "ridge_curve": ridge, "crowd": crowd, "the_same_constant_tuned": tuned_block,
                "margin": MARGIN,
                "verdict": {"C1_competition_better_than": named(lambda r: word(r) == "better"), "C1_worse_than": named(lambda r: word(r) == "worse"),
                            "C1_level_with": named(lambda r: word(r) == "level"), "C1_not_separated_from": named(lambda r: word(r) == "not separated"),
                            "C2_crowd_without_candidates_keeps_half_the_gain": {
-                               s: crowd[s]["candidates_absent_five_splits"]["share_of_the_gain_kept"] >= 0.5 for s in crowd}},
+                               s: crowd[s]["candidates_absent_five_splits"]["share_of_the_gain_kept"] >= 0.5 for s in crowd},
+                           "C3_the_same_constant_tuned_competition_is": tuned_words},
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

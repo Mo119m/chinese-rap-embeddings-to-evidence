@@ -142,6 +142,15 @@ def test_the_whole_method_in_four_lines():
     np.testing.assert_allclose(score[unknown], want, atol=1e-9)
 
 
+def test_the_crowd_formula_is_the_woodbury_identity():
+    x, *_ = corpus(2)
+    r, lam = np.arange(0, 60), 0.7
+    metric = np.linalg.inv(np.eye(x.shape[1]) + x[r].T @ x[r] / lam)
+    np.testing.assert_allclose(compete_with_crowd(x @ x.T, r, lam), unit_diagonal(x @ metric @ x.T), atol=1e-8)
+    left = x - x[:, :] @ x[r].T @ np.linalg.inv(x[r] @ x[r].T + lam * np.eye(len(r))) @ x[r]      # what the crowd leaves of a text
+    np.testing.assert_allclose(compete_with_crowd(x @ x.T, r, lam), unit_diagonal(left @ x.T), atol=1e-8)
+
+
 def test_the_competition_does_not_depend_on_the_order_of_the_texts():
     x, *_ = corpus(2)
     p = np.random.default_rng(1).permutation(len(x))
