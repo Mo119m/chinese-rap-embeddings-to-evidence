@@ -2313,6 +2313,98 @@ More candidates (forum; MRR, cosine | competition, mean of twenty draws of the a
 | forum, other topic | meaning | 0.2838, 0.2946 | 0.2166, 0.2337 | 0.1544, 0.1694 | 0.1116, 0.1232 |
 | forum, other topic | joined | 0.3545, 0.4341 | 0.2895, 0.3576 | 0.2153, 0.2661 | 0.1622, 0.1972 |
 
+### Two fresh collections (`competing_exemplars_fresh.json`)
+
+Poems by 160 poets of the Song dynasty and posts by 120 other members of the forum corpus. Nobody had looked at a score on them when `src/competing_exemplars_fresh.py` and its rules F1 to F5 were published (commit d474999). They test the even crowd, which had been worked out on other collections.
+
+Poems, MRR over texts, in brackets the mean over authors:
+
+| collection | authors | texts | space | cosine | average text subtracted | noise-corrected average | competition | competition, even crowd | even crowd minus cosine, texts | authors |
+|---|---|---|---|---|---|---|---|---|---|---|
+| songshi | 160 | 11,732 | words | 0.5000 (0.1895) | 0.4043 (0.2523) | 0.5000 (0.1895) | 0.3884 (0.2518) | 0.5265 (0.2601) | +0.0265 [0.0221, 0.0306] | +0.0706 [0.0584, 0.0841] |
+| songshi | 160 | 11,732 | characters | 0.5562 (0.1720) | 0.5652 (0.3479) | 0.5796 (0.2104) | 0.5998 (0.3573) | 0.6567 (0.3243) | +0.1005 [0.0949, 0.1056] | +0.1522 [0.1305, 0.1750] |
+| songshi | 160 | 11,732 | meaning | 0.2514 (0.1828) | 0.2307 (0.1993) | 0.0868 (0.1711) | 0.2859 (0.2198) | 0.3061 (0.2198) | +0.0547 [0.0493, 0.0599] | +0.0371 [0.0248, 0.0502] |
+| songshi | 160 | 11,732 | joined | 0.5603 (0.2092) | 0.5365 (0.3426) | 0.5682 (0.2476) | 0.5918 (0.3627) | 0.6480 (0.3384) | +0.0877 [0.0830, 0.0922] | +0.1292 [0.1118, 0.1480] |
+
+By the number of poems of the author (MRR):
+
+| collection | space | rule | 5-9 | 10-19 | 20-49 | 50-99 | 100 or more |
+|---|---|---|---|---|---|---|---|
+| songshi | words | cosine | 0.0534 | 0.0819 | 0.1041 | 0.2072 | 0.5963 |
+| songshi | words | competition | 0.1653 | 0.2101 | 0.2178 | 0.2811 | 0.4273 |
+| songshi | words | competition, even crowd | 0.1269 | 0.1529 | 0.1679 | 0.3186 | 0.6037 |
+| songshi | characters | cosine | 0.0109 | 0.0447 | 0.0514 | 0.1817 | 0.6778 |
+| songshi | characters | competition | 0.1678 | 0.3004 | 0.3096 | 0.4370 | 0.6637 |
+| songshi | characters | competition, even crowd | 0.1132 | 0.2070 | 0.2075 | 0.4217 | 0.7494 |
+| songshi | meaning | cosine | 0.0692 | 0.1612 | 0.1651 | 0.2786 | 0.2588 |
+| songshi | meaning | competition | 0.1288 | 0.2140 | 0.1708 | 0.2644 | 0.3018 |
+| songshi | meaning | competition, even crowd | 0.1261 | 0.2055 | 0.1578 | 0.2718 | 0.3275 |
+| songshi | joined | cosine | 0.0410 | 0.0827 | 0.0829 | 0.2495 | 0.6678 |
+| songshi | joined | competition | 0.1917 | 0.2925 | 0.3109 | 0.4429 | 0.6521 |
+| songshi | joined | competition, even crowd | 0.1446 | 0.2220 | 0.2284 | 0.4337 | 0.7339 |
+
+Members: the same posts attributed six times, their author known from 5 to 160 others (MRR; the last columns: advantage of 160 over 5, and 160 minus 40):
+
+| rule | space | 5 | 10 | 20 | 40 | 80 | 160 | all | 160 minus 5 | 160 minus 40 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cosine | words | 0.1507 | 0.3382 | 0.6266 | 0.8296 | 0.9277 | 0.9456 | 0.6364 | +0.7949 [0.7515, 0.8335] | +0.1160 [0.0891, 0.1459] |
+| cosine | characters | 0.1100 | 0.3134 | 0.6230 | 0.8115 | 0.8965 | 0.9205 | 0.6125 | +0.8104 [0.7700, 0.8472] | +0.1090 [0.0829, 0.1362] |
+| cosine | meaning | 0.3247 | 0.5357 | 0.6588 | 0.7009 | 0.7358 | 0.7583 | 0.6190 | +0.4337 [0.3912, 0.4810] | +0.0574 [0.0303, 0.0839] |
+| cosine | joined | 0.1787 | 0.4225 | 0.6924 | 0.8220 | 0.8993 | 0.9249 | 0.6566 | +0.7463 [0.7012, 0.7894] | +0.1029 [0.0738, 0.1326] |
+| average text subtracted | words | 0.4349 | 0.6062 | 0.7560 | 0.8417 | 0.9058 | 0.9236 | 0.7447 | +0.4887 [0.4431, 0.5349] | +0.0819 [0.0585, 0.1061] |
+| average text subtracted | characters | 0.4374 | 0.5839 | 0.7155 | 0.8045 | 0.8622 | 0.8924 | 0.7160 | +0.4550 [0.4065, 0.5016] | +0.0880 [0.0663, 0.1122] |
+| average text subtracted | meaning | 0.4099 | 0.5489 | 0.6412 | 0.6850 | 0.7177 | 0.7511 | 0.6256 | +0.3412 [0.2943, 0.3871] | +0.0661 [0.0382, 0.0955] |
+| average text subtracted | joined | 0.4588 | 0.6256 | 0.7480 | 0.8231 | 0.8840 | 0.9083 | 0.7413 | +0.4496 [0.4001, 0.4960] | +0.0852 [0.0593, 0.1126] |
+| noise-corrected average | words | 0.7259 | 0.7922 | 0.8210 | 0.8241 | 0.8467 | 0.8369 | 0.8078 | +0.1110 [0.0714, 0.1484] | +0.0128 [-0.0082, 0.0349] |
+| noise-corrected average | characters | 0.7358 | 0.7413 | 0.7402 | 0.7588 | 0.7662 | 0.7690 | 0.7519 | +0.0332 [-0.0007, 0.0689] | +0.0102 [-0.0113, 0.0309] |
+| noise-corrected average | meaning | 0.5233 | 0.6821 | 0.6731 | 0.6606 | 0.6580 | 0.6590 | 0.6427 | +0.1357 [0.0965, 0.1773] | -0.0016 [-0.0247, 0.0214] |
+| noise-corrected average | joined | 0.7262 | 0.8068 | 0.8141 | 0.8209 | 0.8404 | 0.8254 | 0.8056 | +0.0992 [0.0670, 0.1330] | +0.0046 [-0.0149, 0.0247] |
+| competition | words | 0.5775 | 0.7189 | 0.8269 | 0.8876 | 0.9427 | 0.9556 | 0.8182 | +0.3781 [0.3352, 0.4238] | +0.0680 [0.0474, 0.0900] |
+| competition | characters | 0.5377 | 0.6802 | 0.7731 | 0.8671 | 0.9223 | 0.9371 | 0.7863 | +0.3994 [0.3556, 0.4451] | +0.0700 [0.0512, 0.0915] |
+| competition | meaning | 0.4558 | 0.5825 | 0.6955 | 0.7609 | 0.8148 | 0.8251 | 0.6891 | +0.3693 [0.3252, 0.4131] | +0.0642 [0.0371, 0.0930] |
+| competition | joined | 0.5923 | 0.7297 | 0.8334 | 0.8976 | 0.9442 | 0.9600 | 0.8262 | +0.3677 [0.3194, 0.4127] | +0.0624 [0.0450, 0.0814] |
+| competition, even crowd | words | 0.5141 | 0.6715 | 0.7849 | 0.8710 | 0.9526 | 0.9734 | 0.7946 | +0.4593 [0.4147, 0.5047] | +0.1024 [0.0789, 0.1287] |
+| competition, even crowd | characters | 0.4986 | 0.6474 | 0.7526 | 0.8571 | 0.9288 | 0.9578 | 0.7737 | +0.4592 [0.4107, 0.5094] | +0.1007 [0.0779, 0.1257] |
+| competition, even crowd | meaning | 0.4497 | 0.5667 | 0.6701 | 0.7485 | 0.8144 | 0.8471 | 0.6828 | +0.3973 [0.3526, 0.4402] | +0.0986 [0.0701, 0.1271] |
+| competition, even crowd | joined | 0.5376 | 0.6871 | 0.7939 | 0.8792 | 0.9452 | 0.9701 | 0.8022 | +0.4324 [0.3878, 0.4810] | +0.0909 [0.0688, 0.1154] |
+
+Who comes first when the wrong member does, joined: share of these cases by the number of known posts of the member named (a random order would give each number about one sixth):
+
+| rule | 5 | 10 | 20 | 40 | 80 | 160 |
+|---|---|---|---|---|---|---|
+| cosine | 0.002 | 0.011 | 0.054 | 0.170 | 0.296 | 0.469 |
+| average text subtracted | 0.031 | 0.063 | 0.122 | 0.197 | 0.246 | 0.342 |
+| noise-corrected average | 0.257 | 0.258 | 0.160 | 0.125 | 0.103 | 0.098 |
+| competition | 0.093 | 0.120 | 0.162 | 0.202 | 0.198 | 0.224 |
+| competition, even crowd | 0.053 | 0.070 | 0.106 | 0.157 | 0.231 | 0.382 |
+
+Mean score of the right member by the number of known posts:
+
+| rule | space | 5 | 10 | 20 | 40 | 80 | 160 |
+|---|---|---|---|---|---|---|---|
+| competition | words | 0.0398 | 0.0497 | 0.0597 | 0.0668 | 0.0681 | 0.0636 |
+| competition, even crowd | words | 0.0434 | 0.0539 | 0.0640 | 0.0767 | 0.0949 | 0.1094 |
+| competition | characters | 0.0601 | 0.0729 | 0.0871 | 0.0979 | 0.0997 | 0.0934 |
+| competition, even crowd | characters | 0.0655 | 0.0791 | 0.0929 | 0.1089 | 0.1289 | 0.1435 |
+| competition | meaning | 0.1192 | 0.1456 | 0.1723 | 0.1872 | 0.1903 | 0.1799 |
+| competition, even crowd | meaning | 0.1280 | 0.1533 | 0.1766 | 0.1945 | 0.2142 | 0.2273 |
+
+For the members the limit was not needed. Taken over the six numbers, the crowd as it is finds more than the even one: joined, even minus as it is -0.0240 [-0.0278, -0.0204] over posts, [-0.0286, -0.0196] over members. We had expected the crowd as it is to do worse with 160 known posts than with 40, because an author's own texts compete: the turning point of the account lies at words 37, characters 28, meaning 11 posts. The mean score of the right member does fall between 80 and 160, but the member is still found more often. The noise-corrected average is level with the even crowd over the six numbers (joined, even minus noise-corrected -0.0034 [-0.0129, 0.0069] over posts, [-0.0213, 0.0154] over members), behind the crowd as it is (+0.0206 [0.0109, 0.0311] over posts, [0.0019, 0.0406] over members), and best for members known from five or ten posts; it names these too often and loses with 80 and 160. In the poems, authors with fewer than twenty pay for the limit: joined, 0.2554 with the crowd as it is, 0.1936 with the even one, 0.2393 with the average text subtracted, 0.0674 with the cosine.
+
+Reading. F1, the even crowd is above the cosine, both intervals: poems, words, characters, meaning, joined; members, words, characters, meaning, joined. F2, in the poems it repairs what the crowd as it is does to authors with many texts: words, meaning. F3, the number of known posts matters less than for the cosine: words, characters, meaning, joined. F4, 160 known posts are no worse than 40: even crowd, words, characters, meaning, joined; crowd as it is, words, characters, meaning, joined; cosine, words, characters, meaning, joined.
+
+Trained classifiers on the poems, the same texts known to all (F5):
+
+| collection | classifier | space | texts | difference | authors | difference |
+|---|---|---|---|---|---|---|
+| songshi | ridge classifier | words | 0.5170 | -0.0222 [-0.0280, -0.0169] | 0.1671 | +0.0632 [0.0478, 0.0803] |
+| songshi | ridge classifier | characters | 0.6087 | +0.0220 [0.0166, 0.0269] | 0.2113 | +0.0792 [0.0623, 0.0977] |
+| songshi | ridge classifier | meaning | 0.3859 | -0.0890 [-0.0981, -0.0802] | 0.1024 | +0.1012 [0.0763, 0.1256] |
+| songshi | ridge classifier | words + characters | 0.5983 | +0.0186 [0.0135, 0.0235] | 0.2074 | +0.0780 [0.0612, 0.0970] |
+| songshi | support vector machine | words | 0.5340 | -0.0392 [-0.0444, -0.0343] | 0.1931 | +0.0372 [0.0238, 0.0520] |
+| songshi | support vector machine | characters | 0.6375 | -0.0067 [-0.0114, -0.0026] | 0.2459 | +0.0447 [0.0308, 0.0606] |
+| songshi | support vector machine | words + characters | 0.6284 | -0.0115 [-0.0159, -0.0072] | 0.2430 | +0.0424 [0.0282, 0.0572] |
+
 ### Everyday remedies, and whether settings travel (`competing_exemplars_simple_rules.json`)
 
 Added on 31 December 2026 after a critical reading of the manuscript; rules S1 to S4 were written and pushed before the run (docstring of `src/competing_exemplars_simple_rules.py`). First the lyrics, folds 1-4. In the TF-IDF of this project a word that stands in every song keeps the weight 1 for its rarity. Two remedies silence such words: the weight ln(n / n_t), and leaving out what stands in more than a given share of the songs (the best share on fold 0).
