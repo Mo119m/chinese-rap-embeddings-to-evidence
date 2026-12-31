@@ -26,6 +26,7 @@ from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
 from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
 from competing_exemplars_robustness_v3 import GUEST, average_without, shared_passages, units, without_the_closest  # noqa: E402
+import competing_exemplars_second_program as second  # noqa: E402
 from competing_exemplars_size_v3 import among_the_wrong, log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
 from competing_exemplars_trained_v3 import (  # noqa: E402
     choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
@@ -33,6 +34,7 @@ from competing_exemplars_v3 import (  # noqa: E402
     above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors, wrong_authors_by_size)
 from competing_exemplars_witnesses_v3 import Witnesses, expected_lead, observed_lead, worth  # noqa: E402
 from embed_as_sung_v3 import pieces, read_all  # noqa: E402
+from lyrics_as_sung_v3 import run_together  # noqa: E402
 from test_competing_exemplars import corpus, unit  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
     bm25_artist, bm25_songs, language_model, noise_corrected, own_part_of_a_song, votes_of_songs, z_norm)
@@ -658,6 +660,21 @@ def test_the_share_of_variance_between_artists():
     value = rng.normal(size=300)[labels] * np.sqrt(0.3) + rng.normal(size=len(labels)) * np.sqrt(0.7)
     assert abs(between_share(value, labels, np.arange(len(labels))) - 0.3) < 0.05
     assert between_share(rng.normal(size=len(labels)), labels, np.arange(len(labels))) < 0.03
+
+
+def test_the_second_program_computes_the_same():
+    x, labels, groups, weights = corpus(2)
+    K = x @ x.T
+    np.testing.assert_allclose(second.competition(K, 0.7), compete(K, 0.7), atol=1e-9)
+    np.testing.assert_allclose(second.all_scores(K, labels, groups, weights), author_scores(K, labels, groups, weights, AUTHORS), atol=1e-9)
+    texts = ["\u5c71\u6c34 on the road", "\u5c71\u6c34\u6708 the road on", "the \u6708\u6708 road road", "\u5c71 on on on \u6c34"]
+    theirs, _ = character_vectors([run_together(t) for t in texts])
+    ours = second.tf_idf([second.runs(t) for t in texts])
+    assert ours.shape == theirs.shape
+    np.testing.assert_allclose((ours @ ours.T).toarray(), (theirs @ theirs.T).toarray(), atol=1e-6)
+    theirs, _ = word_vectors(texts)
+    ours = second.tf_idf([second.Counter(t.split()) for t in texts])
+    np.testing.assert_allclose((ours @ ours.T).toarray(), (theirs @ theirs.T).toarray(), atol=1e-6)
 
 
 def test_reciprocal_ranks_share_ties():

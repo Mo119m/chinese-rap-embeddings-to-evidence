@@ -2106,6 +2106,10 @@ Every artist loses the songs closest in meaning to the query, or as many at rand
 | 50% removed, at random | 0.3767 | 0.4450 | +0.0683 [0.0597, 0.0775] | +0.1192 [0.0965, 0.1417] |
 | 75% removed, at random | 0.3003 | 0.3208 | +0.0205 [0.0118, 0.0293] | +0.0677 [0.0473, 0.0885] |
 
+### A second program (`competing_exemplars_second_program.json`)
+
+The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.
+
 ## Privacy
 
 Aggregate numbers only. Per-query tables, vectors and text stay under the private root.

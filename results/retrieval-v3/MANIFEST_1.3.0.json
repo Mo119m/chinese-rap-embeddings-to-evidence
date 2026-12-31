@@ -509,6 +509,14 @@
       "reading": "O1 and O2 hold in every space: larger area under the curve than the cosine and more songs named rightly at 10% false alarms; the question stays hard (joined: area 0.66)",
       "sha256": "72f263e96f732cb43e2d2c7341fbaca49656618c5ca6027ab570add992526c9b",
       "written": "2026-12-30T18:54"
+    },
+    "competing_exemplars_second_program.json": {
+      "arm": "the main result computed by a second program",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, src/competing_exemplars_second_program.py; CPU, 2.2 minutes",
+      "reading": "All 32 figures of the main run agree to four decimals.",
+      "sha256": "7e5753eca2abf7e4650712b7e40db237e22d98b70e4f02018bf65d55d109699b",
+      "written": "2026-12-30T19:36"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

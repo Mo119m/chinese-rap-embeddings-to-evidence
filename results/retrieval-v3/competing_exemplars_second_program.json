@@ -1,0 +1,70 @@
+{
+  "arm": "the main result computed by a second program",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4"
+  },
+  "songs": 7211,
+  "test_songs": 5815,
+  "features": {
+    "words": 65925,
+    "characters": 870604,
+    "meaning": 1024
+  },
+  "systems": {
+    "words/cosine": {
+      "mrr": 0.4541,
+      "recall_at_1": 0.3601,
+      "artist_mean_mrr": 0.3938,
+      "mrr_artists_with_fewer_than_20_songs": 0.2036
+    },
+    "words/competition": {
+      "mrr": 0.5655,
+      "recall_at_1": 0.4628,
+      "artist_mean_mrr": 0.5572,
+      "mrr_artists_with_fewer_than_20_songs": 0.5296
+    },
+    "characters/cosine": {
+      "mrr": 0.3284,
+      "recall_at_1": 0.2447,
+      "artist_mean_mrr": 0.2822,
+      "mrr_artists_with_fewer_than_20_songs": 0.144
+    },
+    "characters/competition": {
+      "mrr": 0.5506,
+      "recall_at_1": 0.4428,
+      "artist_mean_mrr": 0.538,
+      "mrr_artists_with_fewer_than_20_songs": 0.4939
+    },
+    "meaning/cosine": {
+      "mrr": 0.255,
+      "recall_at_1": 0.1598,
+      "artist_mean_mrr": 0.2447,
+      "mrr_artists_with_fewer_than_20_songs": 0.2171
+    },
+    "meaning/competition": {
+      "mrr": 0.3188,
+      "recall_at_1": 0.2193,
+      "artist_mean_mrr": 0.3178,
+      "mrr_artists_with_fewer_than_20_songs": 0.3277
+    },
+    "joined/cosine": {
+      "mrr": 0.4146,
+      "recall_at_1": 0.3176,
+      "artist_mean_mrr": 0.3634,
+      "mrr_artists_with_fewer_than_20_songs": 0.1977
+    },
+    "joined/competition": {
+      "mrr": 0.5941,
+      "recall_at_1": 0.4862,
+      "artist_mean_mrr": 0.5802,
+      "mrr_artists_with_fewer_than_20_songs": 0.5342
+    }
+  },
+  "numbers_compared": 32,
+  "largest_difference_to_the_main_file": 0.0,
+  "verdict": {
+    "the_two_programs_agree": true
+  },
+  "privacy": "Aggregate scores only.",
+  "minutes": 2.23
+}
