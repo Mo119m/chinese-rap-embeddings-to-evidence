@@ -2313,6 +2313,99 @@ More candidates (forum; MRR, cosine | competition, mean of twenty draws of the a
 | forum, other topic | meaning | 0.2838, 0.2946 | 0.2166, 0.2337 | 0.1544, 0.1694 | 0.1116, 0.1232 |
 | forum, other topic | joined | 0.3545, 0.4341 | 0.2895, 0.3576 | 0.2153, 0.2661 | 0.1622, 0.1972 |
 
+### Everyday remedies, and whether settings travel (`competing_exemplars_simple_rules.json`)
+
+Added on 31 December 2026 after a critical reading of the manuscript; rules S1 to S4 were written and pushed before the run (docstring of `src/competing_exemplars_simple_rules.py`). First the lyrics, folds 1-4. In the TF-IDF of this project a word that stands in every song keeps the weight 1 for its rarity. Two remedies silence such words: the weight ln(n / n_t), and leaving out what stands in more than a given share of the songs (the best share on fold 0).
+
+| space | weights | cosine: songs | artists | artists with fewer than 20 songs | competition: songs | artists | artists with fewer than 20 songs |
+|---|---|---|---|---|---|---|---|
+| words | of the main run | 0.4541 | 0.3938 | 0.2036 | 0.5655 | 0.5572 | 0.5296 |
+| words | ln(n / n_t) | 0.4727 | 0.4198 | 0.2479 | 0.5545 | 0.5464 | 0.5206 |
+| words | common ones left out (more than 20% / 50% of the songs) | 0.4711 | 0.4215 | 0.2607 | 0.5552 | 0.5473 | 0.5213 |
+| characters | of the main run | 0.3284 | 0.2822 | 0.1440 | 0.5506 | 0.5380 | 0.4939 |
+| characters | ln(n / n_t) | 0.3472 | 0.3041 | 0.1751 | 0.5405 | 0.5287 | 0.4836 |
+| characters | common ones left out (more than 2% / 50% of the songs) | 0.4517 | 0.4175 | 0.3042 | 0.5450 | 0.5325 | 0.4915 |
+
+Reading. S1: the competition with the weights of the main run is better than words: no floor, common dropped; characters: no floor, common dropped. The remedies lift the competition itself: words: neither; characters: neither.
+
+Now the public collections, crowd as it is. MRR over texts with the setting that was found on the lyrics, in brackets with the setting that is best on the first fold of the collection:
+
+| collection | rule | words | characters | meaning | joined |
+|---|---|---|---|---|---|
+| news | strongest patterns dropped | 0.8604 (0.8604) | 0.8483 (0.8483) | 0.7901 (0.7901) | 0.8566 (0.8566) |
+| news | strengths to a power | 0.9010 (0.9026) | 0.8891 (0.8938) | 0.8402 (0.8373) | 0.8968 (0.8983) |
+| news | competition | 0.9086 (0.9094) | 0.8927 (0.8968) | 0.8355 (0.8376) | 0.9018 (0.9063) |
+| forum, same topic | strongest patterns dropped | 0.5903 (0.5945) | 0.5548 (0.5548) | 0.4243 (0.4720) | 0.5854 (0.6067) |
+| forum, same topic | strengths to a power | 0.5641 (0.5900) | 0.4233 (0.5682) | 0.4793 (0.4793) | 0.5956 (0.6039) |
+| forum, same topic | competition | 0.5880 (0.5910) | 0.5588 (0.5613) | 0.4711 (0.4711) | 0.6073 (0.6020) |
+| forum, other topic | strongest patterns dropped | 0.1914 (0.2031) | 0.1790 (0.1790) | 0.1111 (0.1151) | 0.1812 (0.1920) |
+| forum, other topic | strengths to a power | 0.1918 (0.1979) | 0.1345 (0.1829) | 0.1272 (0.1232) | 0.1907 (0.1935) |
+| forum, other topic | competition | 0.2049 (0.1994) | 0.1826 (0.1826) | 0.1232 (0.1216) | 0.1972 (0.1972) |
+| poems | strongest patterns dropped | 0.3288 (0.4333) | 0.5140 (0.5140) | 0.2164 (0.2325) | 0.4925 (0.5591) |
+| poems | strengths to a power | 0.3820 (0.4428) | 0.5603 (0.5686) | 0.3280 (0.3280) | 0.5586 (0.5710) |
+| poems | competition | 0.3046 (0.4231) | 0.5077 (0.5762) | 0.2617 (0.2654) | 0.5025 (0.5615) |
+| ci | strongest patterns dropped | 0.3183 (0.3893) | 0.4683 (0.4693) | 0.2131 (0.2266) | 0.4552 (0.4914) |
+| ci | strengths to a power | 0.3524 (0.3958) | 0.4983 (0.5079) | 0.3061 (0.3083) | 0.5143 (0.5155) |
+| ci | competition | 0.2981 (0.3907) | 0.4603 (0.5150) | 0.2491 (0.2566) | 0.4779 (0.5112) |
+
+Reading. S2, the setting of the lyrics loses less than 0.01, the whole interval over texts: strongest patterns dropped: news (words, characters, meaning, joined), forum, same topic (words, characters), forum, other topic (characters, meaning), poems (characters), ci (characters); strengths to a power: news (words, characters, meaning, joined), forum, same topic (meaning), forum, other topic (words, meaning, joined), poems (meaning), ci (meaning, joined); competition: news (words, characters, meaning, joined), forum, same topic (words, characters, meaning, joined), forum, other topic (words, characters, meaning, joined), poems (meaning), ci (nowhere).
+
+S3, the competition against the two rules with the settings of the lyrics (crowd as it is):
+
+| collection | against | words | characters | meaning | joined |
+|---|---|---|---|---|---|
+| news | strongest patterns dropped | better | better | better | better |
+| news | strengths to a power | better | level | worse | better |
+| forum, same topic | strongest patterns dropped | level | not separated | better | better |
+| forum, same topic | strengths to a power | better | better | worse | better |
+| forum, other topic | strongest patterns dropped | better | not separated | better | better |
+| forum, other topic | strengths to a power | better | better | worse | better |
+| poems | strongest patterns dropped | worse | worse | better | not separated |
+| poems | strengths to a power | worse | not separated | worse | not separated |
+| ci | strongest patterns dropped | worse | worse | better | not separated |
+| ci | strengths to a power | worse | not separated | not separated | not separated |
+
+The two collections of poems with an even crowd for every rule, settings of the lyrics: MRR over texts / mean over authors, and in brackets how the competition stands to the rule (S3):
+
+| collection | rule | words | characters | meaning | joined |
+|---|---|---|---|---|---|
+| poems | strongest patterns dropped | 0.3776 / 0.2204 (not separated) | 0.5553 / 0.3048 (not separated) | 0.2179 / 0.1643 (better) | 0.5279 / 0.3138 (not separated) |
+| poems | strengths to a power | 0.4102 / 0.2356 (not separated) | 0.5831 / 0.3284 (not separated) | 0.3391 / 0.1891 (not separated) | 0.5789 / 0.3255 (not separated) |
+| poems | competition | 0.4438 / 0.2232 | 0.5908 / 0.2816 | 0.2891 / 0.1895 | 0.5767 / 0.2923 |
+| ci | strongest patterns dropped | 0.3435 / 0.2319 (not separated) | 0.4944 / 0.3229 (not separated) | 0.2136 / 0.1746 (better) | 0.4752 / 0.3265 (not separated) |
+| ci | strengths to a power | 0.3662 / 0.2472 (not separated) | 0.5122 / 0.3344 (not separated) | 0.3104 / 0.1953 (not separated) | 0.5267 / 0.3438 (not separated) |
+| ci | competition | 0.3967 / 0.2372 | 0.5301 / 0.3026 | 0.2642 / 0.1965 | 0.5258 / 0.3163 |
+
+With the three joined and an even crowd, the competition minus the power: poems -0.0022 [-0.0049, 0.0009] over texts and -0.0332 [-0.0414, -0.0253] over authors; ci -0.0009 [-0.0042, 0.0020] over texts and -0.0275 [-0.0347, -0.0213] over authors.
+
+poems, by the number of texts of the author, joined: MRR, in brackets how often a wrong author of the group comes first as a multiple of a random order.
+
+| rule | crowd | 5-9 (88 authors, 462 texts) | 10-19 (80 authors, 868 texts) | 20-49 (51 authors, 1,255 texts) | 50-99 (32 authors, 1,757 texts) | 100 or more (48 authors, 8,814 texts) |
+|---|---|---|---|---|---|---|
+| cosine | as it is | 0.0592 (0.01) | 0.0972 (0.05) | 0.1600 (0.12) | 0.2767 (0.40) | 0.6515 (5.79) |
+| average text subtracted | as it is | 0.1734 (0.45) | 0.2399 (0.61) | 0.3215 (0.83) | 0.3821 (1.08) | 0.5687 (2.79) |
+| strongest patterns dropped | as it is | 0.1954 (0.65) | 0.2513 (0.73) | 0.3308 (0.86) | 0.3910 (1.03) | 0.5750 (2.23) |
+| power | as it is | 0.1683 (0.52) | 0.2127 (0.51) | 0.2977 (0.62) | 0.3846 (0.83) | 0.6850 (3.23) |
+| competition | as it is | 0.1960 (1.03) | 0.2384 (0.86) | 0.3121 (0.84) | 0.3744 (0.86) | 0.5972 (1.44) |
+| strongest patterns dropped | even | 0.1985 (0.47) | 0.2417 (0.51) | 0.3307 (0.70) | 0.3979 (1.06) | 0.6274 (3.11) |
+| power | even | 0.1814 (0.44) | 0.2607 (0.51) | 0.3405 (0.81) | 0.4201 (1.18) | 0.6967 (2.95) |
+| competition | even | 0.1472 (0.24) | 0.1931 (0.25) | 0.3000 (0.49) | 0.4121 (1.10) | 0.7092 (4.17) |
+
+ci, by the number of texts of the author, joined: MRR, in brackets how often a wrong author of the group comes first as a multiple of a random order.
+
+| rule | crowd | 5-9 (103 authors, 520 texts) | 10-19 (58 authors, 600 texts) | 20-49 (61 authors, 1,550 texts) | 50-99 (39 authors, 2,219 texts) | 100 or more (34 authors, 4,683 texts) |
+|---|---|---|---|---|---|---|
+| cosine | as it is | 0.0473 (0.02) | 0.1053 (0.03) | 0.1960 (0.14) | 0.3466 (0.68) | 0.6455 (7.62) |
+| average text subtracted | as it is | 0.1880 (0.54) | 0.2702 (0.58) | 0.3644 (0.83) | 0.4110 (1.24) | 0.5397 (3.17) |
+| strongest patterns dropped | as it is | 0.2083 (0.77) | 0.3049 (0.82) | 0.3860 (0.88) | 0.4402 (1.19) | 0.5319 (2.02) |
+| power | as it is | 0.1671 (0.55) | 0.2630 (0.52) | 0.3756 (0.69) | 0.4790 (1.19) | 0.6478 (3.54) |
+| competition | as it is | 0.2092 (1.00) | 0.2956 (0.92) | 0.3886 (0.81) | 0.4640 (0.95) | 0.5672 (1.53) |
+| strongest patterns dropped | even | 0.2072 (0.61) | 0.2914 (0.60) | 0.3850 (0.81) | 0.4483 (1.29) | 0.5711 (2.91) |
+| power | even | 0.1887 (0.56) | 0.3062 (0.59) | 0.4120 (0.89) | 0.5034 (1.49) | 0.6415 (2.71) |
+| competition | even | 0.1591 (0.33) | 0.2424 (0.31) | 0.3773 (0.65) | 0.5004 (1.56) | 0.6640 (4.26) |
+
+S4, the ridge of an even crowd set to the average strength of its patterns instead of 1: poems: ridge words 0.2277, characters 0.2277, meaning 0.2277, MRR over texts words +0.0092 [0.0066, 0.0118], characters -0.0003 [-0.0024, 0.0020], meaning +0.0028 [0.0003, 0.0053], joined +0.0059 [0.0037, 0.0082], over authors words -0.0103 [-0.0150, -0.0058], characters -0.0176 [-0.0214, -0.0137], meaning -0.0048 [-0.0088, -0.0009], joined -0.0139 [-0.0180, -0.0098]; ci: ridge words 0.2838, characters 0.2838, meaning 0.2838, MRR over texts words +0.0042 [0.0015, 0.0069], characters -0.0001 [-0.0025, 0.0024], meaning +0.0002 [-0.0022, 0.0027], joined +0.0059 [0.0035, 0.0085], over authors words -0.0140 [-0.0192, -0.0092], characters -0.0148 [-0.0188, -0.0107], meaning -0.0049 [-0.0085, -0.0014], joined -0.0114 [-0.0161, -0.0069]. No difference (both intervals within 0.01): poems: meaning; ci: meaning.
+
 ### A second program (`competing_exemplars_second_program.json`)
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.
