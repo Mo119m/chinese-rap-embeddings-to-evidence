@@ -11,10 +11,10 @@ WHAT. The similarity of two songs is the weighted mean of their cosines for word
 product of the three vectors put side by side, words and characters with the weight 1 and meaning with the weight u. As in the
 other program a system knows the songs of four folds and attributes the fifth, and every setting is chosen on fold 0.
 
-  linear SVM               one-vs-rest, squared hinge loss, plain or balanced; u in 1, 3, 10; C from 1 and 10, going on by factors of ten
-                           as long as the best value lies at an end; all chosen on fold 0
+  linear SVM               one-vs-rest, squared hinge loss, plain or balanced; u from 0.3, 1 and 3, C from 1 and 10, both going on (u by
+                           factors of about three, C of ten) as long as the best value lies at an end; all chosen on fold 0
   ridge classifier, over its length   one-vs-rest least squares, the score divided by the length of the weights; ridge, balance and u
-                           chosen on fold 0
+                           chosen on fold 0, u searched in the same way
   competition, one matrix  the method on the same similarities with u = 1 and ridge 1, nothing chosen (for comparison only)
   joined                   the competition, and both classifiers, with the scores of the three descriptions added as before
 
@@ -26,6 +26,10 @@ READING RULES, fixed before the run. For the mean over songs and again for the m
     difference lies on one side of zero.
 Whatever comes out is reported beside the earlier comparison.
 
+CHANGED BEFORE THERE WAS A RESULT. The first version tried u = 1, 3 and 10 only. A reviewer of the code showed on invented texts that a
+classifier may need a u below one, and that the narrow search would then have made it look weaker than it is. The first run had been
+broken off by a restart of the computer; it had printed which fits were done and nothing else.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_trained_together_v3.py --private-root <root>
 """
 
@@ -33,7 +37,9 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -56,8 +62,8 @@ for _stream in (sys.stdout, sys.stderr):
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_trained_together.json"
 EARLIER = ROOT / "results" / "retrieval-v3" / "competing_exemplars_trained.json"
-SHARES = (1.0, 3.0, 10.0)                                                  # u, the weight of the meaning vector
-COSTS, CHEAPEST, DEAREST = (1.0, 10.0), 0.01, 1000.0
+SHARES, FIRST_SHARES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0), (0.3, 1.0, 3.0)                  # u, the weight of the meaning vector
+COSTS, FIRST_COSTS = (0.01, 0.1, 1.0, 10.0, 100.0, 1000.0), (1.0, 10.0)
 SVM, RIDGE, OURS = "linear SVM", "ridge classifier, over its length", "competition"
 TOGETHER, JOINED = "one for all descriptions", "joined"
 
@@ -67,16 +73,48 @@ def side_by_side(K, u):
     return (K["words"] + K["characters"] + np.float32(u) * K["meaning"]) / np.float32(2.0 + u)
 
 
-def tried_costs(figure, first=COSTS, least=CHEAPEST, most=DEAREST):
-    """figure(C) -> {aim: MRR on fold 0}. Tries the first values and goes on by factors of ten while the best one for either aim
-    lies at an end."""
-    tried = {C: figure(C) for C in first}
+def going_on(figure, ladder, first):
+    """figure(x) -> {aim: MRR on fold 0}. Tries the values `first` of the ladder and goes on, up or down, while the best one for
+    either aim lies at an end."""
+    tried = {x: figure(x) for x in first}
     while True:
-        best = {max(tried, key=lambda C: tried[C][aim]) for aim in AIMS}
-        more = [C for C, at in ((min(tried) / 10, min(tried)), (max(tried) * 10, max(tried))) if at in best and least <= C <= most]
+        best = {max(tried, key=lambda x: tried[x][aim]) for aim in AIMS}
+        low, high = ladder.index(min(tried)), ladder.index(max(tried))
+        more = [ladder[i] for i, at in ((low - 1, ladder[low]), (high + 1, ladder[high])) if at in best and 0 <= i < len(ladder)]
         if not more:
             return tried
-        tried.update({C: figure(C) for C in more})
+        tried.update({x: figure(x) for x in more})
+
+
+def searched(settings_of, ladder=SHARES, first=FIRST_SHARES):
+    """settings_of(u) -> {setting: {aim: MRR on fold 0}}. The search over u, for which only the best setting at every u counts."""
+    tried = {}
+
+    def at(u):
+        found = settings_of(u)
+        tried.update(found)
+        return {aim: max(x[aim] for x in found.values()) for aim in AIMS}
+    going_on(at, ladder, first)
+    return tried
+
+
+def at_an_end(tried, chosen):
+    """Which of the two numbers of the chosen setting (u; C or ridge) is the smallest or largest that was tried with the other two parts fixed."""
+    out = []
+    for i, name in ((0, "u"), (1, "C or ridge")):
+        others = sorted(o[i] for o in tried if all(a == b for j, (a, b) in enumerate(zip(o, chosen)) if j != i))
+        if len(others) < 2 or chosen[i] in (others[0], others[-1]):
+            out.append(name)
+    return out
+
+
+def remembered(file, make):
+    """A fit takes minutes. What has been calculated stays in the private folder, so that a run that was broken off can go on."""
+    if not file.exists():
+        part = file.with_suffix(".part.npy")
+        np.save(part, make())
+        os.replace(part, file)
+    return np.load(file)
 
 
 def main() -> int:
@@ -90,8 +128,15 @@ def main() -> int:
     n, songs = len(li), np.bincount(li, minlength=L)
     confirm, small = fold != DEVELOPMENT_FOLD, songs[li] < 20
     by_fold = [(np.flatnonzero(fold == k), np.flatnonzero(fold != k)) for k in range(FOLDS)]
-    mixed = {u: side_by_side(K, u) for u in SHARES}
-    scores, settings = {aim: {} for aim in AIMS}, {}
+    scores, settings, kept = {aim: {} for aim in AIMS}, {}, {}
+    text = hashlib.sha256(json.dumps(cache_key(folder), sort_keys=True).encode()).hexdigest()[:12]
+    (folder / "together").mkdir(exist_ok=True)
+
+    def mixed(u):
+        if u not in kept:
+            kept.clear()                                                   # one matrix at a time
+            kept[u] = side_by_side(K, u)
+        return kept[u]
 
     def clock(what):
         print(f"  {time.time() - started:6.0f}s  {what}", flush=True)
@@ -99,14 +144,18 @@ def main() -> int:
     def svm(k, setting):
         u, C, balanced = setting
         q, s = by_fold[k]
-        A, constants, _ = fit_svm_on_similarities(mixed[u][np.ix_(s, s)], li[s], w[s], L, C, balanced)
+
+        def fit():
+            A, constants, _ = fit_svm_on_similarities(mixed(u)[np.ix_(s, s)], li[s], w[s], L, C, balanced)
+            return mixed(u)[np.ix_(q, s)] @ A + constants
+        out = remembered(folder / "together" / f"{text}_svm_{k}_{u:g}_{C:g}_{'balanced' if balanced else 'plain'}.npy", fit)
         clock(f"SVM, fold {k}, u {u:g}, C {C:g}, {'balanced' if balanced else 'plain'}")
-        return mixed[u][np.ix_(q, s)] @ A + constants
+        return out
 
     def ridge(k, setting):
         u, lam, balance = setting
         q, s = by_fold[k]
-        x, length = ridge_classifier(mixed[u], li, w, L, s, q, lam, balance)
+        x, length = ridge_classifier(mixed(u), li, w, L, s, q, lam, balance)
         return x / length
 
     q0, first = by_fold[DEVELOPMENT_FOLD][0], {}
@@ -117,7 +166,8 @@ def main() -> int:
 
     def tuned(system, tried, make):
         best = {aim: max(tried, key=lambda o: tried[o][aim]) for aim in AIMS}
-        settings[system] = {aim: str(best[aim]) for aim in AIMS} | {"development_mrr": {str(o): x for o, x in tried.items()}}
+        settings[system] = {aim: str(best[aim]) for aim in AIMS} | {
+            "first_or_last_of_its_range": {aim: at_an_end(tried, best[aim]) for aim in AIMS}, "development_mrr": {str(o): x for o, x in tried.items()}}
         for aim in AIMS:
             if aim == "artists" and best["artists"] == best["songs"]:
                 scores[aim][TOGETHER, system] = scores["songs"][TOGETHER, system]
@@ -128,14 +178,14 @@ def main() -> int:
             scores[aim][TOGETHER, system] = out
         clock(f"{system}: {settings[system]['songs']} for songs, {settings[system]['artists']} for artists")
 
-    tuned(SVM, {(u, C, balanced): x for u in SHARES for balanced in (False, True)
-                for C, x in tried_costs(lambda C: on_development_songs(svm, (u, C, balanced))).items()}, svm)
-    tuned(RIDGE, {o: on_development_songs(ridge, o) for o in [(u, lam, balance) for u in SHARES for lam in RIDGES for balance in BALANCES]}, ridge)
+    tuned(SVM, searched(lambda u: {(u, C, balanced): x for balanced in (False, True)
+                                   for C, x in going_on(lambda C: on_development_songs(svm, (u, C, balanced)), COSTS, FIRST_COSTS).items()}), svm)
+    tuned(RIDGE, searched(lambda u: {(u, lam, balance): on_development_songs(ridge, (u, lam, balance)) for lam in RIDGES for balance in BALANCES}), ridge)
 
     # the method on one matrix, and joined as in the other program
     one, joined = np.zeros((n, L)), {s: np.zeros((n, L)) for s in SPACES}
     for k, (q, s) in enumerate(by_fold):
-        one[q] = author_scores(compete_with_crowd(mixed[1.0], s), li, gi, w, L, queries=q, support=fold != k)
+        one[q] = author_scores(compete_with_crowd(mixed(1.0), s), li, gi, w, L, queries=q, support=fold != k)
         for space in SPACES:
             joined[space][q] = author_scores(compete_with_crowd(K[space], s), li, gi, w, L, queries=q, support=fold != k)
     clock("competition")

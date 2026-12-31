@@ -1,5 +1,6 @@
 """Which crowd, the fair average, and one classifier for all descriptions. Invented texts only."""
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -111,12 +112,34 @@ class OneClassifierTests(unittest.TestCase):
             def figure(C):
                 seen.append(C)
                 return {"songs": -abs(np.log10(C) - songs), "artists": -abs(np.log10(C) - artists)}
-            return sorted(round(float(C), 6) for C in together.tried_costs(figure)), seen
+            return sorted(round(float(C), 6) for C in together.going_on(figure, together.COSTS, together.FIRST_COSTS)), seen
         self.assertEqual(peak(0, 0)[0], [0.1, 1, 10])
         self.assertEqual(peak(0, 2)[0], [0.1, 1, 10, 100, 1000])
         self.assertEqual(peak(9, 9)[0], [1, 10, 100, 1000])                                # stops at the dearest value
         self.assertEqual(peak(-9, -9)[0], [0.01, 0.1, 1, 10])
         self.assertEqual(len(peak(0, 2)[1]), len(set(peak(0, 2)[1])))                      # nothing twice
+
+    def test_a_setting_at_the_end_of_its_range_is_named(self):
+        tried = {(u, C, b): 0 for u in (0.3, 1.0, 3.0) for C in (1.0, 10.0, 100.0) for b in (False, True)}
+        self.assertEqual(together.at_an_end(tried, (1.0, 10.0, True)), [])
+        self.assertEqual(together.at_an_end(tried, (0.3, 10.0, False)), ["u"])
+        self.assertEqual(together.at_an_end(tried, (3.0, 1.0, False)), ["u", "C or ridge"])
+
+    def test_the_search_over_u_goes_below_one(self):
+        def settings_of(u):                                                                # the second setting is the better one; songs want u = 0.1
+            return {(u, a): {"songs": a - abs(np.log10(u) + 1), "artists": a - abs(np.log10(u))} for a in (0.0, 1.0)}
+        tried = together.searched(settings_of)
+        self.assertEqual(sorted({u for u, _ in tried}), [0.03, 0.1, 0.3, 1.0, 3.0])
+        self.assertEqual(max(tried, key=lambda o: tried[o]["songs"]), (0.1, 1.0))
+        self.assertEqual(max(tried, key=lambda o: tried[o]["artists"]), (1.0, 1.0))
+
+    def test_a_fit_is_remembered(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file, calls = Path(folder) / "fit_0.3_10.npy", []
+            for _ in range(2):
+                got = together.remembered(file, lambda: calls.append(1) or np.arange(6.0).reshape(2, 3))
+            np.testing.assert_array_equal(got, np.arange(6.0).reshape(2, 3))
+            self.assertEqual((len(calls), [p.name for p in Path(folder).iterdir()]), (1, ["fit_0.3_10.npy"]))
 
 
 if __name__ == "__main__":
