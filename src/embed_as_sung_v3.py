@@ -12,6 +12,9 @@ ENCODERS   bge-m3               general multilingual encoder (dense vectors), th
            qwen3-embedding-0.6b, harrier-oss-v1-0.6b   general multilingual encoders of 2025 and 2026 built on a language
                                 model, read from the last token, in the 16-bit numbers they are published in; window
                                 2,048 tokens; no instruction is put before a text
+           multilingual-authorship   encoder trained on texts by 4.5 million authors in 36 languages to place texts by one
+                                author close together (Kim, Zhang and Jurgens, EMNLP 2025); window 512 tokens. Added on
+                                31 December 2026, after the results of the others had been read
 Every checkpoint is pinned by revision and by the SHA-256 of its weights. An encoder must give 256 stanzas the same
 vectors whether they are read one by one or in batches (median cosine 0.999). Where a recorded run on the published text
 exists (bge-m3, mstyledistance), 256 untouched stanzas are embedded again first and must give the recorded vectors.
@@ -56,6 +59,9 @@ ENCODERS = {
                              "sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd", "window": 2048, "batch": 8, "dtype": "bfloat16"},
     "harrier-oss-v1-0.6b": {"repo": "microsoft/harrier-oss-v1-0.6b", "revision": "f9b9dc8d367d443f2479d27aa5d8d2850c0774ee", "weights": "model.safetensors",
                             "sha256": "6bb124227f33c3dbf7fbbd38119b2afa8be959e93666d3c9be7142b66708b66c", "window": 2048, "batch": 8, "dtype": "bfloat16"},
+    "multilingual-authorship": {"repo": "Blablablab/multilingual-style-representation", "revision": "b0147bbf450424fe72c8525fcc02e2e39e3a4024",
+                                "weights": "model.safetensors", "sha256": "cbb24a685c48e578eb4509ffe230b951e5eb40dac6299ef53f67ec956ff73f0a",
+                                "window": 512, "batch": 32},
 }
 AGREEMENT = {"bge-m3": {"median": 0.9995, "lowest": 0.999}, "mstyledistance": {"median": 0.9995, "lowest": 0.99}}
 BATCHES_AGREE = 0.999

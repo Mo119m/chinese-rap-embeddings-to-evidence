@@ -4,7 +4,8 @@
 Every encoder reads the lyrics as sung, stanza by stanza (src/embed_as_sung_v3.py); a song is the mean of its unit-length
 stanza vectors. BGE-M3 also reads every song as one text, to see what the mean of stanzas costs. Nothing is trained or tuned
 here, the ridge is 1 throughout. For each encoder: the cosine, the average song subtracted, and the competition; then
-words + characters + encoder, joined as in the main run.
+words + characters + encoder, joined as in the main run. Five encoders were run first; the sixth, which was trained to
+recognise authors, was added on 31 December 2026, after the results of the five had been read, under the same rules.
 
 READING RULES, fixed before folds 1-4 were read for this arm.
  E1 the gain is not a property of one encoder if competition minus cosine is above zero, both intervals (songs, artists),
