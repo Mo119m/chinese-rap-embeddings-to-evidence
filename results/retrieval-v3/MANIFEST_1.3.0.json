@@ -481,10 +481,10 @@
     "competing_exemplars_robustness.json": {
       "arm": "the lyrics as sung, as typed, without names and credit words, without collaborations, without shared passages, without the songs closest in meaning, by length",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, CPU, 8 min; same songs and folds as the main run",
-      "reading": "the gain holds in every version and space; without any name or credit word 96% of the joined score stays; it holds for words when every artist loses the half of the songs closest in meaning to the query",
-      "sha256": "951e18839d596f3d1d074d318a82f2dac5bfdb33a4183c7e408fd4562f5bdfb6",
-      "written": "2026-12-30T17:55"
+      "run": "2026-12-31, second run (31 min, laptop, one inversion per song on the GPU for the topic part): songs that are left out do not compete; the first numbers are kept in the file",
+      "reading": "the gain holds in every version and space; without any name or credit word 96% of the joined score stays; for words it holds when every artist loses the half, and now also the three quarters, of the songs closest in meaning to the query (the first run had shown no gain in the latter case)",
+      "sha256": "1b07f81da7b08ded7e7f67025a3cbcd46332ac6026fc20210c0e7d0f367d9691",
+      "written": "2026-12-31T02:49"
     },
     "competing_exemplars_size.json": {
       "arm": "why the cosine loses artists with few songs: the account in three numbers, ways of adding up evidence, the same artists known from fewer songs, helped or favoured, and an even crowd",

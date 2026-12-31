@@ -2102,8 +2102,8 @@ Words and characters alone reach 0.5891 after the competition.
 | no headings, no credit words | 5,815 | 0.4522 | 0.5617 | 0.3267 | 0.5475 |  |  |  |  |
 | no names | 5,815 | 0.4357 | 0.5409 | 0.3179 | 0.5286 |  |  |  |  |
 | stripped | 5,815 | 0.4343 | 0.5386 | 0.3165 | 0.5272 | 0.2440 | 0.2904 | 0.3953 | 0.5710 |
-| stripped, no guests | 5,312 | 0.4296 | 0.5292 | 0.3091 | 0.5202 | 0.2387 | 0.2819 | 0.3931 | 0.5633 |
-| stripped, no shared passage | 5,815 | 0.4128 | 0.5179 | 0.2917 | 0.5047 | 0.2356 | 0.2751 | 0.3723 | 0.5520 |
+| stripped, no guests | 5,312 | 0.4296 | 0.5326 | 0.3091 | 0.5208 | 0.2387 | 0.2809 | 0.3931 | 0.5633 |
+| stripped, no shared passage | 5,815 | 0.4128 | 0.5220 | 0.2917 | 0.5092 | 0.2356 | 0.2752 | 0.3723 | 0.5564 |
 
 All three rules hold: a gain in every version and space (B1); without any credited name, name behind a heading or credit word the joined score keeps 96% of its value (B2); a gain for words when every artist loses the half of the songs that is closest in meaning to the query (B3). The text as typed gives higher scores throughout: typing habits travel with an artist, which is why the lyrics as sung are the main text. Songs that are left out do not compete; in the first run they still did, and the file keeps those numbers under `left_out_songs_still_compete`.
 
@@ -2112,12 +2112,14 @@ Every artist loses the songs closest in meaning to the query, or as many at rand
 | removed | cosine | competition | gain, songs | gain, artists |
 |---|---|---|---|---|
 | nothing removed | 0.4541 | 0.5655 | +0.1114 [0.1029, 0.1204] | +0.1634 [0.1411, 0.1856] |
-| 25% removed, closest in meaning | 0.3708 | 0.4598 | +0.0889 [0.0803, 0.0982] | +0.1474 [0.1225, 0.1723] |
-| 50% removed, closest in meaning | 0.2957 | 0.3452 | +0.0495 [0.0411, 0.0583] | +0.1009 [0.0775, 0.1246] |
-| 75% removed, closest in meaning | 0.2135 | 0.2077 | -0.0057 [-0.0130, 0.0021] | +0.0373 [0.0162, 0.0592] |
-| 25% removed, at random | 0.4257 | 0.5170 | +0.0913 [0.0822, 0.1002] | +0.1447 [0.1209, 0.1669] |
-| 50% removed, at random | 0.3767 | 0.4450 | +0.0683 [0.0597, 0.0775] | +0.1192 [0.0965, 0.1417] |
-| 75% removed, at random | 0.3003 | 0.3208 | +0.0205 [0.0118, 0.0293] | +0.0677 [0.0473, 0.0885] |
+| 25% removed, closest in meaning | 0.3708 | 0.4858 | +0.1149 [0.1065, 0.1238] | +0.1673 [0.1442, 0.1913] |
+| 50% removed, closest in meaning | 0.2957 | 0.3944 | +0.0987 [0.0905, 0.1066] | +0.1389 [0.1190, 0.1593] |
+| 75% removed, closest in meaning | 0.2135 | 0.2703 | +0.0569 [0.0504, 0.0638] | +0.0874 [0.0705, 0.1052] |
+| 25% removed, at random | 0.4257 | 0.5315 | +0.1058 [0.0973, 0.1146] | +0.1556 [0.1330, 0.1768] |
+| 50% removed, at random | 0.3767 | 0.4786 | +0.1019 [0.0936, 0.1104] | +0.1458 [0.1254, 0.1668] |
+| 75% removed, at random | 0.3003 | 0.3776 | +0.0773 [0.0697, 0.0851] | +0.1113 [0.0939, 0.1296] |
+
+Without the half that is closest in meaning, the gain is +0.0987, about what it is when a half is removed at random (+0.1019); without the closest three quarters it is +0.0569 against +0.0773. The first run had shown no gain without the closest three quarters (competition 0.2077, cosine 0.2135): the songs that had been taken away still took credit from the other songs of their artists. That conclusion is withdrawn.
 
 ### Systems trained on the artists' names (`competing_exemplars_trained.json`)
 
