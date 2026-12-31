@@ -469,6 +469,22 @@
       "reading": "E1 holds: a gain with every encoder run; E2 holds for one encoder only (Harrier); BGE-M3 adds 0.005 to words and characters over songs, not over artists",
       "sha256": "d2c65b8361a252290be2d5d33f0a54d1f5f7da32443f8a169211e27f1fcb39b4",
       "written": "2026-12-30T17:43"
+    },
+    "competing_exemplars_models.json": {
+      "arm": "pictures of an artist before and after the competition: average, nearest song, nearest k, weighted songs, several centres, hierarchy, competition among the artists' averages",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, CPU, 47 min beside other jobs; four folds known, the fifth attributed, settings chosen on fold 0",
+      "reading": "after the competition no richer picture beats the average song for words, characters and the three joined; for meaning weighting the closest songs still helps; before it the hierarchy and the artists' averages competing beat the average",
+      "sha256": "a994b760c0a80c91d047eefa8fb454715bef88aea7e66f92974892633372468f",
+      "written": "2026-12-30T17:46"
+    },
+    "competing_exemplars_robustness.json": {
+      "arm": "the lyrics as sung, as typed, without names and credit words, without collaborations, without shared passages, without the songs closest in meaning, by length",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, CPU, 8 min; same songs and folds as the main run",
+      "reading": "the gain holds in every version and space; without any name or credit word 96% of the joined score stays; it holds for words when every artist loses the half of the songs closest in meaning to the query",
+      "sha256": "951e18839d596f3d1d074d318a82f2dac5bfdb33a4183c7e408fd4562f5bdfb6",
+      "written": "2026-12-30T17:55"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

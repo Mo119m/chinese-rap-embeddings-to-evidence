@@ -1947,6 +1947,22 @@ The ridge was fixed at 1 beforehand. MRR on the test songs for other values:
 
 Words. An average pattern shared by songs has strength 1; the strongest has 323. It holds the everyday words of the language and supplies 101% of the average similarity between songs by different artists. The next ones set English against Chinese (59), street talk and southwestern dialect against love and longing (29), and love songs against rap about rap (16). The other songs can rebuild 43% of a song on average. After the competition 293 words supply half of the lead of a song's own artist; words used in at least 50 songs supply 84% of it, names of persons and places 7%. The file lists common vocabulary only (words used in at least 50 songs).
 
+### An average, examples or a hierarchy (`competing_exemplars_models.json`)
+
+Four folds known, the fifth attributed (MRR). Before: plain cosines; after: the songs have competed.
+
+| picture of an artist | words, before | after | characters, before | after | meaning, before | after | joined, before | after |
+|---|---|---|---|---|---|---|---|---|
+| average | 0.4276 | 0.5291 | 0.3023 | 0.5182 | 0.2456 | 0.2929 | 0.3889 | 0.5652 |
+| nearest song | 0.2845 | 0.2721 | 0.1943 | 0.2671 | 0.1204 | 0.2093 | 0.3034 | 0.3496 |
+| nearest k songs | 0.3578 | 0.4617 | 0.2113 | 0.4427 | 0.1247 | 0.2807 | 0.3181 | 0.4878 |
+| weighted songs | 0.4480 | 0.5266 | 0.3347 | 0.5145 | 0.2846 | 0.3169 | 0.4314 | 0.5646 |
+| several centres | 0.3784 | 0.4733 | 0.2759 | 0.4672 | 0.2403 | 0.2653 | 0.3802 | 0.5334 |
+| hierarchy | 0.4838 | 0.5219 | 0.3845 | 0.5089 | 0.2436 | 0.2948 | 0.4308 | 0.5541 |
+| artists compete | 0.5247 | 0.5281 | 0.4669 | 0.5173 | 0.2699 | 0.2896 | 0.5179 | 0.5639 |
+
+Reading (A1: both intervals away from zero). Before the competition, weighted songs, the hierarchy and a competition among the artists' averages improve on the average for words and characters. After it, no richer picture does, for words, for characters and for the three joined; for meaning an average that leans toward the closest songs still helps.
+
 ### Other encoders (`competing_exemplars_encoders.json`)
 
 | encoder | cosine | average song subtracted | competition | gain, songs | with words and characters, after the competition |
@@ -1959,6 +1975,32 @@ Words. An average pattern shared by songs has strength 1; the strongest has 323.
 | bge-m3, whole songs | 0.2718 | 0.2693 | 0.3153 | +0.0435 [0.0351, 0.0523] | 0.5917 |
 
 Words and characters alone reach 0.5891 after the competition.
+
+### Is it the writing (`competing_exemplars_robustness.json`)
+
+| text | songs | words, cosine | competition | characters, cosine | competition | meaning, cosine | competition | joined, cosine | competition |
+|---|---|---|---|---|---|---|---|---|---|
+| as sung | 5,815 | 0.4541 | 0.5655 | 0.3284 | 0.5506 | 0.2550 | 0.3188 | 0.4146 | 0.5941 |
+| as typed | 5,815 | 0.5091 | 0.6381 | 0.4088 | 0.6368 | 0.2986 | 0.4024 | 0.4859 | 0.6706 |
+| no headings, no credit words | 5,815 | 0.4522 | 0.5617 | 0.3267 | 0.5475 |  |  |  |  |
+| no names | 5,815 | 0.4357 | 0.5409 | 0.3179 | 0.5286 |  |  |  |  |
+| stripped | 5,815 | 0.4343 | 0.5386 | 0.3165 | 0.5272 | 0.2440 | 0.2904 | 0.3953 | 0.5710 |
+| stripped, no guests | 5,312 | 0.4296 | 0.5292 | 0.3091 | 0.5202 | 0.2387 | 0.2819 | 0.3931 | 0.5633 |
+| stripped, no shared passage | 5,815 | 0.4128 | 0.5179 | 0.2917 | 0.5047 | 0.2356 | 0.2751 | 0.3723 | 0.5520 |
+
+All three rules hold: a gain in every version and space (B1); without any credited name, name behind a heading or credit word the joined score keeps 96% of its value (B2); a gain for words when every artist loses the half of the songs that is closest in meaning to the query (B3). The text as typed gives higher scores throughout: typing habits travel with an artist, which is why the lyrics as sung are the main text.
+
+Every artist loses the songs closest in meaning to the query, or as many at random (words, MRR):
+
+| removed | cosine | competition | gain, songs | gain, artists |
+|---|---|---|---|---|
+| nothing removed | 0.4541 | 0.5655 | +0.1114 [0.1029, 0.1204] | +0.1634 [0.1411, 0.1856] |
+| 25% removed, closest in meaning | 0.3708 | 0.4598 | +0.0889 [0.0803, 0.0982] | +0.1474 [0.1225, 0.1723] |
+| 50% removed, closest in meaning | 0.2957 | 0.3452 | +0.0495 [0.0411, 0.0583] | +0.1009 [0.0775, 0.1246] |
+| 75% removed, closest in meaning | 0.2135 | 0.2077 | -0.0057 [-0.0130, 0.0021] | +0.0373 [0.0162, 0.0592] |
+| 25% removed, at random | 0.4257 | 0.5170 | +0.0913 [0.0822, 0.1002] | +0.1447 [0.1209, 0.1669] |
+| 50% removed, at random | 0.3767 | 0.4450 | +0.0683 [0.0597, 0.0775] | +0.1192 [0.0965, 0.1417] |
+| 75% removed, at random | 0.3003 | 0.3208 | +0.0205 [0.0118, 0.0293] | +0.0677 [0.0473, 0.0885] |
 
 ## Privacy
 
