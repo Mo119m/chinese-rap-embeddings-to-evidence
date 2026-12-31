@@ -187,16 +187,19 @@ def task(X, c, queries, support, develop, lyrics, clock, name):
     crowds = crowds_of(labels, known)
     for space in SPACES:
         dense = not sparse.issparse(X[space])
-        K = cosines(X[space])
-        plain = {"cosine": K, "average text subtracted": subtracted(K)}
-        for rule in list(plain):
-            scores[space, rule, "as it is"] = author_scores(plain.pop(rule), labels, groups, weights, L, queries, support).astype(np.float32)
+        K = cosines(X[space]).astype(np.float32)
+        for rule, change in (("cosine", lambda A: A), ("average text subtracted", subtracted)):
+            scores[space, rule, "as it is"] = author_scores(change(K), labels, groups, weights, L, queries, support).astype(np.float32)
         for crowd, count in crowds.items():
             root = np.sqrt(count)[known]
             if dense and len(known) > X[space].shape[1]:
                 v, U = patterns_of(X=np.asarray(X[space], np.float64)[known] * root[:, None])
             else:
-                v, U = patterns_of(K[np.ix_(known, known)] * root[:, None] * root[None, :])
+                A = np.array(K if len(known) == len(K) else K[np.ix_(known, known)], dtype=np.float64)
+                A *= root[:, None]
+                A *= root[None, :]
+                v, U = patterns_of(A)
+                del A
             if support.all():
                 U = U.astype(np.float32)
 
