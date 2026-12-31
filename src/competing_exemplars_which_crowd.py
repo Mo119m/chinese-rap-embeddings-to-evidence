@@ -8,11 +8,17 @@
                      members it is every fifth post to be attributed, the ones on which the settings of the rivals were chosen.
   Even against even  The even crowd knows how many texts every author has; the old remedy, subtracting the average text, does not.
                      The fair counterpart subtracts the average of the authors' averages, so that an author with much text does not
-                     set the norm (Laramee 2018 does so for Delta). Only known texts make up this average.
+                     set the norm (Laramee 2018 does so for Delta). Only known texts make up this average. In poems, ci and songshi
+                     every text is attributed in turn, and the average is made anew for every fold, from the other four: neither
+                     the text in question nor a near-copy of it may take part, because it would weigh the more the fewer texts its
+                     own author has, and so give the answer away. (A reviewer of the code found the first version at fault here,
+                     before it had been run.)
 
 The results of both crowds on the texts of folds 1 to 4 (members: the other four fifths) had been read before this program was
-written. Those on the first fifth had been seen for the ci only, on which the even crowd was worked out. The other average had
-not been tried.
+written. Those on the first fifth had been seen for the ci, on which the even crowd was worked out. For the poems they stood in a
+file published two hours earlier, for words, characters and meaning in the mean over texts ("first_fold" in
+results/retrieval-v3/competing_exemplars_simple_rules.json). The choices for the ci and these three for the poems are therefore no
+predictions; "W1_known_beforehand" lists them. The other average had not been tried.
 
 READING RULES, fixed before the run.
  W1 the crowd is chosen for every collection, description and aim (mean over texts, mean over authors) by the higher figure on the
@@ -65,10 +71,21 @@ def fair_average(K, labels, weights, support):
     return unit_diagonal(K - to_average[None, :] - to_average[:, None] + p @ to_average)
 
 
-def five_rules(K, labels, groups, weights, L, queries, support):
+def scores_after_the_fair_average(K, labels, groups, weights, L, queries, support, fold=None):
+    """With `fold`, every text is known and attributed in turn; the average for the texts of a fold is made from the other folds."""
+    if fold is None:
+        return author_scores(fair_average(K, labels, weights, support), labels, groups, weights, L, queries, support)
+    out = np.empty((len(queries), L))
+    for k in np.unique(fold[queries]):
+        at = fold[queries] == k
+        out[at] = author_scores(fair_average(K, labels, weights, support & (fold != k)), labels, groups, weights, L, queries[at], support)
+    return out
+
+
+def five_rules(K, labels, groups, weights, L, queries, support, fold=None):
     out = {"cosine": author_scores(K, labels, groups, weights, L, queries, support),
            CENTRED: author_scores(subtracted(K), labels, groups, weights, L, queries, support),
-           FAIR: author_scores(fair_average(K, labels, weights, support), labels, groups, weights, L, queries, support)}
+           FAIR: scores_after_the_fair_average(K, labels, groups, weights, L, queries, support, fold)}
     out[PLAIN], out[EVEN] = competitions(K, labels, groups, weights, L, queries, support)
     return out
 
@@ -104,7 +121,7 @@ def with_catalogues_as_they_are(root, name, clock):
     labels, groups, weights, L = c["labels"], c["groups"], c["weights"], c["label_count"]
     everything, scores = np.arange(len(labels)), {}
     for s in SPACES:
-        got = five_rules(cosines(X[s]), labels, groups, weights, L, everything, np.ones(len(labels), bool))
+        got = five_rules(cosines(X[s]), labels, groups, weights, L, everything, np.ones(len(labels), bool), c["fold"])
         scores |= {(s, r): x.astype(np.float32) for r, x in got.items()}
         clock(f"{name}, {s}")
     scores |= {("joined", r): sum(zscore_rows(scores[s, r].astype(np.float64)) for s in SPACES) for r in RULES}
@@ -161,6 +178,7 @@ def main() -> int:
     verdict = {"W1_the_known_texts_tell_which_crowd_to_take": all(
                    x["choice"] != "wrong" for b in blocks.values() for k, x in b["which_crowd"].items() if k.startswith("joined")),
                "W1_choices": {n: {k: f"{x['take']}: {x['choice']}" for k, x in b["which_crowd"].items()} for n, b in blocks.items()},
+               "W1_known_beforehand": {"ci": "all", "poems": [f"{s}, mean over texts" for s in SPACES]},
                "W2_more_than_the_fair_counterpart": {n: above(r) for n, r in lead.items()}}
     payload = {"arm": "competing exemplars: which crowd, and the average of the authors' averages",
                "status": "asked by a reader of the manuscript on 31 December 2026; rules published before the run",

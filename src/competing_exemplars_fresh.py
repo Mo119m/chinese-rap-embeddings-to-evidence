@@ -8,7 +8,7 @@ counts for more in the crowd than the author with the median number of texts), w
 collections, after their results had been read. So it has to be tried on texts that had no part in it. This program and the
 rules below were written and published before any score had been computed on these two:
 
-  songshi   poems by 160 poets of the Song dynasty, 5 to 1,615 by each
+  songshi   poems by 160 poets of the Song dynasty, 5 to 1,030 by each
   members   posts by 120 members of a network of English question-and-answer sites, none of whom is in the other program
 
 How they are read stands in src/public_corpora.py. Nothing is chosen for them: features, encoder, ridge 1 and the joined score are

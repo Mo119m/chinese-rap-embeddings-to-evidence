@@ -40,6 +40,40 @@ class FairAverageTests(unittest.TestCase):
         np.testing.assert_allclose(crowd.fair_average(self.K, self.labels, self.weights, support), Z @ Z.T, atol=1e-10)
 
 
+class TheTextInQuestionTests(unittest.TestCase):
+    """Every text is attributed in turn. The average that is subtracted must not know who wrote the text in question."""
+    def setUp(self):
+        rng = np.random.default_rng(8)
+        self.labels = np.repeat(np.arange(6), [3, 4, 5, 6, 10, 12])
+        self.n, self.groups = len(self.labels), np.arange(len(self.labels))
+        self.fold = np.concatenate([np.arange(k) % 3 for k in (3, 4, 5, 6, 10, 12)])
+        self.X, self.weights = unit(rng.normal(size=(self.n, 9)) + 0.4), np.ones(self.n)
+
+    def scores(self, labels, fold):
+        K = self.X @ self.X.T
+        return crowd.scores_after_the_fair_average(K, labels, self.groups, self.weights, 6, np.arange(self.n), np.ones(self.n, bool), fold)
+
+    def test_the_average_is_made_from_the_other_folds(self):
+        got = self.scores(self.labels, self.fold)
+        for k in range(3):
+            means = [self.X[(self.labels == l) & (self.fold != k)].mean(0) for l in range(6)]
+            Z = unit(self.X - np.mean(means, 0))
+            for i in np.flatnonzero(self.fold == k):
+                for l in range(6):
+                    mine = (self.labels == l) & (np.arange(self.n) != i)
+                    total = Z[mine].sum(0)
+                    self.assertAlmostEqual(got[i, l], Z[i] @ total / np.linalg.norm(total), places=9)
+
+    def test_a_text_gets_the_same_scores_whoever_is_said_to_have_written_it(self):
+        # The text in question moves to another author; the scores of all authors who are neither the old nor the new one stay as they are.
+        i, moved = 0, self.labels.copy()
+        moved[i] = 5
+        others = [1, 2, 3, 4]
+        np.testing.assert_allclose(self.scores(self.labels, self.fold)[i, others], self.scores(moved, self.fold)[i, others], atol=1e-12)
+        leaking = [self.scores(l, None)[i, others] for l in (self.labels, moved)]
+        self.assertGreater(np.abs(leaking[0] - leaking[1]).max(), 1e-3)                    # what the first version did
+
+
 class ChoiceTests(unittest.TestCase):
     def read(self, plain, even):
         """plain, even: MRR on the first fifth and on the rest; every text of a part has the same reciprocal rank up to a small spread."""

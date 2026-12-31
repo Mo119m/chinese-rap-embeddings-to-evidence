@@ -15,7 +15,7 @@ read before two things were changed, and it stays on record.
     were right and do not change.
  2. An even crowd. In the two collections of poems the competition found the rare poets far better and the prolific ones worse,
     because the hundreds of poems of one author compete with each other. The even crowd (src/competing_exemplars.py) was worked
-    out on the poems of the first fold and on the development songs, after the first run had been read, and is reported as a rule
+    out on the ci of the first fold and on the development songs, after the first run had been read, and is reported as a rule
     of its own beside the competition as used for the lyrics. In news and forum everybody has equally many texts, and the two
     are the same. Two collections that nobody had looked at test it: src/competing_exemplars_fresh.py.
 
