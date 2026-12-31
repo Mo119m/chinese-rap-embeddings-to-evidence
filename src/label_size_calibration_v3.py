@@ -37,7 +37,7 @@ with at least ten labels and one hundred queries; otherwise "size-dependent", an
 bands where it fails are named. Each scorer's overall MRR is compared with the prototype's.
 
 Added 2026-09-21, after discriminative_baseline_v3 put characters ahead of words under a
-trained classifier and before this addition was run: the character 2-5-gram TF-IDF space
+trained classifier (an error, corrected 2026-12-30: words lead there too) and before this addition was run: the character 2-5-gram TF-IDF space
 (0.4266 under the prototype) joins the four spaces, and two contrasts join the headline ones,
 words_raw - chars_raw and chars_raw - semantic_raw, read by the same size-robust rule. The
 existing spaces and contrasts are computed exactly as before and must reproduce the previous

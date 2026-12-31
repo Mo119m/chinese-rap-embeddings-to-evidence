@@ -18,12 +18,13 @@
 >   query-weighted MRR 0.4963 for words against 0.4266 for characters and 0.2997 for frozen
 >   BGE-M3; whitened word SVD-1024 reaches 0.5426 and its fusion with the whitened semantic space
 >   0.5854.
-> - **that ordering is a fact about the read-out, not only about the language.** Under a linear
->   classifier trained on the training folds the two lexical spaces swap: characters 0.5414 ahead
->   of words 0.4833, with the raw semantic space at 0.3719 — well above the 0.2997 a raw cosine
->   reads from the same vectors. What is stable under every scorer run so far is that the lexical
->   surface identifies a credited label far better than the semantic content, and that the semantic
->   space holds more identity than raw cosine shows.
+> - **a trained classifier keeps that ordering.** Under a linear classifier trained on the training
+>   folds words reach 0.5998 and characters 0.5414, with the raw semantic space at 0.3719 — well
+>   above the 0.2997 a raw cosine reads from the same vectors. (Corrected 2026-12-30: this page used to
+>   say that the two lexical spaces swap under a classifier. The word matrix of that run had been
+>   damaged by an indexing fault.) Under every scorer run so far the lexical surface identifies a
+>   credited label far better than the semantic content, and the semantic space holds more identity
+>   than raw cosine shows.
 >
 > The v3 directory also carries the arms that were added afterwards: label-size calibration,
 > exemplar and attention scoring over a label's songs, label-specific covariance, the label-macro

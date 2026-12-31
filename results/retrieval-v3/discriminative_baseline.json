@@ -113,11 +113,21 @@
       "protocol_prototype": "cosine with the leave-group-out weighted-sum profile of all other songs (the published scorer)"
     }
   },
-  "minutes": 98.0,
+  "minutes": 904.6,
   "privacy": "aggregate only; no lyric text, song title, song identifier, word or per-song vector",
   "space_orderings": {
     "adjacent_contrasts_mrr": {
       "fold_prototype": [
+        {
+          "ci95": [
+            0.0666,
+            0.081
+          ],
+          "excludes_zero": true,
+          "minus": "characters/fold_prototype",
+          "mrr_difference": 0.0735,
+          "system": "words/fold_prototype"
+        },
         {
           "ci95": [
             0.0039,
@@ -130,45 +140,35 @@
         },
         {
           "ci95": [
-            -0.0071,
-            0.0151
-          ],
-          "excludes_zero": false,
-          "minus": "words/fold_prototype",
-          "mrr_difference": 0.004,
-          "system": "semantic_whitened/fold_prototype"
-        },
-        {
-          "ci95": [
-            0.0897,
-            0.1095
+            0.095,
+            0.1121
           ],
           "excludes_zero": true,
           "minus": "semantic_raw/fold_prototype",
-          "mrr_difference": 0.0998,
-          "system": "words/fold_prototype"
+          "mrr_difference": 0.1038,
+          "system": "semantic_whitened/fold_prototype"
         }
       ],
       "linear_svc": [
         {
           "ci95": [
-            0.0496,
-            0.0663
+            0.052,
+            0.065
           ],
           "excludes_zero": true,
-          "minus": "words/linear_svc",
-          "mrr_difference": 0.0581,
-          "system": "characters/linear_svc"
+          "minus": "characters/linear_svc",
+          "mrr_difference": 0.0584,
+          "system": "words/linear_svc"
         },
         {
           "ci95": [
-            0.1042,
-            0.1245
+            0.1629,
+            0.182
           ],
           "excludes_zero": true,
           "minus": "semantic_raw/linear_svc",
-          "mrr_difference": 0.1142,
-          "system": "words/linear_svc"
+          "mrr_difference": 0.1723,
+          "system": "characters/linear_svc"
         },
         {
           "ci95": [
@@ -221,14 +221,14 @@
     "best_classifier": "linear_svc",
     "orderings": {
       "fold_prototype": [
+        "words",
         "characters",
         "semantic_whitened",
-        "words",
         "semantic_raw"
       ],
       "linear_svc": [
-        "characters",
         "words",
+        "characters",
         "semantic_raw",
         "semantic_whitened"
       ],
@@ -2089,61 +2089,61 @@
         "label_macro_f1": [
           {
             "ci95": [
-              0.0728,
-              0.0926
+              0.1021,
+              0.1224
             ],
             "excludes_zero": true,
-            "label_macro_f1_difference": 0.0834,
+            "label_macro_f1_difference": 0.1124,
             "minus": "fold_prototype",
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.0013,
-              0.0112
+              -0.0152,
+              0.0019
             ],
             "excludes_zero": false,
-            "label_macro_f1_difference": 0.0047,
+            "label_macro_f1_difference": -0.0072,
             "minus": "fold_prototype",
             "system": "logistic_regression"
           },
           {
             "ci95": [
-              0.0684,
-              0.0871
+              0.1081,
+              0.1294
             ],
             "excludes_zero": true,
-            "label_macro_f1_difference": 0.0787,
+            "label_macro_f1_difference": 0.1196,
             "minus": "logistic_regression",
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.1276,
-              -0.1058
+              -0.0323,
+              -0.0187
             ],
             "excludes_zero": true,
-            "label_macro_f1_difference": -0.1176,
+            "label_macro_f1_difference": -0.0257,
             "minus": "protocol_prototype",
             "system": "fold_prototype"
           },
           {
             "ci95": [
-              -0.0452,
-              -0.0229
+              0.0764,
+              0.0967
             ],
             "excludes_zero": true,
-            "label_macro_f1_difference": -0.0342,
+            "label_macro_f1_difference": 0.0868,
             "minus": "protocol_prototype",
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.1229,
-              -0.1007
+              -0.0419,
+              -0.023
             ],
             "excludes_zero": true,
-            "label_macro_f1_difference": -0.1129,
+            "label_macro_f1_difference": -0.0329,
             "minus": "protocol_prototype",
             "system": "logistic_regression"
           }
@@ -2151,124 +2151,124 @@
         "mrr": [
           {
             "ci95": [
-              0.0929,
-              0.1057
+              0.1175,
+              0.1315
             ],
             "excludes_zero": true,
             "minus": "fold_prototype",
-            "mrr_difference": 0.0993,
+            "mrr_difference": 0.1244,
             "system": "linear_svc"
           },
           {
             "ci95": [
-              0.0278,
-              0.036
+              0.0211,
+              0.0309
             ],
             "excludes_zero": true,
             "minus": "fold_prototype",
-            "mrr_difference": 0.0318,
+            "mrr_difference": 0.0259,
             "system": "logistic_regression"
           },
           {
             "ci95": [
-              0.0622,
-              0.0729
+              0.0924,
+              0.105
             ],
             "excludes_zero": true,
             "minus": "logistic_regression",
-            "mrr_difference": 0.0675,
+            "mrr_difference": 0.0985,
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.1237,
-              -0.1072
+              -0.0283,
+              -0.0204
             ],
             "excludes_zero": true,
             "minus": "protocol_prototype",
-            "mrr_difference": -0.1155,
+            "mrr_difference": -0.0241,
             "system": "fold_prototype"
           },
           {
             "ci95": [
-              -0.0248,
-              -0.0078
+              0.093,
+              0.1074
             ],
             "excludes_zero": true,
             "minus": "protocol_prototype",
-            "mrr_difference": -0.0162,
+            "mrr_difference": 0.1003,
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.0919,
-              -0.0751
+              -0.0037,
+              0.0079
             ],
-            "excludes_zero": true,
+            "excludes_zero": false,
             "minus": "protocol_prototype",
-            "mrr_difference": -0.0837,
+            "mrr_difference": 0.0018,
             "system": "logistic_regression"
           }
         ],
         "recall_at_1": [
           {
             "ci95": [
-              0.0824,
-              0.0987
+              0.1116,
+              0.1297
             ],
             "excludes_zero": true,
             "minus": "fold_prototype",
-            "recall_at_1_difference": 0.0906,
+            "recall_at_1_difference": 0.1205,
             "system": "linear_svc"
           },
           {
             "ci95": [
-              0.0193,
-              0.0312
+              0.0187,
+              0.0327
             ],
             "excludes_zero": true,
             "minus": "fold_prototype",
-            "recall_at_1_difference": 0.0251,
+            "recall_at_1_difference": 0.0253,
             "system": "logistic_regression"
           },
           {
             "ci95": [
-              0.0583,
-              0.0731
+              0.0869,
+              0.1037
             ],
             "excludes_zero": true,
             "minus": "logistic_regression",
-            "recall_at_1_difference": 0.0655,
+            "recall_at_1_difference": 0.0951,
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.1249,
-              -0.1045
+              -0.0298,
+              -0.0178
             ],
             "excludes_zero": true,
             "minus": "protocol_prototype",
-            "recall_at_1_difference": -0.1144,
+            "recall_at_1_difference": -0.0235,
             "system": "fold_prototype"
           },
           {
             "ci95": [
-              -0.0348,
-              -0.0132
+              0.0876,
+              0.1061
             ],
             "excludes_zero": true,
             "minus": "protocol_prototype",
-            "recall_at_1_difference": -0.0238,
+            "recall_at_1_difference": 0.097,
             "system": "linear_svc"
           },
           {
             "ci95": [
-              -0.1005,
-              -0.0785
+              -0.0059,
+              0.01
             ],
-            "excludes_zero": true,
+            "excludes_zero": false,
             "minus": "protocol_prototype",
-            "recall_at_1_difference": -0.0894,
+            "recall_at_1_difference": 0.0019,
             "system": "logistic_regression"
           }
         ]
@@ -2277,27 +2277,27 @@
       "fits": {
         "linear_svc": {
           "0": {
-            "max_n_iter": 15,
+            "max_n_iter": 66,
             "training_rows": 5831,
             "unconverged_binary_fits": 0
           },
           "1": {
-            "max_n_iter": 15,
+            "max_n_iter": 70,
             "training_rows": 5775,
             "unconverged_binary_fits": 0
           },
           "2": {
-            "max_n_iter": 16,
+            "max_n_iter": 60,
             "training_rows": 5724,
             "unconverged_binary_fits": 0
           },
           "3": {
-            "max_n_iter": 16,
+            "max_n_iter": 65,
             "training_rows": 5772,
             "unconverged_binary_fits": 0
           },
           "4": {
-            "max_n_iter": 17,
+            "max_n_iter": 66,
             "training_rows": 5778,
             "unconverged_binary_fits": 0
           }
@@ -2314,44 +2314,44 @@
             "unconverged_binary_fits": 0
           },
           "2": {
-            "max_n_iter": 13,
+            "max_n_iter": 14,
             "training_rows": 5724,
             "unconverged_binary_fits": 0
           },
           "3": {
-            "max_n_iter": 13,
+            "max_n_iter": 14,
             "training_rows": 5772,
             "unconverged_binary_fits": 0
           },
           "4": {
-            "max_n_iter": 13,
+            "max_n_iter": 14,
             "training_rows": 5778,
             "unconverged_binary_fits": 0
           }
         },
         "logistic_regression_wide": {
           "0": {
-            "max_n_iter": 20,
+            "max_n_iter": 22,
             "training_rows": 5831,
             "unconverged_binary_fits": 0
           },
           "1": {
-            "max_n_iter": 19,
+            "max_n_iter": 23,
             "training_rows": 5775,
             "unconverged_binary_fits": 0
           },
           "2": {
-            "max_n_iter": 20,
+            "max_n_iter": 22,
             "training_rows": 5724,
             "unconverged_binary_fits": 0
           },
           "3": {
-            "max_n_iter": 21,
+            "max_n_iter": 20,
             "training_rows": 5772,
             "unconverged_binary_fits": 0
           },
           "4": {
-            "max_n_iter": 20,
+            "max_n_iter": 21,
             "training_rows": 5778,
             "unconverged_binary_fits": 0
           }
@@ -2362,117 +2362,118 @@
         "by_classifier": {
           "linear_svc": {
             "ci95": [
-              0.0929,
-              0.1057
+              0.1175,
+              0.1315
             ],
-            "mrr_difference": 0.0993,
-            "selected_C_on_grid_edge_in_every_fold": false,
-            "verdict": "beats the prototype"
+            "mrr_difference": 0.1244,
+            "selected_C_on_grid_edge_in_every_fold": true,
+            "verdict": "beats the prototype",
+            "verdict_qualified": "beats the prototype (selected C on the grid edge in every fold: a reading of this grid)"
           },
           "logistic_regression": {
             "ci95": [
-              0.0278,
-              0.036
+              0.0211,
+              0.0309
             ],
-            "mrr_difference": 0.0318,
+            "mrr_difference": 0.0259,
             "selected_C_on_grid_edge_in_every_fold": true,
             "verdict": "beats the prototype",
             "verdict_qualified": "beats the prototype (selected C on the grid edge in every fold: a reading of this grid)"
           }
         },
-        "reading": "linear_svc beats the prototype"
+        "reading": "linear_svc beats the prototype (selected C on the grid edge in every fold: a reading of this grid)"
       },
       "selected_C": {
         "linear_svc": {
           "0": {
-            "at_grid_edge": false,
+            "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.3393,
-              "1": 0.3719,
-              "10": 0.3657
+              "0.1": 0.4329,
+              "1": 0.486,
+              "10": 0.4902
             },
-            "selected_C": 1.0
+            "selected_C": 10.0
           },
           "1": {
-            "at_grid_edge": false,
+            "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.3387,
-              "1": 0.3666,
-              "10": 0.3584
+              "0.1": 0.432,
+              "1": 0.4799,
+              "10": 0.4813
             },
-            "selected_C": 1.0
+            "selected_C": 10.0
           },
           "2": {
-            "at_grid_edge": false,
+            "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.338,
-              "1": 0.3667,
-              "10": 0.3627
+              "0.1": 0.4289,
+              "1": 0.4838,
+              "10": 0.4894
             },
-            "selected_C": 1.0
+            "selected_C": 10.0
           },
           "3": {
-            "at_grid_edge": false,
+            "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.334,
-              "1": 0.3692,
-              "10": 0.363
+              "0.1": 0.4251,
+              "1": 0.4815,
+              "10": 0.4871
             },
-            "selected_C": 1.0
+            "selected_C": 10.0
           },
           "4": {
-            "at_grid_edge": false,
+            "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.3236,
-              "1": 0.3569,
-              "10": 0.3527
+              "0.1": 0.4212,
+              "1": 0.4732,
+              "10": 0.4789
             },
-            "selected_C": 1.0
+            "selected_C": 10.0
           }
         },
         "logistic_regression": {
           "0": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.0652,
-              "1": 0.1562,
-              "10": 0.3008
+              "0.1": 0.0638,
+              "1": 0.1664,
+              "10": 0.3633
             },
             "selected_C": 10.0
           },
           "1": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.0724,
-              "1": 0.1587,
-              "10": 0.3003
+              "0.1": 0.0717,
+              "1": 0.1766,
+              "10": 0.3683
             },
             "selected_C": 10.0
           },
           "2": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.0651,
-              "1": 0.1562,
-              "10": 0.2997
+              "0.1": 0.0648,
+              "1": 0.1681,
+              "10": 0.364
             },
             "selected_C": 10.0
           },
           "3": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.063,
-              "1": 0.146,
-              "10": 0.2936
+              "0.1": 0.061,
+              "1": 0.1494,
+              "10": 0.3518
             },
             "selected_C": 10.0
           },
           "4": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "0.1": 0.0553,
-              "1": 0.1423,
-              "10": 0.2889
+              "0.1": 0.0549,
+              "1": 0.1415,
+              "10": 0.3536
             },
             "selected_C": 10.0
           }
@@ -2481,45 +2482,45 @@
           "0": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "10": 0.3008,
-              "100": 0.3292,
-              "1000": 0.3408
+              "10": 0.3633,
+              "100": 0.4093,
+              "1000": 0.4236
             },
             "selected_C": 1000.0
           },
           "1": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "10": 0.3003,
-              "100": 0.329,
-              "1000": 0.3389
+              "10": 0.3683,
+              "100": 0.4116,
+              "1000": 0.4223
             },
             "selected_C": 1000.0
           },
           "2": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "10": 0.2997,
-              "100": 0.3295,
-              "1000": 0.3405
+              "10": 0.364,
+              "100": 0.409,
+              "1000": 0.4261
             },
             "selected_C": 1000.0
           },
           "3": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "10": 0.2936,
-              "100": 0.3275,
-              "1000": 0.3393
+              "10": 0.3518,
+              "100": 0.4025,
+              "1000": 0.4181
             },
             "selected_C": 1000.0
           },
           "4": {
             "at_grid_edge": true,
             "inner_mrr_by_C": {
-              "10": 0.2889,
-              "100": 0.3175,
-              "1000": 0.3299
+              "10": 0.3536,
+              "100": 0.4025,
+              "1000": 0.4169
             },
             "selected_C": 1000.0
           }
@@ -2530,31 +2531,31 @@
           "label_macro_f1": [
             {
               "ci95": [
-                0.0442,
-                0.0603
+                0.0405,
+                0.0588
               ],
               "excludes_zero": true,
-              "label_macro_f1_difference": 0.0523,
+              "label_macro_f1_difference": 0.0494,
               "minus": "fold_prototype",
               "system": "logistic_regression_wide"
             },
             {
               "ci95": [
-                -0.038,
-                -0.0233
+                -0.0718,
+                -0.0536
               ],
               "excludes_zero": true,
-              "label_macro_f1_difference": -0.0311,
+              "label_macro_f1_difference": -0.063,
               "minus": "linear_svc",
               "system": "logistic_regression_wide"
             },
             {
               "ci95": [
-                0.0399,
-                0.0544
+                0.0479,
+                0.0645
               ],
               "excludes_zero": true,
-              "label_macro_f1_difference": 0.0476,
+              "label_macro_f1_difference": 0.0567,
               "minus": "logistic_regression",
               "system": "logistic_regression_wide"
             }
@@ -2562,64 +2563,64 @@
           "mrr": [
             {
               "ci95": [
-                0.0656,
-                0.0763
+                0.0721,
+                0.0831
               ],
               "excludes_zero": true,
               "minus": "fold_prototype",
-              "mrr_difference": 0.0709,
+              "mrr_difference": 0.0773,
               "system": "logistic_regression_wide"
             },
             {
               "ci95": [
-                -0.0321,
-                -0.0244
+                -0.0515,
+                -0.0424
               ],
               "excludes_zero": true,
               "minus": "linear_svc",
-              "mrr_difference": -0.0283,
+              "mrr_difference": -0.047,
               "system": "logistic_regression_wide"
             },
             {
               "ci95": [
-                0.0353,
-                0.043
+                0.0471,
+                0.0561
               ],
               "excludes_zero": true,
               "minus": "logistic_regression",
-              "mrr_difference": 0.0392,
+              "mrr_difference": 0.0514,
               "system": "logistic_regression_wide"
             }
           ],
           "recall_at_1": [
             {
               "ci95": [
-                0.0548,
-                0.0701
+                0.065,
+                0.0809
               ],
               "excludes_zero": true,
               "minus": "fold_prototype",
-              "recall_at_1_difference": 0.0626,
+              "recall_at_1_difference": 0.0726,
               "system": "logistic_regression_wide"
             },
             {
               "ci95": [
-                -0.0337,
-                -0.022
+                -0.0544,
+                -0.0413
               ],
               "excludes_zero": true,
               "minus": "linear_svc",
-              "recall_at_1_difference": -0.028,
+              "recall_at_1_difference": -0.0478,
               "system": "logistic_regression_wide"
             },
             {
               "ci95": [
-                0.0315,
-                0.0434
+                0.041,
+                0.0538
               ],
               "excludes_zero": true,
               "minus": "logistic_regression",
-              "recall_at_1_difference": 0.0376,
+              "recall_at_1_difference": 0.0473,
               "system": "logistic_regression_wide"
             }
           ]
@@ -2634,27 +2635,27 @@
         "role": "description only; not in the reading rule or the choice of the best classifier",
         "systems": {
           "logistic_regression_wide": {
-            "label_macro_f1": 0.2884,
-            "mrr": 0.4534,
-            "recall_at_1": 0.3518
+            "label_macro_f1": 0.3775,
+            "mrr": 0.5514,
+            "recall_at_1": 0.4537
           }
         }
       },
       "systems": {
         "fold_prototype": {
-          "label_macro_f1": 0.2353,
-          "mrr": 0.3791,
-          "recall_at_1": 0.2866
-        },
-        "linear_svc": {
-          "label_macro_f1": 0.3192,
-          "mrr": 0.4823,
+          "label_macro_f1": 0.3281,
+          "mrr": 0.472,
           "recall_at_1": 0.3792
         },
+        "linear_svc": {
+          "label_macro_f1": 0.4404,
+          "mrr": 0.5998,
+          "recall_at_1": 0.5019
+        },
         "logistic_regression": {
-          "label_macro_f1": 0.2404,
-          "mrr": 0.4129,
-          "recall_at_1": 0.3132
+          "label_macro_f1": 0.321,
+          "mrr": 0.4988,
+          "recall_at_1": 0.4055
         },
         "protocol_prototype": {
           "label_macro_f1": 0.3536,
@@ -2664,24 +2665,24 @@
       },
       "systems_component_weighted": {
         "fold_prototype": {
-          "label_macro_f1": 0.2373,
-          "mrr": 0.3865,
-          "recall_at_1": 0.2933
+          "label_macro_f1": 0.3293,
+          "mrr": 0.4779,
+          "recall_at_1": 0.3843
         },
         "linear_svc": {
-          "label_macro_f1": 0.3208,
-          "mrr": 0.4858,
-          "recall_at_1": 0.3839
+          "label_macro_f1": 0.4417,
+          "mrr": 0.6023,
+          "recall_at_1": 0.5047
         },
         "logistic_regression": {
-          "label_macro_f1": 0.242,
-          "mrr": 0.4183,
-          "recall_at_1": 0.3184
+          "label_macro_f1": 0.322,
+          "mrr": 0.5038,
+          "recall_at_1": 0.4096
         },
         "logistic_regression_wide": {
-          "label_macro_f1": 0.2896,
-          "mrr": 0.4575,
-          "recall_at_1": 0.3559
+          "label_macro_f1": 0.3787,
+          "mrr": 0.5553,
+          "recall_at_1": 0.4569
         },
         "protocol_prototype": {
           "label_macro_f1": 0.3549,
@@ -2708,19 +2709,19 @@
         "logistic_regression": 5
       },
       "words": {
-        "linear_svc": 0,
+        "linear_svc": 5,
         "logistic_regression": 5
       }
     },
     "mean_mrr_over_spaces": {
-      "linear_svc": 0.4414,
-      "logistic_regression": 0.3941
+      "linear_svc": 0.4707,
+      "logistic_regression": 0.4155
     },
     "readings": {
       "characters": "linear_svc beats the prototype",
       "semantic_raw": "linear_svc beats the prototype",
       "semantic_whitened": "linear_svc loses to the prototype (selected C on the grid edge in every fold: a reading of this grid)",
-      "words": "linear_svc beats the prototype"
+      "words": "linear_svc beats the prototype (selected C on the grid edge in every fold: a reading of this grid)"
     },
     "spaces_where_best_classifier_beats_fold_prototype": [
       "characters",

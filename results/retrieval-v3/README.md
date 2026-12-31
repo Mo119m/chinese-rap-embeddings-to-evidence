@@ -38,9 +38,9 @@ dropped − words +0.001 [−0.000, +0.003] (on 1.2.0 this was +0.003 with the i
 clear of zero; on 1.3.0 it is not — the one contrast the build changed); rhyme strict −
 prior +0.077.
 
-Reading. The ordering words > characters > semantic > rhyme form is unchanged. (Qualified 2026-09-21: words lead
-characters under this prototype scorer only; under a linear classifier trained on the training folds characters lead,
-0.541 against 0.482. See "A discriminative classifier against the prototype" and the label-size section.) Every
+Reading. The ordering words > characters > semantic > rhyme form is unchanged. (Corrected 2026-12-30: a
+qualification of 2026-09-21, that characters lead under a trained classifier, is withdrawn. It rested on a damaged word matrix;
+words lead there too, 0.600 against 0.541. See "A discriminative classifier against the prototype".) Every
 text-bearing space lost about two points to the cleaning and the rhyme space lost
 nothing: the credit lines were worth about two points of MRR in every space, which is
 exactly the cheap signal the cleaning was meant to remove. The 1,300 lines in Uyghur,
@@ -313,8 +313,8 @@ Both calibrations were added after the exemplar breakdown had been seen, with th
 fixed before they were run; which of the two to headline is not pre-specified, and both are
 reported.
 
-Added 2026-09-21, after the classifier baseline put characters ahead of words, and run before
-it was read: the character space joins the calibration. Character MRR under the prototype,
+Added 2026-09-21, after the classifier baseline put characters ahead of words (an error, corrected on
+2026-12-30: words lead there too), and run before it was read: the character space joins the calibration. Character MRR under the prototype,
 Z-normalisation and the noise-corrected prototype: 0.4266, 0.3266 and 0.4591. Words minus
 characters by songs per label:
 
@@ -328,7 +328,7 @@ characters by songs per label:
 By the rule, words over characters is size-dependent; fails in bands ['5-9', '10-19'] under the prototype,
 size-robust under Z-normalisation and size-dependent; fails in bands ['5-9'] under the noise-corrected
 prototype. Every profile-based scorer, calibrated or not, puts words ahead where labels have
-twenty songs or more; the trained classifier is the one scorer that puts characters ahead.
+twenty songs or more; a trained classifier puts words ahead as well (corrected 2026-12-30).
 
 ## Chunk-level replication (`chunk_level_replication.json`)
 
@@ -1178,29 +1178,34 @@ wider grid {10, 100, 1000}, and a qualifier when the selected C sits on a grid e
 | space | published prototype (all songs) | fold prototype | linear SVM | logistic regression | logistic regression, wide grid (description) | SVM − fold prototype |
 |---|---|---|---|---|---|---|
 | character 2–5-grams | 0.4266 | 0.3993 | 0.5414 | 0.4558 | 0.4967 | +0.139 [+0.132, +0.147] |
-| jieba words | 0.4963 | 0.3791 | 0.4823 | 0.4129 | 0.4534 | +0.099 [+0.093, +0.106] |
+| jieba words | 0.4963 | 0.4720 | 0.5998 | 0.4988 | 0.5514 | +0.124 [+0.117, +0.132] |
 | semantic, raw | 0.2997 | 0.2883 | 0.3719 | 0.3443 | 0.3496 | +0.085 [+0.078, +0.092] |
 | semantic, within-label whitened | 0.4164 | 0.3923 | 0.3699 | 0.3632 | 0.3560 | -0.020 [-0.025, -0.015] |
 
-Readings: the SVM beats the fold prototype in the character (+0.139), word (+0.099) and raw
+Correction, 2026-12-30. Until this day the row for words was wrong: 0.3791, 0.4823, 0.4129 and 0.4534 instead of
+0.4720, 0.5998, 0.4988 and 0.5514. `as_float64()` in `src/discriminative_baseline_v3.py` made a copy that still shared its column indices
+with the matrix it was given, and sorted them there. The values of the word matrix then stood at the wrong words, for the fold
+prototype and for every classifier. The function now copies the indices as well, a test covers it, and the whole
+comparison was run again. The other three spaces came out as before. The statement drawn from the wrong row, that characters lead
+words under a trained classifier, is withdrawn.
+
+Readings: the SVM beats the fold prototype in the character (+0.139), word (+0.124) and raw
 semantic (+0.085) spaces; in the whitened semantic space it loses (−0.020), with its C on the
 lower grid edge in every fold, so that reading is one of the grid. The SVM chose C = 1 in every
-fold of the other three spaces, inside the grid. Logistic regression chose the top of its grid in
+fold for characters and for the raw semantic space, inside the grid, and C = 10, the upper edge, in every fold for words, where a wider
+grid might find more. Logistic regression chose the top of its grid in
 every fold and space, and the top of the wide grid (1,000) in the two TF-IDF spaces, so it is not
 at its optimum anywhere; the SVM is the classifier that carries the reading.
 
 Space orderings (adjacent contrasts, paired group bootstrap):
 - published prototype: words > characters > semantic_whitened > semantic_raw; words − characters +0.071 [+0.064, +0.079]; characters − semantic_whitened +0.017 [+0.007, +0.028]; semantic_whitened − semantic_raw +0.116 [+0.107, +0.124].
-- fold prototype: characters > semantic_whitened > words > semantic_raw; characters − semantic_whitened +0.014 [+0.004, +0.025]; semantic_whitened − words +0.004 [-0.007, +0.015]; words − semantic_raw +0.100 [+0.090, +0.110].
-- linear SVM: characters > words > semantic_raw > semantic_whitened; characters − words +0.058 [+0.050, +0.066]; words − semantic_raw +0.114 [+0.104, +0.124]; semantic_raw − semantic_whitened +0.001 [-0.005, +0.007].
+- fold prototype: words > characters > semantic_whitened > semantic_raw; words − characters +0.073 [+0.067, +0.081]; characters − semantic_whitened +0.014 [+0.004, +0.025]; semantic_whitened − semantic_raw +0.104 [+0.095, +0.112].
+- linear SVM: words > characters > semantic_raw > semantic_whitened; words − characters +0.058 [+0.052, +0.065]; characters − semantic_raw +0.172 [+0.163, +0.182]; semantic_raw − semantic_whitened +0.001 [-0.005, +0.007].
 
-Reading. Two headline statements depend on the scorer. The word space leads the character space
-only under the published prototype; under a classifier trained on the training folds the
-character space leads by 0.058, and under the fold prototype characters score 0.020 above words
-(0.3993 against 0.3791; no interval was computed for that pair, the whitened semantic space
-sitting between them). Building profiles from the training folds instead of all other songs
-costs the word prototype 0.116 and the character prototype 0.027: the sparse word profile needs
-many songs, as the label-size section found. Second, whitening is what lets cosine read identity
+Reading. The word space leads the character space under every scorer: the published prototype, the fold prototype
+(0.4720 against 0.3993) and the linear SVM (0.5998 against 0.5414, +0.058 [+0.052, +0.065]). Building
+profiles from the training folds instead of all other songs costs the word prototype 0.024 and the character
+prototype 0.027. Whitening is what lets cosine read identity
 out of the semantic space, but a linear classifier reads it from the raw vectors directly (0.372
 raw against 0.370 whitened, a difference of +0.001 [−0.005, +0.007]). What holds under every
 scorer is that the lexical surface identifies the credited label far better than the semantic
