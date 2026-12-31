@@ -242,7 +242,7 @@ def svm_stage(private_root: Path, space: str, jobs: int) -> int:
 
 
 # ------------------------------------------------------------------ logistic regression
-def fit_logistic(K, y, c, label_count, C, rounds=60, inner=600, exactness=1e-7):
+def fit_logistic(K, y, c, label_count, C, rounds=200, inner=3000, exactness=1e-7):
     """Softmax regression on the vectors behind the kernel K: minimises sum c_i loss_i + |W|^2 / (2 C).
 
     Newton's method, led to a large C over smaller ones (at most three times as large each time), because a step from far away
