@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE.parent / "src"))
 
 from competing_exemplars import (  # noqa: E402
     HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, unit_diagonal, zscore_rows)
+from competing_exemplars_absent_v3 import FALSE_ALARMS, OpenList, evidence, resamples  # noqa: E402
 from competing_exemplars_anatomy_v3 import between_share  # noqa: E402
 from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
@@ -316,8 +317,7 @@ def test_scores_with_hidden_songs_equal_a_corpus_without_them():
                 m = known if l == labels[q] else np.flatnonzero((labels == l) & (groups != groups[q]))
                 w, r = np.ones(k) if l == labels[q] else weights[m], [at[j] for j in m]
                 want[l] = S[at[q], r] @ w / np.sqrt(w @ S[np.ix_(r, r)] @ w)
-            ratio = hiding.scores(q, labels[q], known, hidden) / want     # equal up to one factor of the query
-            np.testing.assert_allclose(ratio, ratio[0], rtol=1e-8)
+            np.testing.assert_allclose(hiding.scores(q, labels[q], known, hidden), want, atol=1e-9)
         wrong = next(l for l in range(AUTHORS) if l not in labels[groups == groups[q]])      # the same when a wrong artist is cut
         theirs = rng.permutation(np.flatnonzero(labels == wrong))
         keep = np.setdiff1d(np.arange(n), theirs[2:])
@@ -327,8 +327,7 @@ def test_scores_with_hidden_songs_equal_a_corpus_without_them():
             m = theirs[:2] if l == wrong else np.flatnonzero((labels == l) & (groups != groups[q]))
             w, r = np.ones(2) if l == wrong else weights[m], [at[j] for j in m]
             want[l] = S[at[q], r] @ w / np.sqrt(w @ S[np.ix_(r, r)] @ w)
-        ratio = hiding.scores(q, wrong, theirs[:2], theirs[2:]) / want
-        np.testing.assert_allclose(ratio, ratio[0], rtol=1e-8)
+        np.testing.assert_allclose(hiding.scores(q, wrong, theirs[:2], theirs[2:]), want, atol=1e-9)
 
 
 def test_the_favour_shown_to_small_catalogues_equals_its_definition():
@@ -349,6 +348,45 @@ def test_the_favour_shown_to_small_catalogues_equals_its_definition():
     even = wrong_authors_by_size(rng.normal(size=(3000, 40)), rng.integers(0, 40, 3000), sizes, bands)
     assert all(abs(x["ahead_of"] - 0.5) < 0.01 for x in even.values())
     assert ahead_of(np.asarray([3.0, 1.0, 2.0, 2.0, 9.0]), 2, 0) == 0.5    # one below, one equal, one above
+
+
+# ------------------------------------------------------------------ songs whose artist is not in the list
+def test_songs_without_their_artist_equal_a_corpus_without_the_artist():
+    x, labels, groups, weights = corpus(8)
+    K = x @ x.T
+    M = crowd_inverse(K, 1.0)
+    hiding = HiddenTexts(M, 1.0, labels, groups, weights, AUTHORS)
+    for q in (0, 17, 60):
+        others = np.flatnonzero((labels == labels[q]) & (np.arange(len(x)) != q))
+        got = hiding.scores(q, int(labels[q]), others[:0], others)
+        left = np.setdiff1d(np.arange(len(x)), others)                     # everything again, without the artist's other texts
+        S = compete(K[np.ix_(left, left)], 1.0, crowd_inverse(K[np.ix_(left, left)], 1.0))
+        want = author_scores(S, labels[left], groups[left], weights[left], AUTHORS)[int(np.flatnonzero(left == q)[0])]
+        rest = np.arange(AUTHORS) != labels[q]
+        np.testing.assert_allclose(got[rest], want[rest], atol=1e-9)
+        assert got[labels[q]] == -np.inf
+
+
+def test_the_open_list_equals_its_definition():
+    rng = np.random.default_rng(12)
+    n = 60
+    known, unknown, right = np.round(rng.normal(0.8, 1, n), 1), np.round(rng.normal(0, 1, n), 1), rng.random(n) < 0.6      # with ties
+    weights = np.stack([np.ones(n), rng.integers(0, 4, n).astype(float), rng.random(n)])
+    got = OpenList(known, right, unknown).measures(weights)
+    for w, row in zip(weights, got):
+        w = w / w.sum()
+        area = sum(w[i] * w[j] * ((known[i] > unknown[j]) + 0.5 * (known[i] == unknown[j])) for i in range(n) for j in range(n))
+        assert abs(row[0] - area) < 1e-12
+        for rate, value in zip(FALSE_ALARMS, row[1:]):
+            open_at = [t for t in np.r_[known, unknown] if w[unknown >= t].sum() <= rate + 1e-12]
+            assert abs(value - max([w[(known >= t) & right].sum() for t in open_at], default=0.0)) < 1e-12
+    found, best = evidence(np.array([[0.1, 0.7, 0.4, -np.inf], [3.0, 1.0, 2.5, 0.0]]))
+    assert best.tolist() == [1, 0]
+    np.testing.assert_allclose(found["best score"], [0.7, 3.0])
+    np.testing.assert_allclose(found["lead over the second"], [0.3, 0.5])
+    units = np.array([0, 0, 1, 2, 2, 2])
+    drawn = resamples(units, 500, np.random.default_rng(1))
+    assert drawn.shape == (500, 6) and (drawn[:, 0] == drawn[:, 1]).all() and (drawn[:, [0, 2, 3]].sum(1) == 3).all()
 
 
 # ------------------------------------------------------------------ trained systems

@@ -188,8 +188,8 @@ class HiddenTexts:
         self.diag = np.diag(M).copy()
 
     def scores(self, q, author, known, hidden):
-        """One row of scores: `author` is known from the texts `known` only, one vote each; every other author from all texts
-        outside the leakage group of q."""
+        """One row of scores: `author` is known from the texts `known` only, one vote each (none: -inf); every other author from
+        all texts outside the leakage group of q. The same values as author_scores of a corpus without the hidden texts."""
         w = np.where(self.groups[self.idx] == self.groups[q], 0.0, self.w)
         w[author] = np.isin(self.idx[author], known) & self.there[author]
         M, H = self.M, np.asarray(hidden, int)
@@ -201,7 +201,7 @@ class HiddenTexts:
         quad = (a * a).sum(1) - self.lam * (np.einsum("li,lij,lj->l", a, self.blocks, a, optimize=True)
                                             - np.einsum("hl,hl->l", np.einsum("hlj,lj->hl", Mh[:, self.idx], a), np.einsum("hlj,lj->hl", T[:, self.idx], a)))
         with np.errstate(invalid="ignore", divide="ignore"):
-            out = -self.lam * (row * a).sum(1) / np.sqrt(np.maximum(quad, 1e-12))
+            out = -self.lam * (row * a).sum(1) / np.sqrt(np.maximum(quad, 1e-12)) / np.sqrt(max(d[q], 1e-12))
         return np.where(w.sum(1) > 0, out, -np.inf)
 
 
