@@ -2065,7 +2065,7 @@ Four folds known, the fifth attributed (MRR). Before: plain cosines; after: the 
 | hierarchy | 0.4838 | 0.5219 | 0.3845 | 0.5089 | 0.2436 | 0.2948 | 0.4308 | 0.5541 |
 | artists compete | 0.5247 | 0.5281 | 0.4669 | 0.5173 | 0.2699 | 0.2896 | 0.5179 | 0.5639 |
 
-Reading (A1: both intervals away from zero). Before the competition, weighted songs, the hierarchy and a competition among the artists' averages improve on the average for words and characters. After it, no richer picture does, for words, for characters and for the three joined; for meaning an average that leans toward the closest songs still helps.
+Reading (A1: both intervals away from zero). Before the competition, weighted songs, the hierarchy and a competition among the artists' averages improve on the average for words and characters. After it, no richer picture does, for words, for characters and for the three joined; for meaning an average that leans toward the closest songs still helps. This is the second run: in the first (commit c0e366c) the songs of the fifth fold, which speak for nobody, had still taken part in the competition.
 
 ### Other encoders (`competing_exemplars_encoders.json`)
 
@@ -2092,7 +2092,7 @@ Words and characters alone reach 0.5891 after the competition.
 | stripped, no guests | 5,312 | 0.4296 | 0.5292 | 0.3091 | 0.5202 | 0.2387 | 0.2819 | 0.3931 | 0.5633 |
 | stripped, no shared passage | 5,815 | 0.4128 | 0.5179 | 0.2917 | 0.5047 | 0.2356 | 0.2751 | 0.3723 | 0.5520 |
 
-All three rules hold: a gain in every version and space (B1); without any credited name, name behind a heading or credit word the joined score keeps 96% of its value (B2); a gain for words when every artist loses the half of the songs that is closest in meaning to the query (B3). The text as typed gives higher scores throughout: typing habits travel with an artist, which is why the lyrics as sung are the main text.
+All three rules hold: a gain in every version and space (B1); without any credited name, name behind a heading or credit word the joined score keeps 96% of its value (B2); a gain for words when every artist loses the half of the songs that is closest in meaning to the query (B3). The text as typed gives higher scores throughout: typing habits travel with an artist, which is why the lyrics as sung are the main text. Songs that are left out do not compete; in the first run they still did, and the file keeps those numbers under `left_out_songs_still_compete`.
 
 Every artist loses the songs closest in meaning to the query, or as many at random (words, MRR):
 
@@ -2105,6 +2105,43 @@ Every artist loses the songs closest in meaning to the query, or as many at rand
 | 25% removed, at random | 0.4257 | 0.5170 | +0.0913 [0.0822, 0.1002] | +0.1447 [0.1209, 0.1669] |
 | 50% removed, at random | 0.3767 | 0.4450 | +0.0683 [0.0597, 0.0775] | +0.1192 [0.0965, 0.1417] |
 | 75% removed, at random | 0.3003 | 0.3208 | +0.0205 [0.0118, 0.0293] | +0.0677 [0.0473, 0.0885] |
+
+### Systems trained on the artists' names (`competing_exemplars_trained.json`)
+
+Every system knows the songs of four folds and attributes the fifth; for the competition, too, only these four folds compete. Every trained system gets two settings, the best on fold 0 for the mean over songs and the best for the mean over artists. Columns: MRR over the 5,815 test songs with the first, mean over artists with the second.
+
+| system | words, songs | artists | characters, songs | artists | meaning, songs | artists | joined, songs | artists |
+|---|---|---|---|---|---|---|---|---|
+| cosine | 0.4276 | 0.3688 | 0.3023 | 0.2597 | 0.2456 | 0.2324 | 0.3889 | 0.3388 |
+| competition | 0.5392 | 0.5262 | 0.5211 | 0.5047 | 0.2933 | 0.2916 | 0.5673 | 0.5509 |
+| linear SVM | 0.5463 | 0.4960 | 0.5196 | 0.4687 | 0.2950 | 0.2721 | 0.5667 | 0.5171 |
+| linear SVM, balanced | 0.5542 | 0.5000 | 0.5276 | 0.4730 | 0.2623 | 0.2363 | 0.5710 | 0.5196 |
+| logistic regression | 0.5185 | 0.4479 | 0.4342 | 0.3664 | 0.2959 | 0.2867 | 0.5068 | 0.4428 |
+| ridge classifier | 0.5222 | 0.4659 | 0.5036 | 0.4525 | 0.2743 | 0.2375 | 0.5400 | 0.4825 |
+| ridge classifier, balanced | 0.5397 | 0.5173 | 0.5212 | 0.4946 | 0.2607 | 0.2655 | 0.5678 | 0.5413 |
+| ridge classifier, over its length | 0.5497 | 0.5256 | 0.5304 | 0.5097 | 0.3007 | 0.2849 | 0.5690 | 0.5486 |
+| within-artist whitening | 0.5095 | 0.4497 | 0.4263 | 0.3621 | 0.3019 | 0.2731 | 0.5002 | 0.4380 |
+| feature sampling | 0.4435 | 0.3955 | 0.3142 | 0.2723 |  |  |  |  |
+| fine-tuned encoder, cosine |  |  |  |  | 0.2575 | 0.2469 |  |  |
+| fine-tuned encoder, competition |  |  |  |  | 0.3966 | 0.3868 |  |  |
+| competition, fine-tuned encoder for meaning |  |  |  |  |  |  | 0.5953 | 0.5756 |
+
+The competition minus the trained classifier that is strongest on fold 0. Last columns: MRR for artists with fewer than 20 songs, and the share of the other wrong artists that a wrong artist with fewer than 20 songs is ahead of (one half: no favour).
+
+| space | chosen for | strongest trained classifier | its score | competition | difference | fewer than 20 songs: classifier | competition | wrong artists: classifier | competition |
+|---|---|---|---|---|---|---|---|---|---|
+| words | songs | linear SVM, balanced | 0.5542 | 0.5392 | -0.0150 [-0.0202, -0.0095] | 0.3058 | 0.4890 | 51.5% | 47.5% |
+| words | artists | ridge classifier, over its length | 0.5256 | 0.5262 | +0.0006 [-0.0054, 0.0071] | 0.4557 | 0.4890 | 45.7% | 47.5% |
+| characters | songs | linear SVM, balanced | 0.5276 | 0.5211 | -0.0066 [-0.0126, -0.0008] | 0.2944 | 0.4554 | 50.2% | 45.6% |
+| characters | artists | ridge classifier, over its length | 0.5097 | 0.5047 | -0.0049 [-0.0099, -0.0002] | 0.4648 | 0.4554 | 46.7% | 45.6% |
+| meaning | songs | linear SVM | 0.2950 | 0.2933 | -0.0017 [-0.0073, 0.0039] | 0.1941 | 0.2913 | 53.4% | 47.5% |
+| meaning | artists | ridge classifier, over its length | 0.2849 | 0.2916 | +0.0067 [0.0020, 0.0113] | 0.2696 | 0.2913 | 47.8% | 47.5% |
+| joined | songs | linear SVM | 0.5667 | 0.5673 | +0.0006 [-0.0043, 0.0056] | 0.3490 | 0.4954 | 53.5% | 46.0% |
+| joined | artists | ridge classifier, over its length | 0.5486 | 0.5509 | +0.0023 [-0.0025, 0.0071] | 0.4857 | 0.4954 | 45.9% | 46.0% |
+
+Reading. T1, over songs: as good as training (the interval stays above -0.01) in meaning, joined; better: nowhere. T2, over artists: as good in words, characters, meaning, joined; better: meaning. T3: a small trained reader on top of 19 summaries of the similarities changes the joined MRR by +0.0058 [0.0013, 0.0104] over songs and -0.0057 [-0.0127, 0.0015] over artists, so by the rule names are not shown to add anything on top. It weighs the size of a catalogue; for artists with fewer than 20 songs it falls from 0.5342 to 0.4869.
+
+**The three rows of the fine-tuned encoder are not on equal terms with the rest.** Its vectors were made in September from the text as typed with the artist's name masked, which holds more clues than the lyrics as sung that every other system reads here. This was noticed when the results were read. `src/competing_exemplars_tuned_encoder_v3.py` gives the published and the fine-tuned encoder the same text.
 
 ### Public collections, first run (`competing_exemplars_public_first_run.json`)
 

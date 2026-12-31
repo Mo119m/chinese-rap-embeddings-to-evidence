@@ -9,7 +9,8 @@ Every artist is described by the songs of the other four folds; the songs of a f
 same similarity matrix. Settings are chosen on fold 0 and scored on folds 1-4; where the best value is the first or the
 last of its grid, the JSON says so. Only the songs of the four folds that are known compete, and the genre's average is taken
 over them. In the first run of this arm (30 December 2026) the silent songs of the fifth fold competed as well and took credit from
-the known songs of the same artists (src/competing_exemplars.py); this was corrected after its results had been read.
+the known songs of the same artists (src/competing_exemplars.py); this was corrected after its results had been read, and the JSON
+keeps what the first run gave under "first_run".
   average                the weighted average song (the prototype)
   nearest song           the closest single song (one exemplar)
   nearest k songs        the mean of the k closest songs, k in 3, 5, 10
@@ -196,9 +197,13 @@ def main() -> int:
     models["joined"] = block({k: reciprocal_ranks(sum(x.astype(np.float64) for x in parts), li) for k, parts in joined.items()})
     print("joined", flush=True)
     read("joined")
+    first = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else {}
+    first_run = first.get("first_run") or {
+        "what_was_different": "the songs of the fifth fold, which speak for nobody, competed as well",
+        "mrr": {s: {k: x["mrr"] for k, x in b["systems"].items() if k.endswith("/competition")} for s, b in first.get("pictures_of_an_artist", {}).items()}}
     payload = {"arm": "competing exemplars: pictures of an artist", "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "queries": int(confirm.sum()), "artists_described_by": "the songs of the other four folds; only they compete", "pictures_of_an_artist": models,
-               "margin": MARGIN, "verdict": verdict,
+               "margin": MARGIN, "verdict": verdict, "first_run": first_run,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

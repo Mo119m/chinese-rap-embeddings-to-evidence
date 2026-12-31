@@ -533,6 +533,14 @@
       "reading": "better for authors with few texts everywhere, worse over texts for words in two collections of poems; read before the crowd was corrected",
       "sha256": "389b35e3eab98184362790ab5e7c3f09079383d0521fd1ae8b86e48f676cde86",
       "written": "2026-12-30T19:57"
+    },
+    "competing_exemplars_trained.json": {
+      "arm": "competing exemplars against trained systems",
+      "completed_in_pipeline": true,
+      "run": "python src/competing_exemplars_trained_v3.py (after the stages svm and logistic)",
+      "reading": "T1 holds for meaning and the joined score, fails for words and characters; T2 holds everywhere; T3 fails; the rows of the fine-tuned encoder read another text",
+      "sha256": "93aa07f128971e713817d1870e1ce22729ff2d21cbc2a5056ebe5f343e20ae2a",
+      "written": "2026-12-30T21:21"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
