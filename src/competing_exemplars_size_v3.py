@@ -37,6 +37,9 @@ tell a rule that sees more in few songs from a rule that likes whoever has few. 
 the other wrong artists does one of them get ahead of? One half means that size brings no favour. First by the size of the
 catalogues as they are, then as the mirror image of part 4: the same songs, the right artist whole, and one wrong artist,
 drawn at random from the same artists with at least 21 songs and sharing no leakage group with the song, cut to k songs.
+Being ahead of half of the others is fairness on average. The MRR, however, lives from the top of the list, and scores that
+scatter more when little is known can be fair on average and still come first too often. So the second figure is the MRR that
+the wrong artist gets among the wrong artists; without favour it is that of a random order.
 
 READING RULES, fixed before the run.
  Z1 dividing by the length serves small catalogues better than the plain sum if, after the competition, fair share minus sum is
@@ -50,6 +53,8 @@ READING RULES, fixed before the run.
     a rule neither favours nor holds back an artist known from few songs if a wrong artist cut to 5 songs gets ahead of
     45% to 55% of the other wrong artists, the whole interval over artists inside; read for every rule, in words,
     characters, meaning and joined.
+ Z5 (added after Z4 had been read, before the second figure was computed) a rule puts artists known from few songs at the top
+    without reason if the MRR of a wrong artist cut to 5 songs is above that of a random order, the whole interval; read as Z4.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_size_v3.py --private-root <root>
     (--part 5 runs the last part alone and adds it to the file of the others)
@@ -200,14 +205,15 @@ class Cutting:
         return out
 
 
-def ahead_of(row, artist, own):
-    """The share of the other wrong artists that this wrong artist is ahead of; ties count half."""
+def among_the_wrong(row, artist, own):
+    """Where a wrong artist stands among the wrong artists: the share of the others it is ahead of, and its reciprocal rank."""
     others = np.delete(row, [artist, own])
-    return float((others < row[artist]).mean() + (others == row[artist]).mean() / 2)
+    above = (others > row[artist]).sum() + (others == row[artist]).sum() / 2
+    return 1.0 - above / len(others), 1.0 / (1.0 + above)
 
 
 def wrong_artists(d, cut, started):
-    """Part 5. Returns the block for the JSON and the verdict Z4."""
+    """Part 5. Returns the block for the JSON and the verdicts Z4 and Z5."""
     li, gi, L = d["labels"], d["groups"], d["label_count"]
     confirm, songs = np.flatnonzero(d["fold"] != DEVELOPMENT_FOLD), np.bincount(li, minlength=L)
     names = [(f"{lo} or more" if hi > 10**6 else f"{lo}-{hi}", lo, hi) for lo, hi in BANDS]
@@ -219,7 +225,7 @@ def wrong_artists(d, cut, started):
     often = np.flatnonzero(distinct >= max(KNOWN) + 1)
     queries = confirm[distinct[li[confirm]] >= max(KNOWN) + 1]
     rng, who = np.random.default_rng(SEED), np.zeros(len(queries), int)
-    got = {(s, x, k): np.zeros(len(queries)) for s in (*SPACES, "joined") for x in SYSTEMS for k in (*KNOWN, "all")}
+    got = {(s, x, k): np.zeros((len(queries), 2)) for s in (*SPACES, "joined") for x in SYSTEMS for k in (*KNOWN, "all")}
     for number, q in enumerate(queries):
         own, near = int(li[q]), np.unique(li[gi == gi[q]])
         l = who[number] = int(rng.choice(np.setdiff1d(often, near)))
@@ -227,27 +233,34 @@ def wrong_artists(d, cut, started):
         order = cut.one_of_every_group(songs_of, rng)
         for k in KNOWN:
             for (s, x), row in cut.rows(q, l, order[:k], np.setdiff1d(songs_of, order[:k])).items():
-                got[s, x, k][number] = ahead_of(row, l, own)
+                got[s, x, k][number] = among_the_wrong(row, l, own)
         for s in (*SPACES, "joined"):
             for x in SYSTEMS:
-                got[s, x, "all"][number] = ahead_of(cut.whole[s, x][q], l, own)
+                got[s, x, "all"][number] = among_the_wrong(cut.whole[s, x][q], l, own)
         if number % 1000 == 999:
             print(f"   wrong artists: {number + 1:,} of {len(queries):,} songs, {time.time() - started:.0f}s", flush=True)
-    curves, fair = {}, {}
+    curves, fair, on_top = {}, {}, {}
+    random_order = float(np.mean(1.0 / np.arange(1, L)))                    # the MRR of one of L - 1 wrong artists in a random order
     boot = np.random.default_rng(SEED)
     for s in (*SPACES, "joined"):
-        curves[s], fair[s] = {}, {}
+        curves[s], fair[s], on_top[s] = {}, {}, {}
         for x in SYSTEMS:
             curves[s][x] = {}
             for k in (*KNOWN, "all"):
-                per_artist = artist_means(got[s, x, k], who, L)
-                per_artist = per_artist[np.isfinite(per_artist)]
-                lo, hi = np.percentile(per_artist[boot.integers(0, len(per_artist), (REPLICATES, len(per_artist)))].mean(1), [2.5, 97.5])
-                curves[s][x][str(k)] = {"ahead_of": round(float(per_artist.mean()), 4), "ci95": [round(float(lo), 4), round(float(hi), 4)]}
-            fair[s][x] = NO_FAVOUR[0] < curves[s][x]["5"]["ci95"][0] and curves[s][x]["5"]["ci95"][1] < NO_FAVOUR[1]
-            print(f"   one wrong artist cut, {s:10s} {x:24s} " + "  ".join(f"{k}: {v['ahead_of']:.3f}" for k, v in curves[s][x].items()) + f"   Z4 {fair[s][x]}", flush=True)
+                per_artist = np.stack([artist_means(got[s, x, k][:, i], who, L) for i in (0, 1)], 1)
+                per_artist = per_artist[np.isfinite(per_artist[:, 0])]
+                mean = per_artist.mean(0)
+                lo, hi = np.percentile(per_artist[boot.integers(0, len(per_artist), (REPLICATES, len(per_artist)))].mean(1), [2.5, 97.5], axis=0)
+                curves[s][x][str(k)] = {"ahead_of": round(float(mean[0]), 4), "ci95": [round(float(lo[0]), 4), round(float(hi[0]), 4)],
+                                        "mrr_among_the_wrong": round(float(mean[1]), 4), "mrr_ci95": [round(float(lo[1]), 4), round(float(hi[1]), 4)]}
+            five = curves[s][x]["5"]
+            fair[s][x] = NO_FAVOUR[0] < five["ci95"][0] and five["ci95"][1] < NO_FAVOUR[1]
+            on_top[s][x] = five["mrr_ci95"][0] > random_order
+            print(f"   one wrong artist cut, {s:10s} {x:24s} " + "  ".join(f"{k}: {v['ahead_of']:.3f}, {v['mrr_among_the_wrong']:.3f}" for k, v in curves[s][x].items())
+                  + f"   Z4 {fair[s][x]}  Z5 {on_top[s][x]}", flush=True)
     return {"one_half_means": "size brings no favour", "catalogues_as_they_are": as_they_are,
-            "one_wrong_artist_cut_to_k_songs": {"songs": int(len(queries)), "artists_cut": int(len(often)), "curves": curves}}, fair
+            "one_wrong_artist_cut_to_k_songs": {"songs": int(len(queries)), "artists_cut": int(len(often)),
+                                                "mrr_among_the_wrong_in_a_random_order": round(random_order, 4), "curves": curves}}, fair, on_top
 
 
 def main() -> int:
@@ -262,7 +275,8 @@ def main() -> int:
         payload = json.loads(args.out.read_text(encoding="utf-8"))
         if payload["corpus"] != {"content_sha256": V3_CONTENT_SHA256, "songs": len(d["labels"]), "artists": d["label_count"]}:
             raise SystemExit(f"{args.out.name} belongs to another corpus")
-        payload["wrong_artists"], payload["verdict"]["Z4_no_favour_at_5_known_songs"] = wrong_artists(d, Cutting(d, K), started)
+        (payload["wrong_artists"], payload["verdict"]["Z4_no_favour_at_5_known_songs"],
+         payload["verdict"]["Z5_on_top_without_reason_at_5_known_songs"]) = wrong_artists(d, Cutting(d, K), started)
         payload["minutes_part_5"] = round((time.time() - started) / 60, 2)
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         print(f"added part 5 to {args.out.name} in {payload['minutes_part_5']} min")
@@ -402,7 +416,7 @@ def main() -> int:
         good = [k for k in KNOWN if all(above(r) for r in rows if r["system"].endswith(f"/{k}"))]
         helps[s] = {"at_5_known_songs": 5 in good, "holds_at": good}
         print(s, json.dumps(curves[s]["mrr"]), helps[s], flush=True)
-    wrong, fair = wrong_artists(d, cut, started)
+    wrong, fair, on_top = wrong_artists(d, cut, started)
 
     payload = {"arm": "competing exemplars: catalogue size, how to add credits, and how many songs must be known",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
@@ -414,7 +428,8 @@ def main() -> int:
                                "noise_correction_takes_off_at_most": cut.share, "curves": curves},
                "wrong_artists": wrong, "margin": MARGIN,
                "verdict": {"Z1_fair_share_beats_the_sum_for_small_catalogues": z1, "Z2_votes_add_up_only_after_the_competition": z2,
-                           "Z3_helps_with_few_known_songs": helps, "Z4_no_favour_at_5_known_songs": fair},
+                           "Z3_helps_with_few_known_songs": helps, "Z4_no_favour_at_5_known_songs": fair,
+                           "Z5_on_top_without_reason_at_5_known_songs": on_top},
                "privacy": "Aggregates over bands of at least ten artists; no text, song identifier, per-artist value or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     if min(b["artists"] for b in law["words"]["cosine"]["bands"]) < 10:

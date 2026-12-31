@@ -26,7 +26,7 @@ from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
 from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
 from competing_exemplars_robustness_v3 import GUEST, average_without, shared_passages, units, without_the_closest  # noqa: E402
-from competing_exemplars_size_v3 import ahead_of, log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
+from competing_exemplars_size_v3 import among_the_wrong, log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
 from competing_exemplars_trained_v3 import (  # noqa: E402
     choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
 from competing_exemplars_v3 import (  # noqa: E402
@@ -339,7 +339,7 @@ def test_the_favour_shown_to_small_catalogues_equals_its_definition():
     assert set(got) == {"few", "many"}
     for name, lo, hi in bands[:2]:
         m = np.flatnonzero((sizes >= lo) & (sizes <= hi))
-        ahead = [np.mean([ahead_of(scores[i], l, truth[i]) for i in range(300) if truth[i] != l]) for l in m]
+        ahead = [np.mean([among_the_wrong(scores[i], l, truth[i])[0] for i in range(300) if truth[i] != l]) for l in m]
         assert abs(got[name]["ahead_of"] - np.mean(ahead)) < 1e-4
         first = [max((l for l in range(40) if l != truth[i]), key=lambda l: scores[i, l]) in m for i in range(300)]
         chance = [np.mean([l in m for l in range(40) if l != truth[i]]) for i in range(300)]
@@ -347,7 +347,10 @@ def test_the_favour_shown_to_small_catalogues_equals_its_definition():
     assert got["few"]["ahead_of"] < 0.4 < 0.55 < got["many"]["ahead_of"]
     even = wrong_authors_by_size(rng.normal(size=(3000, 40)), rng.integers(0, 40, 3000), sizes, bands)
     assert all(abs(x["ahead_of"] - 0.5) < 0.01 for x in even.values())
-    assert ahead_of(np.asarray([3.0, 1.0, 2.0, 2.0, 9.0]), 2, 0) == 0.5    # one below, one equal, one above
+    ahead, reciprocal = among_the_wrong(np.asarray([3.0, 1.0, 2.0, 2.0, 9.0]), 2, 0)
+    assert ahead == 0.5 and abs(reciprocal - 1 / 2.5) < 1e-12              # one below, one equal, one above: rank 2.5
+    ranks = [among_the_wrong(row, 7, 3)[1] for row in rng.normal(size=(20000, 40))]
+    assert abs(np.mean(ranks) - np.mean(1.0 / np.arange(1, 40))) < 0.01    # a random order of the 39 wrong artists
 
 
 # ------------------------------------------------------------------ songs whose artist is not in the list

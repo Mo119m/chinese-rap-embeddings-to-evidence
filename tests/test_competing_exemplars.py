@@ -125,6 +125,23 @@ def test_helps_when_the_crowd_shares_patterns_and_does_no_harm_when_it_does_not(
     assert np.mean(without) > -0.05, without
 
 
+def test_the_whole_method_in_four_lines():
+    """The listing printed in the article: X holds all texts, W[j, a] the weight of text j for author a, a row of zeros if the
+    author is unknown. The same scores as the functions used for the results."""
+    X, labels, groups, weights = corpus(2)
+    unknown = np.isin(np.arange(len(X)), np.arange(4, len(X), 9))          # one text of every author, none has a near-copy
+    W = np.zeros((len(X), 12))
+    W[np.arange(len(X)), labels] = np.where(unknown, 0.0, weights)
+
+    K = X @ X.T                                                            # cosines of all texts
+    S = np.eye(len(K)) - np.linalg.inv(K + np.eye(len(K)))                 # rebuild and credit
+    S = S / np.sqrt(np.outer(S.diagonal(), S.diagonal()))
+    score = S @ W / np.sqrt(np.sum(W * (S @ W), axis=0))                   # fair share
+
+    want = author_scores(compete(K), labels, np.arange(len(X)), np.where(unknown, 0.0, weights), 12, queries=np.flatnonzero(unknown))
+    np.testing.assert_allclose(score[unknown], want, atol=1e-9)
+
+
 def test_the_competition_does_not_depend_on_the_order_of_the_texts():
     x, *_ = corpus(2)
     p = np.random.default_rng(1).permutation(len(x))
