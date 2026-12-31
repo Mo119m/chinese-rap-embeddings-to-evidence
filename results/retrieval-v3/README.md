@@ -2110,6 +2110,48 @@ Every artist loses the songs closest in meaning to the query, or as many at rand
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.
 
+### Choices on the development songs, and the first look (`competing_exemplars_choices.json`)
+
+MRR on the 1,396 songs of fold 0, which test nothing. Every row: which text, runs of how many words or characters, in how many songs a feature must occur.
+
+| space | text and features | features | cosine | competition |
+|---|---|---|---|---|
+| words | as typed, 1-2, in 3 songs, at most 150,000 features | 150,000 | 0.5011 | 0.6247 |
+| words | as typed, 1-1, in 3 songs | 49,335 | 0.5185 | 0.6267 |
+| words | as typed, 1-1, in 2 songs | 67,459 | 0.5153 | 0.6331 |
+| words | as typed, 1-2, in 2 songs | 423,596 | 0.4802 | 0.6295 |
+| words | as typed, 1-3, in 2 songs | 852,966 | 0.4596 | 0.6029 |
+| words | as sung, 1-2, in 3 songs, at most 150,000 features | 150,000 | 0.4410 | 0.5554 |
+| words | as sung, 1-1, in 3 songs | 48,404 | 0.4546 | 0.5449 |
+| words | as sung, 1-1, in 2 songs (chosen) | 65,925 | 0.4501 | 0.5536 |
+| words | as sung, 1-2, in 2 songs | 409,996 | 0.4223 | 0.5616 |
+| words | as sung, 1-3, in 2 songs | 824,867 | 0.4030 | 0.5333 |
+| characters | as typed, 2-5, in 3 songs, at most 150,000 features | 150,000 | 0.4304 | 0.5602 |
+| characters | as typed, 1-2, in 2 songs | 232,207 | 0.4171 | 0.6159 |
+| characters | as typed, 1-3, in 2 songs | 857,448 | 0.4116 | 0.6328 |
+| characters | as typed, 1-4, in 2 songs | 1,636,252 | 0.4131 | 0.6184 |
+| characters | as typed, 2-3, in 2 songs | 851,216 | 0.3993 | 0.6080 |
+| characters | as typed, 2-5, in 2 songs | 2,422,601 | 0.3995 | 0.5791 |
+| characters | as sung, 2-5, in 3 songs, at most 150,000 features | 150,000 | 0.3547 | 0.4634 |
+| characters | as sung, 1-2, in 2 songs | 268,452 | 0.3452 | 0.5355 |
+| characters | as sung, 1-3, in 2 songs (chosen) | 870,604 | 0.3398 | 0.5418 |
+| characters | as sung, 1-4, in 2 songs | 1,544,836 | 0.3364 | 0.5272 |
+| characters | as sung, 2-3, in 2 songs | 865,158 | 0.3121 | 0.5140 |
+| characters | as sung, 2-5, in 2 songs | 2,219,773 | 0.3099 | 0.4730 |
+| meaning | as sung (chosen) | 1,024 | 0.2519 | 0.3170 |
+| meaning | as typed | 1,024 | 0.2994 | 0.4061 |
+
+The lyrics as sung were chosen because the page adds what is not writing, although every number is lower. Among the features of the lyrics as sung, the chosen words are 0.0045 below the best row for the cosine and the chosen runs of characters 0.0149 below it.
+
+The first look at the test songs, 2026-12-29, with the text and the features of September (names of staff and performers still inside), which the main run supersedes:
+
+| rule | words | characters | meaning | joined |
+|---|---|---|---|---|
+| cosine | 0.4949 | 0.4255 | 0.2997 | 0.4920 |
+| competition | 0.6266 | 0.5692 | 0.4035 | 0.6456 |
+
+The docstring of the script lists the ideas that were tried on fold 0 and dropped.
+
 ## Privacy
 
 Aggregate numbers only. Per-query tables, vectors and text stay under the private root.

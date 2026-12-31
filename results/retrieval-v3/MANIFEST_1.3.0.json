@@ -517,6 +517,14 @@
       "reading": "All 32 figures of the main run agree to four decimals.",
       "sha256": "7e5753eca2abf7e4650712b7e40db237e22d98b70e4f02018bf65d55d109699b",
       "written": "2026-12-30T19:36"
+    },
+    "competing_exemplars_choices.json": {
+      "arm": "choices made on the development songs and the first look at the test songs",
+      "completed_in_pipeline": true,
+      "run": "2026-12-30, src/competing_exemplars_choices_v3.py; CPU, 20 minutes",
+      "reading": "Fold 0 only: single words and runs of one to three characters from the lyrics as sung. First look of 2026-12-29 with the September text: joined 0.4920 to 0.6456, superseded by the main run.",
+      "sha256": "2193a351d26cc478d8a85580ce2f8c71aae7f445f1ce7feab6b4a8666f71c1e0",
+      "written": "2026-12-30T19:42"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
