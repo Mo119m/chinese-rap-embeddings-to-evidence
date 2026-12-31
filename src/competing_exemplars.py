@@ -18,8 +18,22 @@ use what everybody in the corpus uses. Three steps separate the two:
                   of that sum, sqrt(w' S w). Once strangers earn no credit, which steps 1 and 2 see to, the number of
                   an author's texts does not raise the score of a stranger's text.
 
-Steps 1 and 2 read no name: nothing is trained, and no list of words and no number of dimensions is
-chosen. lam = 1, the average strength of a pattern among texts of unit length, is used everywhere.
+Who competes? The texts that may speak for their authors, and texts by strangers if wanted. A silent text by a candidate, one
+that is to be attributed as well or is left out on purpose, should stay outside: it is as good a source for the text in question
+as the known texts of the same author, takes its share of the credit from them, and this credit is lost. Texts by strangers
+show just as well what all texts share, without this price. Whether the text in question itself takes part makes hardly any
+difference (strict_author_scores).
+
+An even crowd. Whoever wrote a large part of the crowd sees personal habits treated as common property: an author's own texts
+compete with each other, and from some number of texts on the score of the right author falls with every further one. It does
+not matter where most authors have a similar number of texts, as in the lyrics; it does where a few have hundreds. There no
+author should weigh more in the crowd than the author in the middle: a text by an author with m texts counts min(1, median / m)
+(even_weights). In the rebuild this makes its coefficient the more expensive the more texts its author has. In practice
+the vector of the text is made shorter before the competition (shortened); nothing else changes.
+
+Steps 1 and 2 read no name (an even crowd needs to know how many texts belong together, no more): nothing is trained, and no
+list of words and no number of dimensions is chosen. lam = 1, the average strength of a pattern among texts of unit length, is
+used everywhere.
 
 What it is equal to, checked in tests/test_competing_exemplars.py and tests/test_competing_exemplars_arms.py:
   * S is the cosine in the full feature space after dividing every direction by the square root of its strength
@@ -58,6 +72,21 @@ def compete(K: np.ndarray, lam: float = 1.0, M: np.ndarray | None = None) -> np.
     S = -lam * (crowd_inverse(K, lam) if M is None else M)
     S[np.diag_indices_from(S)] += 1.0
     return unit_diagonal(S)
+
+
+def even_weights(labels: np.ndarray) -> np.ndarray:
+    """How much every text counts in an even crowd: no author weighs more than the author with the median number of texts."""
+    size = np.bincount(labels)
+    return np.minimum(1.0, np.median(size[size > 0]) / size[labels])
+
+
+def shortened(K: np.ndarray, count: np.ndarray) -> np.ndarray:
+    """The similarities after every text's vector has been multiplied by the square root of `count`.
+
+    compete(shortened(K, count)) are the credits of a rebuild in which the coefficient b_j costs lam b_j^2 / count_j, that is
+    K - K V (V K V + lam I)^-1 V K with V = diag(sqrt(count)), scaled to one: the lengths themselves drop out in the scaling."""
+    v = np.sqrt(np.asarray(count, dtype=K.dtype))
+    return K * v[:, None] * v[None, :]
 
 
 def compete_with_crowd(K: np.ndarray, crowd: np.ndarray, lam: float = 1.0) -> np.ndarray:
@@ -168,6 +197,36 @@ def strict_author_scores(M: np.ndarray, lam: float, labels: np.ndarray, group_id
     return out
 
 
+def scores_of_the_known(K: np.ndarray, known: np.ndarray, labels: np.ndarray, group_ids: np.ndarray, weights: np.ndarray,
+                        label_count: int, queries: np.ndarray, lam: float = 1.0, even: bool = False) -> np.ndarray:
+    """The three steps when only the texts `known` compete and speak; `even`: they form an even crowd (even_weights).
+
+    The same values as author_scores(compete_with_crowd(K, known, lam), ..., support=known), with less memory. A known text that
+    shares a leakage group with a query stays in the crowd but does not speak."""
+    known, queries = np.asarray(known), np.asarray(queries)
+    v = np.sqrt(even_weights(labels[known])) if even else np.ones(len(known))
+    M = crowd_inverse(K[np.ix_(known, known)] * v[:, None] * v[None, :], lam)
+    W = np.zeros((len(known), label_count))
+    W[np.arange(len(known)), labels[known]] = weights[known] / np.sqrt(np.maximum(1.0 - lam * np.diag(M), 1e-12))
+
+    def scored(q, W, MW):
+        square, there = (W * W).sum(0) - lam * (W * MW).sum(0), W.any(0)
+        x = np.asarray(K[np.ix_(q, known)], dtype=np.float64) * v
+        own = np.asarray([K[i, i] for i in q], dtype=np.float64) - np.einsum("qi,qi->q", x @ M, x)
+        out = np.sqrt(lam) * (x @ MW) / np.sqrt(np.maximum(square, 1e-12))[None, :] / np.sqrt(np.maximum(own, 1e-12))[:, None]
+        out[:, ~there] = -np.inf
+        return out
+    MW, out = M @ W, np.zeros((len(queries), label_count))
+    for at in range(0, len(queries), 2000):
+        out[at:at + 2000] = scored(queries[at:at + 2000], W, MW)
+    for g in np.intersect1d(group_ids[queries], group_ids[known]):
+        rows, near = np.flatnonzero(group_ids[queries] == g), np.flatnonzero(group_ids[known] == g)
+        silent = W.copy()
+        silent[near] = 0.0
+        out[rows] = scored(queries[rows], silent, MW - M[:, near] @ W[near])
+    return out
+
+
 class HiddenTexts:
     """Author scores for one text when some texts are hidden: they speak for nobody and leave the crowd as well.
 
@@ -192,7 +251,15 @@ class HiddenTexts:
         all texts outside the leakage group of q. The same values as author_scores of a corpus without the hidden texts."""
         w = np.where(self.groups[self.idx] == self.groups[q], 0.0, self.w)
         w[author] = np.isin(self.idx[author], known) & self.there[author]
-        M, H = self.M, np.asarray(hidden, int)
+        return self._scores(q, w, np.asarray(hidden, int))
+
+    def without(self, q, hidden):
+        """One row of scores: every author from all texts outside the leakage group of q that are not hidden."""
+        w = np.where((self.groups[self.idx] == self.groups[q]) | np.isin(self.idx, hidden), 0.0, self.w)
+        return self._scores(q, w, np.asarray(hidden, int))
+
+    def _scores(self, q, w, H):
+        M = self.M
         Mh = M[H]                                                          # |H| x n
         T = np.linalg.solve(M[np.ix_(H, H)], Mh) if len(H) else Mh
         d = 1.0 - self.lam * (self.diag - np.einsum("hj,hj->j", Mh, T))    # the diagonal of S without the hidden texts

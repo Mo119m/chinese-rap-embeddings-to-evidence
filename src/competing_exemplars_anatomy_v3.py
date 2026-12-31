@@ -5,7 +5,8 @@ PART 1, THE SHARED PATTERNS. K = U diag(v) U' writes the similarity of any two s
 strongest five: how much of the similarity between songs by DIFFERENT artists each one supplies, how much of it is
 an artist trait (the share of its variance that lies between artists, one-way analysis of variance with one value per
 leakage group), and the words that load on it. Only words used in at least 50 songs are named, no word tagged as
-a name of any kind, and no credited name.
+a name of any kind, and no credited name. An average pattern has the strength 1, before the competition and after it
+(both matrices have ones on the diagonal); the strongest pattern of the credits is reported on that scale.
 
 PART 2, HOW MUCH OF A SONG THE OTHERS CAN REBUILD. The share of song i's word profile that ridge regression on all other
 songs explains, 1 - |x_i - rebuild|^2 / |x_i|^2, read from M = (K + I)^-1.
@@ -32,6 +33,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
+from scipy.sparse.linalg import eigsh
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -134,6 +136,8 @@ def main() -> int:
                        "words_on_one_side": top, "words_on_the_other_side": low})
         print(json.dumps(shared[-1], ensure_ascii=False), flush=True)
     S = compete(K)
+    after = float(eigsh(S, k=1, which="LA", v0=np.ones(n), return_eigenvectors=False)[0])
+    print(f"strongest pattern after the competition {after:.3f}, average {np.trace(S) / n:.3f}", flush=True)
     same = ~different
     same[np.diag_indices(n)] = False
     for m in np.split(order, np.flatnonzero(np.diff(gi[order])) + 1):
@@ -201,7 +205,7 @@ def main() -> int:
         print(kind, json.dumps(margins[kind], ensure_ascii=False), f"{time.time() - started:.0f}s", flush=True)
 
     payload = {"arm": "competing exemplars: anatomy of the word space", "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
-               "similarity_between_songs": similarity, "shared_patterns": shared,
+               "similarity_between_songs": similarity, "shared_patterns": shared, "strongest_pattern_after_the_competition": round(after, 3),
                "first_three_patterns_share_of_similarity_between_different_artists": round(sum(p["share_of_similarity_between_different_artists"] for p in shared[:3]), 4),
                "share_of_a_song_the_other_songs_can_rebuild": predictable, "margin": margins,
                "inventory": {**{c: int((classes == c).sum()) for c in POS_GROUPS}, **{name: int(((df >= lo) & (df <= hi)).sum()) for lo, hi, name in SONGS_WITH_A_WORD}},

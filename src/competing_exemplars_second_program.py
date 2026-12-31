@@ -2,7 +2,7 @@
 """The main result computed a second time, by a program written from the description in the article.
 
 It takes from the other scripts only the songs (the text as sung), their artists, duplicate groups and folds, and the BGE-M3
-vectors of the stanzas. Word counts, TF-IDF, similarities, the competition, the sums, the ranks and the averages are written
+vectors of the songs. Word counts, TF-IDF, similarities, the competition, the sums, the ranks and the averages are written
 again, without scikit-learn and without src/competing_exemplars*.py, and in the plainest way: an artist's sum is added up song
 by song, and for every duplicate group it is added up again without the songs of the group.
 

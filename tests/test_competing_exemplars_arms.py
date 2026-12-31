@@ -25,9 +25,11 @@ from competing_exemplars_anatomy_v3 import between_share  # noqa: E402
 from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
 from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
-from competing_exemplars_robustness_v3 import GUEST, average_without, shared_passages, units, without_the_closest  # noqa: E402
+from competing_exemplars_robustness_v3 import (  # noqa: E402
+    GUEST, average_without, competition_of_the_kept, kept_songs, shared_passages, units)
 import competing_exemplars_second_program as second  # noqa: E402
-from competing_exemplars_size_v3 import among_the_wrong, log_odds_curve, move_together, predicted, shrink_factor, three_numbers  # noqa: E402
+from competing_exemplars_size_v3 import (  # noqa: E402
+    among_the_wrong, even_crowd, log_odds_curve, move_together, predicted, shrink_factor, three_numbers)
 from competing_exemplars_trained_v3 import (  # noqa: E402
     choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
 from competing_exemplars_v3 import (  # noqa: E402
@@ -103,15 +105,26 @@ def test_several_centres_find_artists_with_two_styles():
 
 def test_leaving_out_the_closest_in_topic():
     x, labels, groups, weights = corpus(2)
-    S, topic = x @ x.T, np.random.default_rng(3).normal(size=(len(x), len(x)))
-    np.testing.assert_allclose(without_the_closest(S, topic, 0.0, labels, groups, weights, AUTHORS),
-                               author_scores(S, labels, groups, weights, AUTHORS), atol=1e-10)
-    got = without_the_closest(S, topic, 0.5, labels, groups, weights, AUTHORS)
-    for q in (0, 1, 9, 10, 40):
+    n = len(x)
+    S, topic = x @ x.T, np.random.default_rng(3).normal(size=(n, n))
+    q = np.array([0, 1, 9, 10, 40])
+    keep = kept_songs(topic, 0.5, labels, groups, q, AUTHORS)
+    gone = np.ones((n, n), bool)
+    gone[q] = ~keep
+    got = average_without(S, gone, labels, groups, weights, AUTHORS, q)
+    after = competition_of_the_kept(S, keep, labels, weights, AUTHORS, q, device="cpu")
+    for r, i in enumerate(q):
+        left = []
         for l in range(AUTHORS):
-            m = np.flatnonzero((labels == l) & (groups != groups[q]))
-            m = m[np.argsort(-topic[q, m])][int(np.floor(0.5 * len(m))):]
-            assert abs(got[q, l] - cosine(x[q], weights[m] @ x[m])) < 1e-10
+            m = np.flatnonzero((labels == l) & (groups != groups[i]))
+            m = m[np.argsort(-topic[i, m])][int(np.floor(0.5 * len(m))):]
+            left.extend(m)
+            assert abs(got[r, l] - cosine(x[i], weights[m] @ x[m])) < 1e-10
+        assert np.array_equal(np.flatnonzero(keep[r]), np.sort(left))
+        want = author_scores(compete_with_crowd(S, np.sort(left)), labels, np.arange(n), weights, AUTHORS, queries=[i], support=np.isin(np.arange(n), left))[0]
+        np.testing.assert_allclose(after[r] / after[r, 0], want / want[0], atol=2e-4)    # only the songs kept compete and speak
+    everything = kept_songs(topic, 0.0, labels, groups, np.arange(n), AUTHORS)
+    np.testing.assert_array_equal(everything, groups[:, None] != groups[None, :])
 
 
 # ------------------------------------------------------------------ other corrections
@@ -362,6 +375,27 @@ def test_the_favour_shown_to_small_catalogues_equals_its_definition():
 
 
 # ------------------------------------------------------------------ what a known song is worth
+def test_an_even_crowd_changes_nothing_when_catalogues_are_equal():
+    x, labels, groups, weights = corpus(2)
+    K = {s: x[:, a:b] / np.linalg.norm(x[:, a:b], axis=1, keepdims=True) for s, a, b in (("words", 0, 400), ("characters", 0, 250), ("meaning", 150, 400))}
+    K = {s: v @ v.T for s, v in K.items()}
+    law = {s: {"cosine": dict(zip(("c_shared", "a_artist", "e_private"), three_numbers(k, labels, groups)))} for s, k in K.items()}
+    d = {"labels": labels, "groups": groups, "weights": weights, "label_count": AUTHORS, "fold": groups % 5}
+    out, verdict = even_crowd(d, K, law)
+    assert all(verdict.values()) and all(r["mrr_difference"] == 0 == r["artist_mean_difference"] for r in out["even_minus_as_it_is"])
+    keep = np.flatnonzero((labels == 0) | (np.arange(len(x)) % 9 < 4))                     # now one artist has 9 songs, the others 4
+    d = {k: v[keep] if isinstance(v, np.ndarray) else v for k, v in d.items()}
+    d["groups"] = np.unique(d["groups"], return_inverse=True)[1]
+    out, _ = even_crowd(d, {s: k[np.ix_(keep, keep)] for s, k in K.items()}, law)
+    assert (out["median_songs"], out["artists_with_more_songs_than_the_median"], out["smallest_weight_of_a_song"]) == (4.0, 1, round(4 / 9, 3))
+    test, k = d["fold"] != 0, K["words"][np.ix_(keep, keep)]
+    v = np.sqrt(np.where(d["labels"] == 0, 4 / 9, 1.0))
+    by_hand = reciprocal_ranks(author_scores(compete(k * v[:, None] * v), d["labels"], d["groups"], d["weights"], AUTHORS), d["labels"])
+    assert abs(out["mrr"]["words/even"]["songs"] - by_hand[test].mean()) < 1e-4
+    c, a = law["words"]["cosine"]["c_shared"], law["words"]["cosine"]["a_artist"]
+    assert abs(out["a_further_song_lowers_the_score_beyond"]["words"] - np.sqrt((1 - c) * (2 - c)) / a) < 0.1
+
+
 def test_the_numbers_of_the_witnesses_equal_their_definition():
     x, labels, groups, weights = corpus(2)
     S, asked = x @ x.T, np.arange(1, len(x), 3)
@@ -502,7 +536,7 @@ def test_the_reader_uses_the_right_features():
     for support in (np.ones(len(x), bool), groups % 3 != 0):
         names, F, there = reader_features(K, labels, groups, weights, AUTHORS, train, support)
         assert F.shape == (len(x), AUTHORS, 7) and there.all()
-        S = compete(x @ x.T)
+        S = compete_with_crowd(x @ x.T, np.flatnonzero(support))
         curve = log_odds_curve(S, labels, groups, train, np.random.default_rng(20260825))
         want = {name: np.zeros((len(x), AUTHORS)) for name in names}
         for q in range(len(x)):

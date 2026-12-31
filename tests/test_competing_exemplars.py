@@ -11,8 +11,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from competing_exemplars import (  # noqa: E402
-    author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, strict_author_scores,
-    unit_diagonal, zscore_rows)
+    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, reciprocal_ranks,
+    scores_of_the_known, shortened, strict_author_scores, unit_diagonal, zscore_rows)
 
 
 def unit(x):
@@ -126,20 +126,103 @@ def test_helps_when_the_crowd_shares_patterns_and_does_no_harm_when_it_does_not(
 
 
 def test_the_whole_method_in_four_lines():
-    """The listing printed in the article: X holds all texts, W[j, a] the weight of text j for author a, a row of zeros if the
-    author is unknown. The same scores as the functions used for the results."""
-    X, labels, groups, weights = corpus(2)
-    unknown = np.isin(np.arange(len(X)), np.arange(4, len(X), 9))          # one text of every author, none has a near-copy
-    W = np.zeros((len(X), 12))
-    W[np.arange(len(X)), labels] = np.where(unknown, 0.0, weights)
+    """The listing printed in the article: X holds the known texts, W[j, a] is one if author a wrote text j and zero otherwise, Q
+    holds the texts in question. The same scores as the functions used for the results, up to a factor for every text in Q."""
+    x, labels, groups, weights = corpus(2)
+    unknown = np.isin(np.arange(len(x)), np.arange(4, len(x), 9))          # one text of every author, none has a near-copy
+    X, Q, W = x[~unknown], x[unknown], np.eye(12)[labels[~unknown]]
 
-    K = X @ X.T                                                            # cosines of all texts
-    S = np.eye(len(K)) - np.linalg.inv(K + np.eye(len(K)))                 # rebuild and credit
-    S = S / np.sqrt(np.outer(S.diagonal(), S.diagonal()))
-    score = S @ W / np.sqrt(np.sum(W * (S @ W), axis=0))                   # fair share
+    M = np.linalg.inv(X @ X.T + np.eye(len(X)))                            # rebuild
+    W = W / np.sqrt(1 - M.diagonal())[:, None]                             # credit
+    length = np.sqrt(np.sum(W * (W - M @ W), axis=0))                      # fair share
+    score = Q @ X.T @ M @ W / length
 
-    want = author_scores(compete(K), labels, np.arange(len(X)), np.where(unknown, 0.0, weights), 12, queries=np.flatnonzero(unknown))
-    np.testing.assert_allclose(score[unknown], want, atol=1e-9)
+    known, q, one, alone = np.flatnonzero(~unknown), np.flatnonzero(unknown), np.ones(len(x)), np.arange(len(x))
+    want = author_scores(compete_with_crowd(x @ x.T, known), labels, alone, one, 12, queries=q, support=~unknown)
+    np.testing.assert_allclose(score / score[:, :1], want / want[:, :1], atol=1e-8)
+    np.testing.assert_allclose(scores_of_the_known(x @ x.T, known, labels, alone, one, 12, q), want, atol=1e-9)
+
+
+def test_only_the_known_texts_compete():
+    """scores_of_the_known and HiddenTexts.without equal the plain functions on a corpus without the silent texts."""
+    x, labels, groups, weights = corpus(3)
+    K, rng = x @ x.T, np.random.default_rng(5)
+    known = np.flatnonzero((groups % 4 != 1) & (labels != 7) & (np.arange(len(x)) != 10))
+    assert np.isin([9, 11], known).all() and groups[9] == groups[10] == groups[11]
+    for lam in (1.0, 0.3):
+        for q in (np.flatnonzero(groups % 4 == 1), np.r_[known[:3], 10, 9]):     # 9, 10 and 11 are near-copies, 9 and 11 are known
+            want = author_scores(compete_with_crowd(K, known, lam), labels, groups, weights, 12, queries=q, support=np.isin(np.arange(len(x)), known))
+            got = scores_of_the_known(K, known, labels, groups, weights, 12, q, lam)
+            np.testing.assert_allclose(got, want, atol=1e-9)
+            assert np.all(np.isneginf(got[:, 7]))
+    hiding = HiddenTexts(crowd_inverse(K), 1.0, labels, groups, weights, 12)
+    for i in (2, 20, 77):
+        hidden = np.setdiff1d(rng.choice(len(x), 40, replace=False), np.flatnonzero(groups == groups[i]))
+        rest = np.setdiff1d(np.arange(len(x)), hidden)
+        want = author_scores(compete(K[np.ix_(rest, rest)]), labels[rest], groups[rest], weights[rest], 12, queries=[int(np.searchsorted(rest, i))])[0]
+        np.testing.assert_allclose(hiding.without(i, hidden), want, atol=1e-9)
+
+
+def test_silent_texts_by_the_authors_take_credit():
+    """Twelve authors are known from three texts each. Five more texts of everybody that are not known to be theirs do harm in the
+    crowd, compared with as many texts by strangers, whatever the texts share."""
+    lead, found = [], []
+    for shared in (0, 4):
+        for seed in range(4):
+            x, labels, _, _ = corpus(shared, seed, authors=24)
+            K, one, alone, place = x @ x.T, np.ones(len(x)), np.arange(len(x)), np.arange(len(x)) % 9
+            ours, rest = labels < 12, place > 3
+            q, known = np.flatnonzero(ours & (place == 0)), ours & (place >= 1) & (place <= 3)
+            silent, strangers = (author_scores(compete_with_crowd(K, np.flatnonzero(known | crowd)), np.minimum(labels, 12), alone, one, 13, queries=q,
+                                               support=known)[:, :12] for crowd in (ours & rest, ~ours & rest))
+            at = np.arange(len(q)), labels[q]
+            lead.append(float((zscore_rows(strangers)[at] - zscore_rows(silent)[at]).mean()))
+            found.append(float((reciprocal_ranks(strangers, labels[q]) - reciprocal_ranks(silent, labels[q])).mean()))
+    assert min(lead) > 0, lead
+    assert np.mean(found) > 0.01, found
+
+
+def test_an_even_crowd_is_a_rebuild_in_which_prolific_authors_pay_more():
+    """compete(shortened(K, count)) are the credits when the coefficient b_j costs lam b_j^2 / count_j."""
+    x, labels, _, _ = corpus(2)
+    lam, n = 0.7, len(x)
+    labels = np.minimum(labels, 8)                                       # eight authors with 9 texts, one with 36
+    count, K = even_weights(labels), x @ x.T
+    np.testing.assert_allclose(np.unique(count), [0.25, 1.0])
+    S = np.zeros((n, n))                                                 # the crowd rebuilds text i; S_ij: text j times what is left of i
+    for i in range(n):
+        b = np.linalg.solve(K + lam * np.diag(1.0 / count), K[:, i])
+        S[i] = (x[i] - b @ x) @ x.T
+    np.testing.assert_allclose(compete(shortened(K, count), lam), unit_diagonal(S), atol=1e-8)
+    alone, one, asked, known = np.arange(n), np.ones(n), np.arange(0, n, 3), np.setdiff1d(np.arange(n), np.arange(0, n, 3))
+    P = np.linalg.inv(K[np.ix_(known, known)] + lam * np.diag(1.0 / even_weights(labels[known])))
+    want = author_scores(unit_diagonal(K - K[:, known] @ P @ K[known]), labels, alone, one, 9, queries=asked, support=~np.isin(alone, asked))
+    np.testing.assert_allclose(scores_of_the_known(K, known, labels, alone, one, 9, asked, lam, even=True), want, atol=1e-9)
+    np.testing.assert_allclose(even_weights(np.repeat(np.arange(5), 7)), 1.0)       # equal catalogues: nothing changes
+
+
+def test_an_authors_own_texts_compete_and_an_even_crowd_keeps_this_in_bounds():
+    """Two texts by one author have the similarity a, others none. The score of the right author, known from k texts that count f
+    each, is then exactly a sqrt(k l / ((ka + e)(ka + e + l)) / own) with l = lam / f. In the crowd as it is, what the author
+    earns before the division by the text's own part falls beyond sqrt(e(e + lam)) / a texts; in an even crowd it never does."""
+    a, lam, others = 0.05, 1.0, 10
+    e = 1.0 - a
+
+    def earned(k, f):
+        return a * np.sqrt(k * (lam / f) / ((k * a + e) * (k * a + e + lam / f)))
+    sizes = (1, 5, 10, 27, 60, 200)
+    for even in (False, True):
+        for k in sizes:
+            labels = np.r_[0, np.zeros(k, int), np.repeat(np.arange(1, 8), others)]
+            K = np.where(labels[:, None] == labels[None, :], a, 0.0) + e * np.eye(len(labels))
+            f = min(1.0, others / k) if even else 1.0
+            own = 1.0 - k * a ** 2 / (k * a + e + lam / f)
+            got = scores_of_the_known(K, np.arange(1, len(labels)), labels, np.arange(len(labels)), np.ones(len(labels)), 8, np.array([0]), lam, even)[0]
+            np.testing.assert_allclose(got[0], earned(k, f) / np.sqrt(own), atol=1e-10)
+            np.testing.assert_allclose(got[1:], 0.0, atol=1e-10)
+    k = np.arange(1, 2000)
+    assert abs(k[earned(k, 1.0).argmax()] - np.sqrt(e * (e + lam)) / a) <= 1
+    assert np.all(np.diff(earned(k, np.minimum(1.0, others / k))) > 0)
 
 
 def test_the_crowd_formula_is_the_woodbury_identity():

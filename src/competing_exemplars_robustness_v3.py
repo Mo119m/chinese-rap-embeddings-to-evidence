@@ -19,11 +19,16 @@ PART 1, VERSIONS OF THE TEXT
   stripped, no guests           songs whose title marks a collaboration are not attributed and speak for no artist
   stripped, no shared passage   for every song to be attributed, every song that shares with it a run of eight units (a
                                 unit is one Chinese character or one Latin word) speaks for no artist
-In the last two versions the songs that are left out still compete; the competition never sees whose they are.
 
 PART 2, TOPIC. For every song to be attributed, every artist, the right one included, loses the 25, 50 or 75% of the songs
 that are closest in MEANING to it (cosine of the BGE-M3 vectors); the words of the rest are then compared as before. Losing songs
 costs something in itself, so the same number of songs is also removed at random.
+
+SONGS THAT ARE LEFT OUT DO NOT COMPETE. In the first run of this arm (30 December 2026) they did: they spoke for no artist,
+but stayed in the crowd. A silent song by the right artist is as good a source for the song in question as the artist's other
+songs are, takes credit from them, and this credit is lost (src/competing_exemplars.py). This was noticed on the public
+collections, after all results of the first run had been read. Now the songs that are left out are gone for the competition as
+well; the rules below are unchanged, and what the first design gives is kept in the JSON under "left_out_songs_still_compete".
 
 PART 3, SHORT AND LONG LYRICS. The main result by thirds of lyric length.
 
@@ -54,7 +59,8 @@ from scipy import sparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from competing_exemplars import author_scores, compete, members_of, reciprocal_ranks, zscore_rows  # noqa: E402
+from competing_exemplars import (  # noqa: E402
+    HiddenTexts, author_scores, compete, compete_with_crowd, crowd_inverse, members_of, reciprocal_ranks, zscore_rows)
 from competing_exemplars_v3 import (  # noqa: E402
     DEVELOPMENT_FOLD, SPACES, above, character_vectors, compare, cosines, encoder_vectors, into_words, load_spaces, summary, word_vectors)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
@@ -108,19 +114,37 @@ def average_without(S, barred, labels, groups, weights, label_count, queries):
     return out
 
 
-def without_the_closest(S, closeness, cut, labels, groups, weights, label_count):
-    """Cosine with the average song after each artist loses the `cut` share of songs that are closest to the query."""
-    n = len(labels)
-    out = np.full((n, label_count), -np.inf)
+def kept_songs(closeness, cut, labels, groups, queries, label_count):
+    """keep[r, j]: song j is left for query r after each artist has lost the `cut` share of songs that are closest to the query."""
+    keep = np.zeros((len(queries), len(labels)), bool)
     for l in range(label_count):
         m = np.flatnonzero(labels == l)
-        allowed = groups[None, m] != groups[:, None]
-        key = np.where(allowed, closeness[:, m], -np.inf)
+        allowed = groups[None, m] != groups[queries][:, None]
+        key = np.where(allowed, closeness[np.ix_(queries, m)], -np.inf)
         rank = np.argsort(np.argsort(-key, axis=1, kind="stable"), axis=1, kind="stable")
-        a = (allowed & (rank >= np.floor(cut * allowed.sum(1))[:, None])) * weights[m][None, :]
-        num, length2 = (a * S[:, m]).sum(1), ((a @ S[np.ix_(m, m)]) * a).sum(1)
-        good = a.sum(1) > 0
-        out[good, l] = num[good] / np.sqrt(np.maximum(length2[good], 1e-12))
+        keep[:, m] = allowed & (rank >= np.floor(cut * allowed.sum(1))[:, None])
+    return keep
+
+
+def competition_of_the_kept(K, keep, labels, weights, label_count, queries, lam=1.0, device=None):
+    """The three steps when every query has its own list of songs that exist for it. One inversion per query, in single precision,
+    on the GPU if there is one; the values are right up to a factor for every query."""
+    import torch
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    Kt = torch.as_tensor(np.asarray(K, np.float32), device=device)
+    W = torch.zeros((len(labels), label_count), device=device)
+    W[torch.arange(len(labels)), torch.as_tensor(labels)] = torch.as_tensor(np.asarray(weights, np.float32), device=device)
+    out = np.full((len(queries), label_count), -np.inf)
+    for r, q in enumerate(np.asarray(queries).tolist()):
+        j = torch.as_tensor(np.flatnonzero(keep[r]), device=device)
+        A = Kt[j][:, j]
+        A.diagonal().add_(lam)
+        M = torch.cholesky_inverse(torch.linalg.cholesky(A))
+        a = W[j] / (1.0 - lam * M.diagonal()).clamp_min(1e-7).sqrt()[:, None]
+        Ma = M @ a
+        square = (a * a).sum(0) - lam * (a * Ma).sum(0)
+        score = (Kt[q, j] @ Ma) / square.clamp_min(1e-12).sqrt()
+        out[r] = torch.where(a.any(0), score, torch.full_like(score, -torch.inf)).double().cpu().numpy()
     return out
 
 
@@ -183,21 +207,36 @@ def main() -> int:
             "no headings, no credit words": ("no headings, no credit words", confirm, w, None), "no names": ("no names", confirm, w, None),
             "stripped": ("stripped", confirm, w, None), "stripped, no guests": ("stripped", solo, alone, None),
             "stripped, no shared passage": ("stripped", confirm, w, barred)}
-    arms, held, before, after = {}, None, {}, {}
+    arms, held, before, after, first_design = {}, None, {}, {}, {}
     for arm, (version, q, weight, bar) in plan.items():
         if version != held:
             before, after = {}, {}
             before, held = matrices(version), version
             after = {space: compete(Ks) for space, Ks in before.items()}
-        scores = {}
+        scores, still = {}, {}
         for space in before:
-            for kind, S in (("cosine", before[space]), ("competition", after[space])):
-                scores[f"{space}/{kind}"] = (author_scores(S, li, gi, weight, L, queries=q, support=weight > 0) if bar is None
-                                             else average_without(S, bar, li, gi, weight, L, q))
+            if bar is not None:
+                scores[f"{space}/cosine"] = average_without(before[space], bar, li, gi, weight, L, q)
+                hiding = HiddenTexts(crowd_inverse(before[space]), 1.0, li, gi, weight, L)
+                scores[f"{space}/competition"] = np.stack([hiding.without(int(i), np.flatnonzero(bar[i] & (gi != gi[i]))) for i in q])
+                still[space] = average_without(after[space], bar, li, gi, weight, L, q)
+                del hiding
+                continue
+            scores[f"{space}/cosine"] = author_scores(before[space], li, gi, weight, L, queries=q, support=weight > 0)
+            everybody = author_scores(after[space], li, gi, weight, L, queries=q, support=weight > 0)
+            if (weight > 0).all():
+                scores[f"{space}/competition"] = everybody
+            else:
+                still[space] = everybody
+                scores[f"{space}/competition"] = author_scores(compete_with_crowd(before[space], np.flatnonzero(weight > 0)), li, gi, weight, L, queries=q, support=weight > 0)
         if "meaning/cosine" in scores:
             for kind in ("cosine", "competition"):
                 scores[f"joined/{kind}"] = sum(zscore_rows(scores[f"{s}/{kind}"]) for s in SPACES)
         rr = {k: reciprocal_ranks(x, li[q]) for k, x in scores.items()}
+        if still:
+            still["joined"] = sum(zscore_rows(still[s]) for s in SPACES)
+            first_design[arm] = {f"{s}/competition": round(float(reciprocal_ranks(x, li[q]).mean()), 4) for s, x in still.items()}
+            print(f"{arm}: if the songs left out still compete {first_design[arm]}", flush=True)
         pairs = [(k, k.replace("/competition", "/cosine")) for k in rr if k.endswith("/competition")]
         arms[arm] = {"queries": int(len(q)), "systems": {k: summary(x, li[q], L, weight[q], small[q]) for k, x in rr.items()},
                      "competition_minus_cosine": compare(rr, pairs, gi[q], np.ones(len(q), bool), li[q], L)}
@@ -214,11 +253,23 @@ def main() -> int:
     chance = np.random.default_rng(SEED).random((n, n)).astype(np.float32)
     rr = {f"{kind}/nothing removed": reciprocal_ranks(author_scores(S[kind], li, gi, w, L), li) for kind in S}
     names = ["nothing removed"]
+
+    def placed(scores):
+        out = np.zeros(n)
+        out[confirm] = reciprocal_ranks(scores, li[confirm])
+        return out
+    first_design["topic"] = {}
     for how, closeness in (("closest in meaning", K_main["meaning"]), ("at random", chance)):
         for share in CUTS:
             names.append(f"{share:.0%} removed, {how}")
-            for kind in S:
-                rr[f"{kind}/{names[-1]}"] = reciprocal_ranks(without_the_closest(S[kind], closeness, share, li, gi, w, L), li)
+            keep = kept_songs(closeness, share, li, gi, confirm, L)
+            gone = np.ones((n, n), bool)
+            gone[confirm] = ~keep
+            rr[f"cosine/{names[-1]}"] = placed(average_without(S["cosine"], gone, li, gi, w, L, confirm))
+            rr[f"competition/{names[-1]}"] = placed(competition_of_the_kept(K_main["words"], keep, li, w, L, confirm))
+            first_design["topic"][names[-1]] = round(float(placed(average_without(S["competition"], gone, li, gi, w, L, confirm))[confirm].mean()), 4)
+            print(f"   {names[-1]} at {time.time() - started:.0f}s; if the songs removed still compete {first_design['topic'][names[-1]]}", flush=True)
+            del keep, gone
     topic = {name: {**{kind: round(float(rr[f"{kind}/{name}"][everywhere].mean()), 4) for kind in S}, **row}
              for name, row in zip(names, compare(rr, [(f"competition/{x}", f"cosine/{x}") for x in names], gi, everywhere, li, L))}
     for name, x in topic.items():
@@ -242,6 +293,7 @@ def main() -> int:
                "removed": {"names_of_performers": len(performers(rows)), "catalogue_surfaces": len(catalogue(root)), "share_of_letters_kept": kept,
                            "songs_marked_as_collaborations": int(guests.sum()), "shared_passages": passages},
                "versions": arms, "topic": topic, "lyric_length": length,
+               "left_out_songs_still_compete": {"note": "design of the first run, 2026-12-30: MRR of the competition when songs that speak for nobody stay in the crowd", **first_design},
                "verdict": {"B1_gain_in_every_version_and_space": all(above(r) for a in arms.values() for r in a["competition_minus_cosine"]),
                            "B2_share_of_the_joined_score_kept": round(bare / whole, 4), "B2_at_least_nine_tenths": bare >= 0.9 * whole,
                            "B3_gain_in_words_without_the_closest_half": above(topic["50% removed, closest in meaning"])},

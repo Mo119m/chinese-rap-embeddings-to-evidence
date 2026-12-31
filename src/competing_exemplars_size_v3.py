@@ -23,7 +23,9 @@ near-copy (for the others the classifier knows the near-copies and the sum does 
 PART 3, ONE SONG, ONE VOTE. If the known songs spoke independently, the best use of them would be to turn each
 similarity into log-odds ("same artist or not") and add these up over an artist's songs. The log-odds curve is
 fitted on pairs of songs of the four training folds (isotonic regression, names used), the votes are added up for
-the songs of the fifth. Two descriptions of how far the votes are from independent: the correlation of the similarities
+the songs of the fifth. Only the known songs compete: in a first run the songs of the fifth fold took part in the competition as
+well, which takes credit from the known songs of their own artists (src/competing_exemplars.py, "Who competes?"); its figures
+stay on record under "first run". Two descriptions of how far the votes are from independent: the correlation of the similarities
 of one song with two songs of the SAME WRONG artist (after removing each song's own mean, near-copies counted once;
 independent votes would give zero), and the factor by which the summed log-odds have to be shrunk to be calibrated
 (independent votes would need none, 1).
@@ -41,6 +43,11 @@ Being ahead of half of the others is fairness on average. The MRR, however, live
 scatter more when little is known can be fair on average and still come first too often. So the second figure is the MRR that
 the wrong artist gets among the wrong artists; without favour it is that of a random order.
 
+PART 6, AN EVEN CROWD. Added on 30 December 2026, after everything else had been read and after the even crowd
+(src/competing_exemplars.py) had been worked out on public poems and on the development songs. The main run let every song count
+the same in the crowd. Does it make a difference for the lyrics if no artist counts for more than the artist with the median
+number of songs? And what does the account say: from how many known songs on does a further one lower the score of its artist?
+
 READING RULES, fixed before the run.
  Z1 dividing by the length serves small catalogues better than the plain sum if, after the competition, fair share minus sum is
     above zero for artists with fewer than 20 songs, both intervals (songs, artists), in words, characters and meaning; the
@@ -55,6 +62,9 @@ READING RULES, fixed before the run.
     characters, meaning and joined.
  Z5 (added after Z4 had been read, before the second figure was computed) a rule puts artists known from few songs at the top
     without reason if the MRR of a wrong artist cut to 5 songs is above that of a random order, the whole interval; read as Z4.
+
+ Z6 (fixed before the test songs were scored with it) an even crowd costs the lyrics nothing if even crowd minus crowd as it is
+    stays above -0.01, both intervals (songs, artists), in words, characters, meaning and joined.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_size_v3.py --private-root <root>
     (--part 5 runs the last part alone and adds it to the file of the others)
@@ -76,7 +86,9 @@ from scipy.special import logsumexp
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from competing_exemplars import HiddenTexts, author_scores, author_sums, compete, crowd_inverse, members_of, reciprocal_ranks, zscore_rows  # noqa: E402
+from competing_exemplars import (  # noqa: E402
+    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, members_of, reciprocal_ranks,
+    shortened, zscore_rows)
 from competing_exemplars_v3 import (  # noqa: E402
     DEVELOPMENT_FOLD, LAMBDA, REPLICATES, SPACES, above, artist_means, compare, load_spaces, wrong_authors_by_size)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
@@ -96,6 +108,7 @@ KNOWN, DRAWS = (1, 2, 3, 5, 10, 20), 2
 TAKEN_OFF = (0.25, 0.5, 0.75, 0.9)
 SYSTEMS = ("cosine", "noise-corrected average", "competition")
 MARGIN, NO_FAVOUR = 0.01, (0.45, 0.55)
+CROWDS = ("as it is", "even")
 
 
 def group_mask(groups):
@@ -163,6 +176,27 @@ def shrink_factor(votes, truth):
     """The b that makes softmax(b x votes) the best calibrated: 1 if the votes are independent, less if they repeat each other."""
     rows = np.arange(len(truth))
     return float(minimize_scalar(lambda b: -(b * votes[rows, truth] - logsumexp(b * votes, axis=1)).mean(), bounds=(0.0, 3.0), method="bounded").x)
+
+
+# ------------------------------------------------------------------ part 6: an even crowd
+def even_crowd(d, K, law):
+    """Returns the block for the JSON and the verdict Z6."""
+    li, gi, w, L = d["labels"], d["groups"], d["weights"], d["label_count"]
+    songs, tested, count = np.bincount(li, minlength=L), d["fold"] != DEVELOPMENT_FOLD, even_weights(li)
+    scores = {(s, x): author_scores(compete(k if x == "as it is" else shortened(k, count), LAMBDA), li, gi, w, L) for s, k in K.items() for x in CROWDS}
+    scores |= {("joined", x): sum(zscore_rows(scores[s, x]) for s in K) for x in CROWDS}
+    rr = {f"{s}/{x}": reciprocal_ranks(v, li) for (s, x), v in scores.items()}
+    rows = compare(rr, [(f"{s}/even", f"{s}/as it is") for s in (*K, "joined")], gi, tested, li, L)
+    few = tested & (songs[li] < 20)
+    out = {"artists_with_more_songs_than_the_median": int((songs > np.median(songs)).sum()), "median_songs": float(np.median(songs)),
+           "smallest_weight_of_a_song": round(float(count.min()), 3),
+           "a_further_song_lowers_the_score_beyond": {s: round(float(np.sqrt((1 - x["cosine"]["c_shared"]) * (1 - x["cosine"]["c_shared"] + LAMBDA)) / x["cosine"]["a_artist"]), 1) for s, x in law.items()},
+           "mrr": {k: {"songs": round(float(x[tested].mean()), 4), "recall_at_1": round(float((x[tested] == 1).mean()), 4),
+                       "artists": round(float(np.nanmean(artist_means(x[tested], li[tested], L))), 4), "artists_with_fewer_than_20_songs": round(float(x[few].mean()), 4)} for k, x in rr.items()},
+           "even_minus_as_it_is": rows}
+    for r in rows:
+        print(f"   even crowd, {r['system']}: {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}", flush=True)
+    return out, {r["system"].split("/")[0]: above(r, MARGIN) for r in rows}
 
 
 # ------------------------------------------------------------------ parts 4 and 5: one artist cut to k songs
@@ -356,11 +390,12 @@ def main() -> int:
             votes, share4 = np.zeros((n, L)), np.zeros((n, L))
             for k in range(FOLDS):                                        # names of the other four folds only
                 train, q = np.flatnonzero(fold != k), np.flatnonzero(fold == k)
-                curve = log_odds_curve(S, li, gi, train, np.random.default_rng(SEED + k))
+                T = S if kind == "cosine" else compete_with_crowd(K[name], train, LAMBDA)       # only known songs compete
+                curve = log_odds_curve(T, li, gi, train, np.random.default_rng(SEED + k))
                 W = np.zeros((len(train), L))
                 W[np.arange(len(train)), li[train]] = w[train]
-                votes[q] = curve(S[np.ix_(q, train)]) @ W
-                share4[q] = author_scores(S, li, gi, w, L, queries=q, support=fold != k)
+                votes[q] = curve(T[np.ix_(q, train)]) @ W
+                share4[q] = author_scores(T, li, gi, w, L, queries=q, support=fold != k)
             rr[f"votes added up, four folds known/{kind}"] = reciprocal_ranks(votes, li)
             rr[f"fair share, four folds known/{kind}"] = reciprocal_ranks(share4, li)
             shrink[name][kind] = round(shrink_factor(votes[confirm], li[confirm]), 3)
@@ -383,6 +418,15 @@ def main() -> int:
             print(f"   {key:56s} " + "  ".join(f"{a} {b:.4f}" for a, b in x.items()), flush=True)
         for r in rows["fewer_than_20_songs"] + rows["all_songs"]:
             print(f"      {r['system']} - {r['minus']}: {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}", flush=True)
+
+    even, z6 = even_crowd(d, K, law)
+    first = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else {}
+    first_run = first.get("first_run") or {
+        "what_was_different": "part 3: the songs to be attributed competed as well",
+        "votes_and_fair_share_four_folds_known": {s: {k: v for k, v in x["mrr"].items() if "four folds known/competition" in k} | {
+            "comparison": next(r for r in x["comparisons"]["all_songs"] if r["system"] == "votes added up, four folds known/competition")}
+            for s, x in first.get("adding_credits", {}).items()},
+        "summed_votes_have_to_be_shrunk_to": {s: x["competition"] for s, x in first.get("summed_votes_have_to_be_shrunk_to", {}).items()}}
 
     # ---------------------------------------------------------------- part 4
     distinct = np.asarray([len(np.unique(gi[li == l])) for l in range(L)])
@@ -426,10 +470,10 @@ def main() -> int:
                "similarities_with_two_songs_of_a_wrong_artist_move_together": moves, "summed_votes_have_to_be_shrunk_to": shrink,
                "known_songs": {"songs_attributed": int(len(queries)), "artists": int((distinct >= max(KNOWN) + 1).sum()), "candidates": L, "draws": DRAWS,
                                "noise_correction_takes_off_at_most": cut.share, "curves": curves},
-               "wrong_artists": wrong, "margin": MARGIN,
+               "wrong_artists": wrong, "even_crowd": even, "first_run": first_run, "margin": MARGIN,
                "verdict": {"Z1_fair_share_beats_the_sum_for_small_catalogues": z1, "Z2_votes_add_up_only_after_the_competition": z2,
                            "Z3_helps_with_few_known_songs": helps, "Z4_no_favour_at_5_known_songs": fair,
-                           "Z5_on_top_without_reason_at_5_known_songs": on_top},
+                           "Z5_on_top_without_reason_at_5_known_songs": on_top, "Z6_even_crowd_costs_the_lyrics_nothing": z6},
                "privacy": "Aggregates over bands of at least ten artists; no text, song identifier, per-artist value or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     if min(b["artists"] for b in law["words"]["cosine"]["bands"]) < 10:

@@ -33,7 +33,7 @@ PART 2, IS ANYTHING LEFT ON THE TABLE. Everything else known, as in the main run
 per feature, the same for all artists; conditional logit) sees 19 summaries of the similarities between a song and an
 artist's songs: for words, characters and meaning the fair share before and after the competition, the plain sum,
 the votes added up, the nearest song and the nearest three; and the catalogue size. It is trained on the songs of four
-folds, with summaries that know the names of these four folds only, and read on the fifth.
+folds, with summaries in which only these four folds compete and speak, and read on the fifth, where all songs do.
 
 READING RULES, fixed before folds 1-4 were read for this arm with these vectors.
  T1 the method is "as good as training" in a space if the interval of its MRR minus that of the trained classifier that
@@ -422,8 +422,8 @@ def feature_sampling(X, labels, weights, label_count, train, queries, share, rng
 
 # ------------------------------------------------------------------ a trained reader on top
 def reader_features(K, labels, groups, weights, label_count, train, support):
-    """19 summaries per (song, artist), standardised within a song. `support` marks the songs whose artists are known; the log-odds
-    curves are fitted on pairs of the songs `train`."""
+    """19 summaries per (song, artist), standardised within a song. `support` marks the songs whose artists are known: only they
+    compete and speak. The log-odds curves are fitted on pairs of the songs `train`."""
     n = len(labels)
     known = np.where(support, weights, 0.0)
     rows = [np.flatnonzero((labels == l) & support) for l in range(label_count)]
@@ -437,7 +437,7 @@ def reader_features(K, labels, groups, weights, label_count, train, support):
         names.append(name)
         F.append(np.where(there, z, 0).astype(np.float32))
     for space, Ks in K.items():
-        S = compete(Ks)
+        S = compete(Ks) if support.all() else compete_with_crowd(Ks, np.flatnonzero(support))
         credit, square, count = author_sums(S, labels, groups, weights, label_count, support=support)
         if there is None:
             there = count > 1e-9

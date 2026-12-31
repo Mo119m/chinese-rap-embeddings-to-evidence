@@ -2106,6 +2106,20 @@ Every artist loses the songs closest in meaning to the query, or as many at rand
 | 50% removed, at random | 0.3767 | 0.4450 | +0.0683 [0.0597, 0.0775] | +0.1192 [0.0965, 0.1417] |
 | 75% removed, at random | 0.3003 | 0.3208 | +0.0205 [0.0118, 0.0293] | +0.0677 [0.0473, 0.0885] |
 
+### Public collections, first run (`competing_exemplars_public_first_run.json`)
+
+The recipe of the lyrics with nothing changed. The results split. In the news the competition is better throughout. In the two collections of poems, where a few poets have hundreds of texts, authors with few texts gain much and authors with many lose, so that words lose over texts while they gain over authors. In the forum the two rules are close. After this run had been read two things were changed, and the run stays on record. (1) Who competes: in the forum, in the comparison with trained classifiers and in the experiment with set catalogue sizes, the texts to be attributed had competed as well; now only known texts do. (2) An even crowd, in which no author counts for more than the author with the median number of texts, as an additional rule; it was worked out on development texts. The second run (`src/competing_exemplars_public.py`) keeps the rules P1 to P4 and adds P5; two collections that nobody had looked at test the even crowd (`src/competing_exemplars_fresh.py`, rules F1 to F5, published before any score).
+
+MRR over texts, in brackets the mean over authors; first run, cosine and competition:
+
+| collection | authors | texts | words: cosine | competition | characters: cosine | competition | meaning: cosine | competition | joined: cosine | competition |
+|---|---|---|---|---|---|---|---|---|---|---|
+| poems | 299 | 13,156 | 0.4333 (0.1731) | 0.3046 (0.2067) | 0.5000 (0.1686) | 0.5077 (0.2953) | 0.2325 (0.1554) | 0.2617 (0.1860) | 0.4972 (0.1900) | 0.5025 (0.3027) |
+| ci | 295 | 9,572 | 0.3893 (0.1750) | 0.2981 (0.2163) | 0.4253 (0.1645) | 0.4603 (0.3091) | 0.2265 (0.1598) | 0.2491 (0.1955) | 0.4371 (0.1880) | 0.4779 (0.3330) |
+| news | 50 | 3,993 | 0.8515 (0.8505) | 0.9086 (0.9083) | 0.8291 (0.8277) | 0.8927 (0.8923) | 0.7892 (0.7883) | 0.8355 (0.8349) | 0.8406 (0.8394) | 0.9018 (0.9016) |
+| forum, same topic | 400 | 3,200 | 0.5790 (0.5790) | 0.5367 (0.5367) | 0.5318 (0.5318) | 0.5178 (0.5178) | 0.4519 (0.4519) | 0.4634 (0.4634) | 0.5830 (0.5830) | 0.5882 (0.5882) |
+| forum, other topic | 400 | 3,200 | 0.1712 (0.1712) | 0.1733 (0.1733) | 0.1592 (0.1592) | 0.1632 (0.1632) | 0.1116 (0.1116) | 0.1190 (0.1190) | 0.1622 (0.1622) | 0.1838 (0.1838) |
+
 ### A second program (`competing_exemplars_second_program.json`)
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.

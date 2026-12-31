@@ -525,6 +525,14 @@
       "reading": "Fold 0 only: single words and runs of one to three characters from the lyrics as sung. First look of 2026-12-29 with the September text: joined 0.4920 to 0.6456, superseded by the main run.",
       "sha256": "2193a351d26cc478d8a85580ce2f8c71aae7f445f1ce7feab6b4a8666f71c1e0",
       "written": "2026-12-30T19:42"
+    },
+    "competing_exemplars_public_first_run.json": {
+      "arm": "competing exemplars on public collections, first run (superseded)",
+      "completed_in_pipeline": true,
+      "run": "python src/competing_exemplars_public.py --root <root> --jobs 8 (as of commit c0e366c)",
+      "reading": "better for authors with few texts everywhere, worse over texts for words in two collections of poems; read before the crowd was corrected",
+      "sha256": "389b35e3eab98184362790ab5e7c3f09079383d0521fd1ae8b86e48f676cde86",
+      "written": "2026-12-30T19:57"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

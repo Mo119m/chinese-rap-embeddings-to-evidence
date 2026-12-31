@@ -12,9 +12,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+import competing_exemplars_fresh as fresh  # noqa: E402
 import competing_exemplars_public as study  # noqa: E402
 import public_corpora as pc  # noqa: E402
-from competing_exemplars import author_scores, compete, reciprocal_ranks  # noqa: E402
+from competing_exemplars import author_scores, compete, compete_with_crowd, even_weights, reciprocal_ranks, shortened  # noqa: E402
 from leakage_groups_v2 import near_duplicate_pairs  # noqa: E402
 
 
@@ -78,7 +79,57 @@ class ForumTests(unittest.TestCase):
         self.assertNotIn("<br>", rows[0][0])
 
 
+class MemberTests(unittest.TestCase):
+    def test_members_were_not_seen_before_and_their_known_posts_come_from_everywhere(self):
+        many = {"cooking-stackexchange-com": range(1, 41), "math-stackexchange-com": range(1, 31), "gaming-stackexchange-com": range(1, 21)}
+        with TemporaryDirectory() as folder:
+            path = ForumTests.archive(self, folder, {a: many for a in range(1, 13)} | {13: {"math-stackexchange-com": range(1, 31)}})
+            seen = {r[1] for r in pc.forum(path, authors=5)[0]}
+            rows, note = pc.members(path, authors=6, known=40, used=5)
+            self.assertEqual(rows, pc.members(path, authors=6, known=40, used=5)[0])
+        self.assertEqual(note, {"members_with_enough_posts_not_seen_before": 7})             # member 13 has too few posts
+        self.assertEqual(len({r[1] for r in rows}), 6)
+        self.assertEqual({r[1] for r in rows} & (seen | {"13"}), set())
+        for a in {r[1] for r in rows}:
+            mine = [r for r in rows if r[1] == a]
+            self.assertEqual([r[3] for r in mine], ["asked"] * 10 + ["known"] * 40)
+            self.assertEqual(len({r[2] for r in mine}), 50)
+            number = {use: [int(r[2].rsplit("_", 1)[1][:-4]) for r in mine if r[3] == use and "cooking" in r[4]] for use in ("asked", "known")}
+            self.assertEqual(number["asked"], list(range(31, 41)))                          # the last ten on the main topic
+            self.assertGreater(min(number["asked"]) - max(number["known"]), pc.APART)
+            self.assertEqual(len({r[4] for r in mine if r[3] == "known"}), 3)
+            self.assertNotEqual([r[2] for r in mine[10:]], sorted(r[2] for r in mine[10:]))
+
+
 class CollectionTests(unittest.TestCase):
+    def test_song_poets_are_drawn_and_a_series_belongs_together(self):
+        rng, first, second = np.random.default_rng(4), [], []
+        signs = [chr(c) for c in range(0x4E00, 0x4E00 + 3000)]
+
+        def poem(author, title, length=60):
+            return {"author": author, "title": title, "id": "x", "paragraphs": ["".join(rng.choice(signs, length // 2)) + "\u3002" for _ in range(2)]}
+        for author in ("\u7532\u7532", "\u4e59\u4e59", "\u4e01\u4e01"):                                  # three with a series of two and five more titles
+            first += [poem(author, "\u6625  \u5176\u4e00"), poem(author, "\u6625  \u5176\u4e8c")]
+            second += [poem(author, chr(0x5B00 + i)) for i in range(5)] + [poem(author, "\u53e5", 20)]
+        first += [poem("\u4e19\u4e19", "\u79cb  \u5176" + n) for n in "\u4e00\u4e8c\u4e09\u56db\u4e94\u516d"]          # one series of six poems
+        first += [poem("\u7121\u540d\u6c0f", chr(0x5B00 + i)) for i in range(9)]                       # nobody
+        second[0]["paragraphs"].insert(1, "\u3014\u6ce8\u6ce8\u3015{\u6ce8\u6ce8}\uff08\u6ce8\uff09")
+        before = pc.FILES["songshi"]
+        with TemporaryDirectory() as folder:
+            (Path(folder) / "s").mkdir()
+            for number, poems in ((0, first), (1000, second), (11000, []), (2000, [])):
+                (Path(folder) / "s" / f"poet.song.{number}.json").write_text(json.dumps(poems), encoding="utf-8")
+            self.assertEqual([f.name.split(".")[2] for f in pc.numbered(Path(folder) / "s")], ["0", "1000", "2000", "11000"])
+            pc.FILES["songshi"] = ("s", None)
+            try:
+                c = pc.collection(Path(folder), "songshi")
+                two, note = pc.songshi(Path(folder) / "s", authors=2)
+            finally:
+                pc.FILES["songshi"] = before
+        self.assertEqual((c["label_count"], len(c["texts"]), c["about"]["leakage_groups"]), (3, 21, 18))       # the short poems are left out
+        self.assertEqual((len({r[1] for r in two}), note), (2, {"poets_with_enough_poems": 3}))
+        self.assertTrue(all("\u6ce8\u6ce8" not in t.replace(" ", "") for t in c["texts"]))
+
     def test_an_author_needs_texts_that_do_not_belong_together(self):
         rng, poems = np.random.default_rng(4), []
         signs = [chr(c) for c in range(0x4E00, 0x4E00 + 3000)]
@@ -122,16 +173,30 @@ class ExperimentTests(unittest.TestCase):
         asked, known = study.draw(self.labels, self.groups, np.random.default_rng(1), 15)
         number = np.asarray([2, 5, 9, 15])
         got, truth = study.one_setting(self.K, self.labels, self.groups, self.L, asked, known, number, dict.fromkeys(self.K, 0.5))
-        use = np.concatenate([np.concatenate(asked), *[known[l][:number[l]] for l in range(self.L)]])
-        q = np.arange(self.L * study.ASKED)
-        S = compete(self.K["words"][np.ix_(use, use)])
-        lab = self.labels[use]
-        by_hand = np.empty((len(q), self.L))
-        for l in range(self.L):
-            m = np.flatnonzero((np.arange(len(use)) >= len(q)) & (lab == l))
-            by_hand[:, l] = S[np.ix_(q, m)].sum(1) / np.sqrt(S[np.ix_(m, m)].sum())
-        np.testing.assert_allclose(got["words", "competition"], by_hand, atol=1e-10)
-        np.testing.assert_array_equal(truth, lab[q])
+        k = np.concatenate([known[l][:number[l]] for l in range(self.L)])
+        use, q, lab = np.concatenate([np.concatenate(asked), k]), np.arange(self.L * study.ASKED), self.labels[k]
+        part, crowd = self.K["words"][np.ix_(use, use)], np.arange(len(q), len(use))
+        np.testing.assert_allclose(even_weights(lab), np.minimum(1.0, 7.0 / number)[lab])                    # the median of 2, 5, 9 and 15 is 7
+        v = np.concatenate([np.ones(len(q)), even_weights(lab)])
+        for rule, S in (("competition", compete_with_crowd(part, crowd)), (study.EVEN, compete_with_crowd(shortened(part, v), crowd))):
+            by_hand = np.empty((len(q), self.L))
+            for l in range(self.L):
+                m = crowd[lab == l]
+                by_hand[:, l] = S[np.ix_(q, m)].sum(1) / np.sqrt(S[np.ix_(m, m)].sum())
+            np.testing.assert_allclose(got["words", rule], by_hand, atol=1e-10)
+        np.testing.assert_array_equal(truth, self.labels[use[q]])
+
+    def test_texts_to_be_attributed_do_not_compete(self):
+        """Whatever the asked texts look like, the scores of one of them do not depend on the others."""
+        n, q = len(self.labels), np.arange(0, 160, 8)
+        support = ~np.isin(np.arange(n), q)
+        both = study.competitions(self.K["words"], self.labels, self.groups, np.ones(n), self.L, q, support)
+        for at in (0, 7):
+            keep = np.flatnonzero(support | (np.arange(n) == q[at]))
+            alone = study.competitions(self.K["words"][np.ix_(keep, keep)], self.labels[keep], self.groups[keep], np.ones(len(keep)), self.L,
+                                       np.flatnonzero(keep == q[at]), support[keep])
+            for a, b in zip(both, alone):
+                np.testing.assert_allclose(a[[at]], b, atol=1e-10)
 
     def test_fewer_candidates_are_ranked_among_themselves(self):
         rng = np.random.default_rng(2)
@@ -151,12 +216,81 @@ class ExperimentTests(unittest.TestCase):
         n = len(self.labels)
         got, note = study.untrained(self.K["words"], self.labels, self.groups, np.ones(n), self.L, np.arange(n), np.ones(n, bool), np.arange(n) < 40)
         np.testing.assert_allclose(got["cosine"], author_scores(self.K["words"], self.labels, self.groups, np.ones(n), self.L))
+        np.testing.assert_allclose(got["competition"], author_scores(compete(self.K["words"]), self.labels, self.groups, np.ones(n), self.L))
+        np.testing.assert_array_equal(got[study.EVEN], got["competition"])                                  # everybody has equally many texts
         self.assertIn(note["taken_off"], study.TAKEN_OFF)
         X = np.random.default_rng(0).normal(size=(12, 5))
         X /= np.linalg.norm(X, axis=1, keepdims=True)
         Z = X - X.mean(0)
         Z /= np.linalg.norm(Z, axis=1, keepdims=True)
         np.testing.assert_allclose(study.subtracted(X @ X.T), Z @ Z.T, atol=1e-10)
+
+
+class FreshTests(unittest.TestCase):
+    """The experiment in which the number of known texts is set, on twelve invented members with 4 asked and 16 known posts."""
+
+    def setUp(self):
+        rng, self.L = np.random.default_rng(8), 12
+        labels, use = np.repeat(np.arange(self.L), 20), np.tile(["asked"] * 4 + ["known"] * 16, self.L)
+        signature, crowd = rng.normal(size=(self.L, 60)), rng.normal(size=(3, 60))
+        X = 0.55 * signature[labels] + rng.normal(size=(240, 60)) + 2.0 * np.abs(rng.normal(size=(240, 3))) @ crowd
+        X /= np.linalg.norm(X, axis=1, keepdims=True)
+        groups = np.arange(240)
+        groups[[5, 6]] = 5                                                                 # two known posts of the first member are near-copies
+        self.c = dict(texts=[""] * 240, labels=labels, groups=np.unique(groups, return_inverse=True)[1], use=use, label_count=self.L, about={})
+        self.X = {"words": X, "characters": X[:, :40] / np.linalg.norm(X[:, :40], axis=1, keepdims=True), "meaning": X[:, 20:] / np.linalg.norm(X[:, 20:], axis=1, keepdims=True)}
+        self.before = {k: getattr(fresh, k) for k in ("collection", "describe", "SIZES", "ENOUGH", "SETS_THE_RIVALS", "FOR_THE_ACCOUNT")}
+        fresh.collection, fresh.describe = lambda root, name: self.c, lambda root, name, texts: self.X
+        fresh.SIZES, fresh.ENOUGH, fresh.SETS_THE_RIVALS, fresh.FOR_THE_ACCOUNT = (2, 6, 16), 6, 4, 8
+
+    def tearDown(self):
+        for k, v in self.before.items():
+            setattr(fresh, k, v)
+
+    def test_places_and_votes(self):
+        place = fresh.places(self.c["labels"], self.c["use"])
+        self.assertEqual(place[:20].tolist(), [0, 1, 2, 3, *range(16)])
+        support = self.c["use"] == "known"
+        w = fresh.one_vote(self.c["labels"], self.c["groups"], support)
+        self.assertEqual((w[~support].sum(), w[4], w[5], w[6]), (0.0, 1.0, 0.5, 0.5))
+        support[6] = False                                                                 # the copy is not known: the other counts whole
+        self.assertEqual(fresh.one_vote(self.c["labels"], self.c["groups"], support)[5], 1.0)
+
+    def test_every_member_is_known_once_from_every_number(self):
+        asked_for, whole = [], fresh.untrained
+
+        def watched(K, labels, groups, weights, L, queries, support, develop):
+            asked_for.append(np.bincount(labels[support], minlength=L))
+            self.assertEqual((len(queries), int(develop.sum()), support[:48].any()), (48, 12, False))
+            return whole(K, labels, groups, weights, L, queries, support, develop)
+        fresh.untrained = watched
+        try:
+            block, verdict = fresh.part_2(None, lambda what: None)
+        finally:
+            fresh.untrained = whole
+        self.assertEqual(len(asked_for), 9)
+        for turns in (asked_for[:3], asked_for[3:6], asked_for[6:]):
+            np.testing.assert_array_equal(np.sort(np.stack(turns), 0), np.tile([[2], [6], [16]], self.L))
+            self.assertTrue(all(sorted(np.unique(t, return_counts=True)[1]) == [4, 4, 4] for t in turns))
+        self.assertEqual((block["posts_attributed"], block["times"], block["texts_known"]), (36, 3, [96, 96, 96]))
+        for name, x in block["systems"].items():                                           # the mean over the three numbers is the whole
+            self.assertAlmostEqual(x["mrr"], np.mean([v["value"] for v in x["known_posts"].values()]), places=3)
+            self.assertAlmostEqual(sum(x["share_of_wrong_first_places_by_the_size_of_who_gets_them"].values()), 1.0, places=2)
+        better = next(r for r in block["competition_minus"] if (r["system"], r["minus"]) == (f"words/{study.EVEN}", "words/cosine"))
+        self.assertAlmostEqual(better["mrr_difference"], block["systems"][f"words/{study.EVEN}"]["mrr"] - block["systems"]["words/cosine"]["mrr"], places=3)
+        self.assertAlmostEqual(better["mrr_difference"], np.mean([v["value"] for v in better["known_posts"].values()]), places=3)
+        self.assertEqual(set(verdict), {"F1", "F3", "F4"})
+        self.assertGreater(better["mrr_difference"], 0)
+
+    def test_the_verdict_reads_the_even_crowd(self):
+        def rows(ours, rival, text, author):
+            return [{"system": f"{s}/{ours}", "minus": f"{s}/{rival}", "ci95": text, "artist_mean_ci95": author} for s in fresh.EVERYTHING]
+        poems = {"competition_minus": rows("competition", "cosine", [-0.2, -0.1], [0.1, 0.2]) + rows(study.EVEN, "cosine", [0.01, 0.02], [0.1, 0.2])
+                 + rows(study.EVEN, "competition", [0.1, 0.2], [-0.005, 0.01]),
+                 "competition_minus_trained": rows("competition", "ridge classifier/texts", [0.1, 0.2], [0.1, 0.2]) + rows(study.EVEN, "ridge classifier/texts", [-0.2, -0.1], [-0.2, -0.1])}
+        got = fresh.verdict(poems, {"F1": 1, "F3": 3, "F4": 4})
+        self.assertTrue(all(got["F1_even_crowd_above_cosine"]["songshi"].values()) and all(got["F2_even_crowd_repairs"].values()))
+        self.assertEqual(set(got["F5_against_trained_classifiers"].values()), {"competition worse"})
 
 
 if __name__ == "__main__":

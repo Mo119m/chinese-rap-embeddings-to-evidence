@@ -7,7 +7,9 @@ anything, before and after the songs have competed.
 
 Every artist is described by the songs of the other four folds; the songs of a fold are the queries. All rules read the
 same similarity matrix. Settings are chosen on fold 0 and scored on folds 1-4; where the best value is the first or the
-last of its grid, the JSON says so.
+last of its grid, the JSON says so. Only the songs of the four folds that are known compete, and the genre's average is taken
+over them. In the first run of this arm (30 December 2026) the silent songs of the fifth fold competed as well and took credit from
+the known songs of the same artists (src/competing_exemplars.py); this was corrected after its results had been read.
   average                the weighted average song (the prototype)
   nearest song           the closest single song (one exemplar)
   nearest k songs        the mean of the k closest songs, k in 3, 5, 10
@@ -41,7 +43,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from competing_exemplars import compete, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
+from competing_exemplars import compete_with_crowd, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
 from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, above, compare, load_spaces, summary  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import FOLDS, SEED  # noqa: E402
@@ -128,6 +130,12 @@ def artist_scores(S, queries, support, labels, weights, label_count, seed=SEED):
     return out
 
 
+def without_the_genre(S, support):
+    """Cosines of the songs after the average known song has been subtracted from all of them."""
+    genre = S[:, support].mean(1)
+    return unit_diagonal(S - genre[:, None] - genre[None, :] + genre[support].mean())
+
+
 FAMILIES = {"average": ["average"], "nearest song": ["nearest song"], "nearest k songs": [f"nearest {k}" for k in NEAREST],
             "weighted songs": [f"weighted {b:g}" for b in LEAN], "several centres": [f"centres {c}" for c in CENTRES],
             "hierarchy": [f"hierarchy {r:g}{c}" for c in ("", ", genre average removed") for r in RHO],
@@ -165,12 +173,11 @@ def main() -> int:
     for space in SPACES:
         rr, chosen = {}, {}
         for kind in ("cosine", "competition"):
-            S = K[space] if kind == "cosine" else compete(K[space])
             scores = {}
-            centred = unit_diagonal(S - S.mean(0)[None, :] - S.mean(1)[:, None] + S.mean())
             for q, s in by_fold:
+                S = K[space] if kind == "cosine" else compete_with_crowd(K[space], s)
                 rows = artist_scores(S, q, s, li, w, L)
-                rows |= {name + ", genre average removed": x for name, x in artist_scores(centred, q, s, li, w, L).items() if name.startswith("hierarchy")}
+                rows |= {name + ", genre average removed": x for name, x in artist_scores(without_the_genre(S, s), q, s, li, w, L).items() if name.startswith("hierarchy")}
                 for name, x in rows.items():
                     scores.setdefault(name, np.full((n, L), -np.inf, np.float32))[q] = x
             tried = {name: reciprocal_ranks(x, li) for name, x in scores.items()}
@@ -182,7 +189,7 @@ def main() -> int:
                     grid = [o for o in options if o.endswith("removed") == best.endswith("removed")]
                     chosen[f"{family}/{kind}"] = {"setting": best, "first_or_last_of_its_grid": best in (grid[0], grid[-1]),
                                                   "development_mrr": {o: round(float(tried[o][develop].mean()), 4) for o in options}}
-            del S, centred, scores
+            del S, scores
         models[space] = {"settings_chosen_on_fold_0": chosen, **block(rr)}
         print(f"{space} at {time.time() - started:.0f}s; chosen {json.dumps({k: x['setting'] for k, x in chosen.items()})}", flush=True)
         read(space)
@@ -190,7 +197,7 @@ def main() -> int:
     print("joined", flush=True)
     read("joined")
     payload = {"arm": "competing exemplars: pictures of an artist", "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
-               "queries": int(confirm.sum()), "artists_described_by": "the songs of the other four folds", "pictures_of_an_artist": models,
+               "queries": int(confirm.sum()), "artists_described_by": "the songs of the other four folds; only they compete", "pictures_of_an_artist": models,
                "margin": MARGIN, "verdict": verdict,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
