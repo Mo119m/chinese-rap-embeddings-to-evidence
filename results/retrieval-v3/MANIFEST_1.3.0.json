@@ -463,12 +463,12 @@
       "written": "2026-12-30T19:23"
     },
     "competing_exemplars_encoders.json": {
-      "arm": "the competition on top of six readings by five neural encoders",
+      "arm": "the competition on top of seven readings by six neural encoders",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, laptop CPU, 11 min; vectors of the lyrics as sung made by src/embed_as_sung_v3.py",
-      "reading": "E1 holds: a gain with every encoder run; E2 holds for one encoder only (Harrier); BGE-M3 adds 0.005 to words and characters over songs, not over artists",
-      "sha256": "d2c65b8361a252290be2d5d33f0a54d1f5f7da32443f8a169211e27f1fcb39b4",
-      "written": "2026-12-30T17:43"
+      "run": "2026-12-31, laptop CPU, 1 min; vectors of the lyrics as sung made by src/embed_as_sung_v3.py; the figures of the first five encoders are those of 2026-12-30",
+      "reading": "E1 holds: a gain with every encoder run; E2 holds for Harrier (+0.005) and for the encoder trained to recognise authors (+0.020); BGE-M3 adds 0.005 to words and characters over songs, not over artists",
+      "sha256": "5cac346bb211d59daf9360dd74299a5100295aa873d24c3a6bcc09a781983eba",
+      "written": "2026-12-31T17:23"
     },
     "competing_exemplars_models.json": {
       "arm": "pictures of an artist before and after the competition: average, nearest song, nearest k, weighted songs, several centres, hierarchy, competition among the artists' averages",

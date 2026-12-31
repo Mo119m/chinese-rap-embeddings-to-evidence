@@ -58,6 +58,17 @@
       },
       "dimensions": 1024
     },
+    "multilingual-authorship": {
+      "checkpoint": "Blablablab/multilingual-style-representation",
+      "revision": "b0147bbf450424fe72c8525fcc02e2e39e3a4024",
+      "weights_sha256": "cbb24a685c48e578eb4509ffe230b951e5eb40dac6299ef53f67ec956ff73f0a",
+      "unit": "stanza",
+      "alone_and_in_batches": {
+        "median": 1.0,
+        "lowest": 1.0
+      },
+      "dimensions": 1024
+    },
     "bge-m3, whole songs": {
       "checkpoint": "BAAI/bge-m3",
       "revision": "5617a9f61b028005a4858fdac845db406aefb181",
@@ -288,6 +299,46 @@
       "mrr_artists_with_fewer_than_20_songs": 0.5508,
       "component_weighted_mrr": 0.5996
     },
+    "multilingual-authorship/cosine": {
+      "mrr": 0.1485,
+      "recall_at_1": 0.0774,
+      "recall_at_5": 0.1947,
+      "artist_mean_mrr": 0.145,
+      "mrr_artists_with_fewer_than_20_songs": 0.1627,
+      "component_weighted_mrr": 0.1424
+    },
+    "multilingual-authorship/competition": {
+      "mrr": 0.2892,
+      "recall_at_1": 0.188,
+      "recall_at_5": 0.3818,
+      "artist_mean_mrr": 0.2828,
+      "mrr_artists_with_fewer_than_20_songs": 0.2842,
+      "component_weighted_mrr": 0.2851
+    },
+    "multilingual-authorship/average song subtracted": {
+      "mrr": 0.1534,
+      "recall_at_1": 0.0839,
+      "recall_at_5": 0.2026,
+      "artist_mean_mrr": 0.1491,
+      "mrr_artists_with_fewer_than_20_songs": 0.1611,
+      "component_weighted_mrr": 0.1477
+    },
+    "words + characters + multilingual-authorship/cosine": {
+      "mrr": 0.4054,
+      "recall_at_1": 0.3133,
+      "recall_at_5": 0.4963,
+      "artist_mean_mrr": 0.3534,
+      "mrr_artists_with_fewer_than_20_songs": 0.1917,
+      "component_weighted_mrr": 0.411
+    },
+    "words + characters + multilingual-authorship/competition": {
+      "mrr": 0.6094,
+      "recall_at_1": 0.5011,
+      "recall_at_5": 0.7367,
+      "artist_mean_mrr": 0.5952,
+      "mrr_artists_with_fewer_than_20_songs": 0.5544,
+      "component_weighted_mrr": 0.6108
+    },
     "bge-m3, whole songs/cosine": {
       "mrr": 0.2718,
       "recall_at_1": 0.1773,
@@ -416,6 +467,23 @@
       "artists_worse": 35
     },
     {
+      "system": "multilingual-authorship/competition",
+      "minus": "multilingual-authorship/cosine",
+      "mrr_difference": 0.1408,
+      "ci95": [
+        0.1328,
+        0.1489
+      ],
+      "excludes_zero": true,
+      "artist_mean_difference": 0.1378,
+      "artist_mean_ci95": [
+        0.1241,
+        0.1521
+      ],
+      "artists_better": 213,
+      "artists_worse": 13
+    },
+    {
       "system": "bge-m3, whole songs/competition",
       "minus": "bge-m3, whole songs/cosine",
       "mrr_difference": 0.0435,
@@ -426,8 +494,8 @@
       "excludes_zero": true,
       "artist_mean_difference": 0.0548,
       "artist_mean_ci95": [
-        0.041,
-        0.0694
+        0.0411,
+        0.0692
       ],
       "artists_better": 159,
       "artists_worse": 67
@@ -520,6 +588,23 @@
       "artists_worse": 101
     },
     {
+      "system": "words + characters + multilingual-authorship/competition",
+      "minus": "words + characters/competition",
+      "mrr_difference": 0.0203,
+      "ci95": [
+        0.0145,
+        0.026
+      ],
+      "excludes_zero": true,
+      "artist_mean_difference": 0.0171,
+      "artist_mean_ci95": [
+        0.0101,
+        0.0243
+      ],
+      "artists_better": 133,
+      "artists_worse": 89
+    },
+    {
       "system": "words + characters + bge-m3, whole songs/competition",
       "minus": "words + characters/competition",
       "mrr_difference": 0.0026,
@@ -530,8 +615,8 @@
       "excludes_zero": false,
       "artist_mean_difference": 0.0003,
       "artist_mean_ci95": [
-        -0.0058,
-        0.0062
+        -0.0057,
+        0.006
       ],
       "artists_better": 107,
       "artists_worse": 115
@@ -545,9 +630,10 @@
       "mstyledistance": false,
       "qwen3-embedding-0.6b": false,
       "harrier-oss-v1-0.6b": true,
+      "multilingual-authorship": true,
       "bge-m3, whole songs": false
     }
   },
   "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
-  "minutes": 11.32
+  "minutes": 1.22
 }

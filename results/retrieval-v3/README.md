@@ -2089,9 +2089,12 @@ Reading (A1: both intervals away from zero). Before the competition, weighted so
 | mstyledistance | 0.0554 | 0.0594 | 0.1052 | +0.0498 [0.0440, 0.0558] | 0.5837 |
 | qwen3-embedding-0.6b | 0.2144 | 0.2160 | 0.2705 | +0.0561 [0.0476, 0.0642] | 0.5800 |
 | harrier-oss-v1-0.6b | 0.2593 | 0.2584 | 0.3466 | +0.0873 [0.0779, 0.0968] | 0.5944 |
+| multilingual-authorship | 0.1485 | 0.1534 | 0.2892 | +0.1408 [0.1328, 0.1489] | 0.6094 |
 | bge-m3, whole songs | 0.2718 | 0.2693 | 0.3153 | +0.0435 [0.0351, 0.0523] | 0.5917 |
 
-Words and characters alone reach 0.5891 after the competition.
+Words and characters alone reach 0.5891 after the competition. What an encoder adds to them, over songs and over artists: bge-m3 +0.0050 [0.0008, 0.0095] and +0.0022 [-0.0041, 0.0082]; gte-large-zh -0.0024 [-0.0068, 0.0020] and -0.0034 [-0.0089, 0.0025]; mstyledistance -0.0054 [-0.0094, -0.0013] and -0.0068 [-0.0121, -0.0018]; qwen3-embedding-0.6b -0.0091 [-0.0137, -0.0046] and -0.0077 [-0.0141, -0.0013]; harrier-oss-v1-0.6b +0.0053 [0.0009, 0.0096] and +0.0059 [0.0002, 0.0118]; multilingual-authorship +0.0203 [0.0145, 0.0260] and +0.0171 [0.0101, 0.0243]; bge-m3, whole songs +0.0026 [-0.0019, 0.0070] and +0.0003 [-0.0057, 0.0060].
+
+multilingual-authorship is Blablablab/multilingual-style-representation (Kim, Zhang and Jurgens, EMNLP 2025), trained on texts of millions of authors to recognise authors. It was added on 31 December 2026, after the results of the other five had been read, under the same rules E1 and E2; the figures of the other five did not change. The article uses BGE-M3, which had been fixed before.
 
 ### Is it the writing (`competing_exemplars_robustness.json`)
 
