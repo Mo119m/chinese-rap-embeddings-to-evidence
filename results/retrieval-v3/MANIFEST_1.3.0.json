@@ -473,10 +473,10 @@
     "competing_exemplars_models.json": {
       "arm": "pictures of an artist before and after the competition: average, nearest song, nearest k, weighted songs, several centres, hierarchy, competition among the artists' averages",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, CPU, 47 min beside other jobs; four folds known, the fifth attributed, settings chosen on fold 0",
-      "reading": "after the competition no richer picture beats the average song for words, characters and the three joined; for meaning weighting the closest songs still helps; before it the hierarchy and the artists' averages competing beat the average",
-      "sha256": "a994b760c0a80c91d047eefa8fb454715bef88aea7e66f92974892633372468f",
-      "written": "2026-12-30T17:46"
+      "run": "2026-12-30, second run: only the songs of the four known folds compete; settings chosen on fold 0",
+      "reading": "after the competition no richer picture beats the average song for words, characters and the three joined; for meaning weighting the closest songs still helps; before it the hierarchy and the artists' averages competing beat the average; same conclusions as in the first run",
+      "sha256": "5e5de49c114a692302cd106ab290c5318d9df0ff3061582706577e87c2775255",
+      "written": "2026-12-30T23:18"
     },
     "competing_exemplars_robustness.json": {
       "arm": "the lyrics as sung, as typed, without names and credit words, without collaborations, without shared passages, without the songs closest in meaning, by length",

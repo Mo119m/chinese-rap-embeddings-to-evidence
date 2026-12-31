@@ -2057,13 +2057,13 @@ Four folds known, the fifth attributed (MRR). Before: plain cosines; after: the 
 
 | picture of an artist | words, before | after | characters, before | after | meaning, before | after | joined, before | after |
 |---|---|---|---|---|---|---|---|---|
-| average | 0.4276 | 0.5291 | 0.3023 | 0.5182 | 0.2456 | 0.2929 | 0.3889 | 0.5652 |
-| nearest song | 0.2845 | 0.2721 | 0.1943 | 0.2671 | 0.1204 | 0.2093 | 0.3034 | 0.3496 |
-| nearest k songs | 0.3578 | 0.4617 | 0.2113 | 0.4427 | 0.1247 | 0.2807 | 0.3181 | 0.4878 |
-| weighted songs | 0.4480 | 0.5266 | 0.3347 | 0.5145 | 0.2846 | 0.3169 | 0.4314 | 0.5646 |
-| several centres | 0.3784 | 0.4733 | 0.2759 | 0.4672 | 0.2403 | 0.2653 | 0.3802 | 0.5334 |
-| hierarchy | 0.4838 | 0.5219 | 0.3845 | 0.5089 | 0.2436 | 0.2948 | 0.4308 | 0.5541 |
-| artists compete | 0.5247 | 0.5281 | 0.4669 | 0.5173 | 0.2699 | 0.2896 | 0.5179 | 0.5639 |
+| average | 0.4276 | 0.5392 | 0.3023 | 0.5211 | 0.2456 | 0.2933 | 0.3889 | 0.5673 |
+| nearest song | 0.2845 | 0.2778 | 0.1943 | 0.2699 | 0.1204 | 0.2101 | 0.3034 | 0.3533 |
+| nearest k songs | 0.3578 | 0.4674 | 0.2113 | 0.4466 | 0.1247 | 0.2828 | 0.3181 | 0.4900 |
+| weighted songs | 0.4480 | 0.5364 | 0.3347 | 0.5163 | 0.2846 | 0.3175 | 0.4314 | 0.5672 |
+| several centres | 0.3784 | 0.4843 | 0.2759 | 0.4691 | 0.2403 | 0.2652 | 0.3802 | 0.5354 |
+| hierarchy | 0.4838 | 0.5324 | 0.3845 | 0.5075 | 0.2436 | 0.2968 | 0.4308 | 0.5570 |
+| artists compete | 0.5247 | 0.5383 | 0.4669 | 0.5196 | 0.2699 | 0.2892 | 0.5179 | 0.5658 |
 
 Reading (A1: both intervals away from zero). Before the competition, weighted songs, the hierarchy and a competition among the artists' averages improve on the average for words and characters. After it, no richer picture does, for words, for characters and for the three joined; for meaning an average that leans toward the closest songs still helps. This is the second run: in the first (commit c0e366c) the songs of the fifth fold, which speak for nobody, had still taken part in the competition.
 
