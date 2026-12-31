@@ -2156,6 +2156,21 @@ Reading. T1, over songs: as good as training (the interval stays above -0.01) in
 
 **The three rows of the fine-tuned encoder are not on equal terms with the rest.** Its vectors were made in September from the text as typed with the artist's name masked, which holds more clues than the lyrics as sung that every other system reads here. This was noticed when the results were read. `src/competing_exemplars_tuned_encoder_v3.py` gives the published and the fine-tuned encoder the same text.
 
+### A fine-tuned encoder on equal terms (`competing_exemplars_tuned_encoder.json`)
+
+BGE-M3 as published and as fine-tuned on this collection in September (one adapter per fold), both reading the same text; four folds known, the fifth attributed, 5,788 songs of folds 1-4 (MRR).
+
+| text | rule | published | fine-tuned | difference, songs | artists |
+|---|---|---|---|---|---|
+| as sung | cosine | 0.2462 | 0.2312 | -0.0150 [-0.0229, -0.0066] | -0.0086 [-0.0207, 0.0037] |
+| as sung | competition | 0.2934 | 0.3609 | +0.0675 [0.0589, 0.0757] | +0.0648 [0.0533, 0.0764] |
+| as typed, name masked | cosine | 0.2643 | 0.2578 | -0.0065 [-0.0150, 0.0023] | +0.0003 [-0.0127, 0.0138] |
+| as typed, name masked | competition | 0.3338 | 0.3968 | +0.0630 [0.0545, 0.0718] | +0.0590 [0.0471, 0.0719] |
+| joined with words and characters, as sung | cosine | 0.3890 | 0.3909 | +0.0019 [-0.0024, 0.0062] | +0.0003 [-0.0036, 0.0042] |
+| joined with words and characters, as sung | competition | 0.5681 | 0.5789 | +0.0109 [0.0070, 0.0146] | +0.0102 [0.0060, 0.0144] |
+
+Reading. N1, fine-tuning helps (both intervals): as sung, cosine: no; as sung, competition: yes; as typed, name masked, cosine: no; as typed, name masked, competition: yes. N2, the competition helps the fine-tuned encoder: as sung: yes; as typed, name masked: yes. N3, it adds to the joined score: yes; to words and characters alone: yes.
+
 ### Public collections, first run (`competing_exemplars_public_first_run.json`)
 
 The recipe of the lyrics with nothing changed. The results split. In the news the competition is better throughout. In the two collections of poems, where a few poets have hundreds of texts, authors with few texts gain much and authors with many lose, so that words lose over texts while they gain over authors. In the forum the two rules are close. After this run had been read two things were changed, and the run stays on record. (1) Who competes: in the forum, in the comparison with trained classifiers and in the experiment with set catalogue sizes, the texts to be attributed had competed as well; now only known texts do. (2) An even crowd, in which no author counts for more than the author with the median number of texts, as an additional rule; it was worked out on development texts. The second run (`src/competing_exemplars_public.py`) keeps the rules P1 to P4 and adds P5; two collections that nobody had looked at test the even crowd (`src/competing_exemplars_fresh.py`, rules F1 to F5, published before any score).

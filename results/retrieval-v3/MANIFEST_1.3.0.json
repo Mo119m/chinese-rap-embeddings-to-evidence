@@ -565,6 +565,14 @@
       "reading": "F1-F5",
       "sha256": "367c2bb3280f13df07413359207aedd32340fb2c9a7e9a933095e0638cadad73",
       "written": "2026-12-31T02:15"
+    },
+    "competing_exemplars_tuned_encoder.json": {
+      "arm": "tuned encoder",
+      "completed_in_pipeline": true,
+      "run": "first run",
+      "reading": "N1-N3",
+      "sha256": "b433b22d70eb5888e251d2e8323a824de74dc6a7d66b6facf9f7cb504ccaf229",
+      "written": "2026-12-31T02:18"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
