@@ -133,6 +133,7 @@
     "Reproducibility/src/competing_exemplars.py": "src/competing_exemplars.py",
     "Reproducibility/src/competing_exemplars_absent_v3.py": "src/competing_exemplars_absent_v3.py",
     "Reproducibility/src/competing_exemplars_anatomy_v3.py": "src/competing_exemplars_anatomy_v3.py",
+    "Reproducibility/src/competing_exemplars_authorship_encoder.py": "src/competing_exemplars_authorship_encoder.py",
     "Reproducibility/src/competing_exemplars_choices_v3.py": "src/competing_exemplars_choices_v3.py",
     "Reproducibility/src/competing_exemplars_controls_v3.py": "src/competing_exemplars_controls_v3.py",
     "Reproducibility/src/competing_exemplars_encoders_v3.py": "src/competing_exemplars_encoders_v3.py",
