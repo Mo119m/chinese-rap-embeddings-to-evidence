@@ -1,5 +1,52 @@
 # Where Does a Lyrical Identity Live?
 
+> ## New, December 2026: competing exemplars
+>
+> Whose song is this, if 226 artists come into question and many of them are known from a handful of songs?
+> The usual way without training compares the song with the average song of every artist. **Competing
+> exemplars** let the known songs compete instead: every song is rebuilt from all the others at once (ridge
+> regression), so that a known song earns credit only for what others cannot supply as well, and an artist's
+> score is the sum of the credits, divided by the length of that sum. Nothing is trained, no name is read
+> before the last step, and the one constant is fixed at 1. Other fields know the operation as whitening with
+> a ridge; what is studied here is why it helps when hundreds of authors are known from very different
+> numbers of texts, and which texts should take part.
+>
+> ```python
+> # X: one known text per row, each of length one; Q: the texts to be attributed; W[j, a]: weight of text j if a wrote it, else 0
+> M = np.linalg.inv(X @ X.T + np.eye(len(X)))        # rebuild
+> W = W / np.sqrt(1 - M.diagonal())[:, None]         # credit
+> length = np.sqrt(np.sum(W * (W - M @ W), axis=0))  # fair share
+> score = Q @ X.T @ M @ W / length
+> ```
+>
+> On 5,815 test songs, mean reciprocal rank (MRR) with the average song and with the competition:
+>
+> | | words | characters | BGE-M3 | the three joined | words, artists with 5–9 songs |
+> |---|---|---|---|---|---|
+> | average song | 0.454 | 0.328 | 0.255 | 0.415 | 0.099 |
+> | competing exemplars | 0.566 | 0.551 | 0.319 | 0.594 | 0.501 |
+>
+> The lyrics are read as sung here (no headings, no names of performers or staff, no punctuation), so these
+> numbers are lower than, and not comparable with, those further down.
+>
+> Where some authors are known from hundreds of texts, these authors can lose: the average had favoured them, and
+> their own texts take credit from each other. If nobody may weigh more than the median author while the texts
+> compete, they get back most of what they lost, and authors with few texts pay for it: a choice, not a rule. Short
+> poems need this limit, long forum posts do not.
+>
+> `m` holds the number of known texts of every author, `author` says who wrote which text:
+>
+> ```python
+> X = X * np.sqrt(np.minimum(1, np.median(m) / m[author]))[:, None]   # first line, before the inversion
+> ```
+>
+> All tables and what they do and do not show: [`results/retrieval-v3/README.md`](results/retrieval-v3/README.md),
+> from the section "Let the known songs compete" on. The tested version of the method, which also leaves out
+> near-copies, is in [`src/competing_exemplars.py`](src/competing_exemplars.py). Six public collections, from Tang
+> poems to forum posts, let anybody repeat the experiment: [`src/public_corpora.py`](src/public_corpora.py) says
+> where they come from, [`src/competing_exemplars_public.py`](src/competing_exemplars_public.py) and
+> [`src/competing_exemplars_fresh.py`](src/competing_exemplars_fresh.py) run them.
+
 > ## Status, 23 September 2026
 >
 > **The corpus these results were computed on has been superseded.** Everything below describes
