@@ -12,8 +12,8 @@ mean over songs and once by the mean over artists, so that each question is aske
   linear SVM, balanced    the same, every artist's songs given the same total weight as all other songs together
   ridge classifier        one-vs-rest least squares (kernel ridge)
   ridge classifier, balanced   the same with equal weights: per artist, or artist against the rest
-  ridge classifier, over its length   the score divided by the length of the classifier's weights: what the competition does,
-                          with the ridge and the weights of the songs tuned
+  ridge classifier, over its length   the score divided by the length of the classifier's weights: a relative of the competition,
+                          which scales the songs and divides by the length after whitening (wording corrected on 31 December 2026)
   logistic regression     one model for all artists (softmax), plain or with artists weighted equally
   within-artist whitening the cosine after dividing out what varies WITHIN artists (Hatch et al. 2006), full rank, ridge tuned:
                           the competition with a crowd that knows whose songs are whose
