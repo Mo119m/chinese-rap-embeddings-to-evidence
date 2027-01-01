@@ -637,6 +637,14 @@
       "reading": "U1: the scaling of the credits changes little, every interval within 0.01 of zero (joined +0.0009 over songs, +0.0015 over artists without it)",
       "sha256": "37abddeb8ef778596ec90e6d97161bf6450250f506e6c5edf631bdb1303e5147",
       "written": "2026-12-31T23:48"
+    },
+    "competing_exemplars_average_first.json": {
+      "arm": "competing exemplars, the average text subtracted first",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_average_first.py on folds 1-4 of the lyrics, the news, two forum tasks, the forum members, the ci, the Song poems and the Tang poems",
+      "reading": "V1, V2: where authors are known from about equally many texts the step changes next to nothing; in the poems it costs the plain crowd over texts; with an even crowd it costs little over poems and gives the poets with few poems back most of what the limit takes (seen after these collections had been read)",
+      "sha256": "07577d7d95ee0f8a47ea5da56dd815717c19c2dae48499a10f84f32c9861baef",
+      "written": "2027-01-01T00:50"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

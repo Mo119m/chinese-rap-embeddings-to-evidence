@@ -1884,6 +1884,9 @@ regression, ridge 1), so that the known songs compete for the credit; the credit
 divided by the length of the sum. No name is read before that last step and nothing is trained. The code and the rules by
 which the result is read were pushed before the run (commit `f4d2ac6`).
 
+Where these notes and the programs speak of a reader, or of a critical reading, of the manuscript, they mean checks made with the language
+model that the article names (Claude, Anthropic), not peer review and not a judgement by the author.
+
 The text is stricter than in the sections above: the lyrics as sung (`src/lyrics_as_sung_v3.py`), that is letters and digits
 only, one script, no headings, no lines saying who performs, no names of staff and labels at the edges. 7,211 songs of the 226
 artists have at least 50 letters left. Fold 0 (1,396 songs) chose the text and the features; folds 1-4 (5,815 songs) are the test.
@@ -2861,6 +2864,86 @@ Rank correlation of an author's risk with the number of known texts, words / cha
 | poems | +0.83 / +0.78 / +0.94 / +0.88 | -0.04 / +0.64 / +0.89 / +0.73 | +0.74 / +0.79 / +0.90 / +0.84 |
 
 Reading. M2, the number of known texts drives the risk (interval over authors above zero): lyrics: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; members: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; ci: words/cosine, characters/cosine, meaning/cosine, joined/cosine, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; songshi: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; poems: words/cosine, characters/cosine, meaning/cosine, joined/cosine, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd.
+
+### Must the average text be subtracted before the known texts compete? (`competing_exemplars_average_first.json`)
+
+Whitening usually subtracts the average first; the method leaves it to the ridge. Asked by a reader of the manuscript on 31 December 2026, after all other results had been read; rules V1 and V2 were published before the run (docstring of `src/competing_exemplars_average_first.py`). MRR over texts / mean over authors:
+
+| collection | crowd | way | words | characters | meaning | joined |
+|---|---|---|---|---|---|---|
+| lyrics | as it is | competing exemplars: the average is left to the ridge | 0.5655 / 0.5572 | 0.5506 / 0.5380 | 0.3188 / 0.3178 | 0.5941 / 0.5802 |
+| lyrics | as it is | average subtracted first, then the same | 0.5597 / 0.5579 | 0.5399 / 0.5401 | 0.3180 / 0.3192 | 0.5864 / 0.5847 |
+| lyrics | as it is | average subtracted first, every text brought back to length one | 0.5584 / 0.5567 | 0.5397 / 0.5392 | 0.3170 / 0.3187 | 0.5871 / 0.5855 |
+| lyrics | as it is | average subtracted, no competition | 0.4724 / 0.4524 | 0.3206 / 0.3020 | 0.2555 / 0.2546 | 0.4280 / 0.4084 |
+| lyrics | even | competing exemplars: the average is left to the ridge | 0.5748 / 0.5599 | 0.5550 / 0.5352 | 0.3210 / 0.3182 | 0.5979 / 0.5786 |
+| lyrics | even | average subtracted first, then the same | 0.5714 / 0.5616 | 0.5505 / 0.5416 | 0.3205 / 0.3200 | 0.5965 / 0.5866 |
+| lyrics | even | average subtracted first, every text brought back to length one | 0.5708 / 0.5609 | 0.5516 / 0.5429 | 0.3192 / 0.3185 | 0.5972 / 0.5867 |
+| news | as it is | competing exemplars: the average is left to the ridge | 0.9086 / 0.9083 | 0.8927 / 0.8923 | 0.8355 / 0.8349 | 0.9018 / 0.9016 |
+| news | as it is | average subtracted first, then the same | 0.9087 / 0.9084 | 0.8936 / 0.8933 | 0.8355 / 0.8350 | 0.9022 / 0.9020 |
+| news | as it is | average subtracted first, every text brought back to length one | 0.9090 / 0.9087 | 0.8967 / 0.8964 | 0.8350 / 0.8346 | 0.9036 / 0.9034 |
+| news | as it is | average subtracted, no competition | 0.8569 / 0.8566 | 0.8365 / 0.8356 | 0.7897 / 0.7889 | 0.8451 / 0.8444 |
+| forum, same topic | as it is | competing exemplars: the average is left to the ridge | 0.5880 / 0.5880 | 0.5588 / 0.5588 | 0.4711 / 0.4711 | 0.6073 / 0.6073 |
+| forum, same topic | as it is | average subtracted first, then the same | 0.5884 / 0.5884 | 0.5585 / 0.5585 | 0.4700 / 0.4700 | 0.6069 / 0.6069 |
+| forum, same topic | as it is | average subtracted first, every text brought back to length one | 0.5871 / 0.5871 | 0.5489 / 0.5489 | 0.4660 / 0.4660 | 0.6031 / 0.6031 |
+| forum, same topic | as it is | average subtracted, no competition | 0.5238 / 0.5238 | 0.4953 / 0.4953 | 0.4231 / 0.4231 | 0.5265 / 0.5265 |
+| forum, other topic | as it is | competing exemplars: the average is left to the ridge | 0.2049 / 0.2049 | 0.1826 / 0.1826 | 0.1232 / 0.1232 | 0.1972 / 0.1972 |
+| forum, other topic | as it is | average subtracted first, then the same | 0.2064 / 0.2064 | 0.1826 / 0.1826 | 0.1235 / 0.1235 | 0.1974 / 0.1974 |
+| forum, other topic | as it is | average subtracted first, every text brought back to length one | 0.2061 / 0.2061 | 0.1796 / 0.1796 | 0.1245 / 0.1245 | 0.1974 / 0.1974 |
+| forum, other topic | as it is | average subtracted, no competition | 0.1759 / 0.1759 | 0.1684 / 0.1684 | 0.1118 / 0.1118 | 0.1674 / 0.1674 |
+| members | as it is | competing exemplars: the average is left to the ridge | 0.8182 / 0.8182 | 0.7863 / 0.7863 | 0.6891 / 0.6891 | 0.8262 / 0.8262 |
+| members | as it is | average subtracted first, then the same | 0.8213 / 0.8213 | 0.7889 / 0.7889 | 0.6883 / 0.6883 | 0.8301 / 0.8301 |
+| members | as it is | average subtracted first, every text brought back to length one | 0.8205 / 0.8205 | 0.7797 / 0.7797 | 0.6881 / 0.6881 | 0.8299 / 0.8299 |
+| members | as it is | average subtracted, no competition | 0.7431 / 0.7431 | 0.7154 / 0.7154 | 0.6251 / 0.6251 | 0.7403 / 0.7403 |
+| members | even | competing exemplars: the average is left to the ridge | 0.7946 / 0.7946 | 0.7737 / 0.7737 | 0.6828 / 0.6828 | 0.8022 / 0.8022 |
+| members | even | average subtracted first, then the same | 0.8009 / 0.8009 | 0.7791 / 0.7791 | 0.6836 / 0.6836 | 0.8082 / 0.8082 |
+| members | even | average subtracted first, every text brought back to length one | 0.8009 / 0.8009 | 0.7747 / 0.7747 | 0.6831 / 0.6831 | 0.8085 / 0.8085 |
+| ci | as it is | competing exemplars: the average is left to the ridge | 0.2981 / 0.2163 | 0.4603 / 0.3091 | 0.2491 / 0.1955 | 0.4779 / 0.3330 |
+| ci | as it is | average subtracted first, then the same | 0.2716 / 0.2123 | 0.4241 / 0.3070 | 0.2363 / 0.1927 | 0.4410 / 0.3297 |
+| ci | as it is | average subtracted first, every text brought back to length one | 0.2713 / 0.2122 | 0.4233 / 0.3067 | 0.2328 / 0.1885 | 0.4400 / 0.3294 |
+| ci | as it is | average subtracted, no competition | 0.3437 / 0.2370 | 0.4715 / 0.3029 | 0.2118 / 0.1745 | 0.4455 / 0.3029 |
+| ci | even | competing exemplars: the average is left to the ridge | 0.3967 / 0.2372 | 0.5301 / 0.3026 | 0.2642 / 0.1965 | 0.5258 / 0.3163 |
+| ci | even | average subtracted first, then the same | 0.3892 / 0.2437 | 0.5297 / 0.3243 | 0.2542 / 0.1962 | 0.5215 / 0.3371 |
+| ci | even | average subtracted first, every text brought back to length one | 0.3894 / 0.2439 | 0.5301 / 0.3243 | 0.2554 / 0.1940 | 0.5222 / 0.3376 |
+| songshi | as it is | competing exemplars: the average is left to the ridge | 0.3884 / 0.2518 | 0.5998 / 0.3573 | 0.2859 / 0.2198 | 0.5918 / 0.3627 |
+| songshi | as it is | average subtracted first, then the same | 0.3268 / 0.2439 | 0.5191 / 0.3495 | 0.2678 / 0.2209 | 0.5141 / 0.3559 |
+| songshi | as it is | average subtracted first, every text brought back to length one | 0.3265 / 0.2438 | 0.5183 / 0.3492 | 0.2648 / 0.2167 | 0.5136 / 0.3568 |
+| songshi | as it is | average subtracted, no competition | 0.4043 / 0.2523 | 0.5652 / 0.3479 | 0.2307 / 0.1993 | 0.5365 / 0.3426 |
+| songshi | even | competing exemplars: the average is left to the ridge | 0.5265 / 0.2601 | 0.6567 / 0.3243 | 0.3061 / 0.2198 | 0.6480 / 0.3384 |
+| songshi | even | average subtracted first, then the same | 0.5121 / 0.2746 | 0.6572 / 0.3633 | 0.2918 / 0.2195 | 0.6411 / 0.3685 |
+| songshi | even | average subtracted first, every text brought back to length one | 0.5122 / 0.2745 | 0.6573 / 0.3631 | 0.3005 / 0.2215 | 0.6430 / 0.3670 |
+| poems | as it is | competing exemplars: the average is left to the ridge | 0.3046 / 0.2067 | 0.5077 / 0.2953 | 0.2617 / 0.1860 | 0.5025 / 0.3027 |
+| poems | as it is | average subtracted first, then the same | 0.2649 / 0.2025 | 0.4452 / 0.2952 | 0.2469 / 0.1844 | 0.4478 / 0.2987 |
+| poems | as it is | average subtracted first, every text brought back to length one | 0.2644 / 0.2023 | 0.4442 / 0.2950 | 0.2435 / 0.1802 | 0.4466 / 0.2975 |
+| poems | as it is | average subtracted, no competition | 0.3505 / 0.2194 | 0.5166 / 0.2999 | 0.2165 / 0.1644 | 0.4846 / 0.2963 |
+| poems | even | competing exemplars: the average is left to the ridge | 0.4438 / 0.2232 | 0.5908 / 0.2816 | 0.2891 / 0.1895 | 0.5767 / 0.2923 |
+| poems | even | average subtracted first, then the same | 0.4311 / 0.2316 | 0.5910 / 0.3098 | 0.2793 / 0.1910 | 0.5706 / 0.3147 |
+| poems | even | average subtracted first, every text brought back to length one | 0.4312 / 0.2316 | 0.5912 / 0.3099 | 0.2815 / 0.1871 | 0.5720 / 0.3139 |
+
+Reading, against the competition (helps or hurts: both intervals on one side of zero; changes nothing: both within 0.01 of zero; otherwise not separated):
+
+- V1, average subtracted first: lyrics: words changes nothing, characters not separated, meaning changes nothing, joined not separated, words, even crowd changes nothing, characters, even crowd not separated, meaning, even crowd changes nothing, joined, even crowd not separated; news: words changes nothing, characters helps, meaning changes nothing, joined changes nothing; forum, same topic: words changes nothing, characters changes nothing, meaning changes nothing, joined changes nothing; forum, other topic: words helps, characters changes nothing, meaning changes nothing, joined changes nothing; members: words helps, characters helps, meaning changes nothing, joined helps, words, even crowd helps, characters, even crowd helps, meaning, even crowd changes nothing, joined, even crowd helps; ci: words hurts, characters not separated, meaning hurts, joined not separated, words, even crowd changes nothing, characters, even crowd not separated, meaning, even crowd not separated, joined, even crowd not separated; songshi: words hurts, characters hurts, meaning not separated, joined not separated, words, even crowd not separated, characters, even crowd not separated, meaning, even crowd not separated, joined, even crowd not separated; poems: words hurts, characters not separated, meaning not separated, joined hurts, words, even crowd not separated, characters, even crowd not separated, meaning, even crowd not separated, joined, even crowd not separated.
+- V2, the same with length one again: lyrics: words changes nothing, characters not separated, meaning changes nothing, joined not separated, words, even crowd changes nothing, characters, even crowd not separated, meaning, even crowd changes nothing, joined, even crowd not separated; news: words changes nothing, characters helps, meaning changes nothing, joined helps; forum, same topic: words changes nothing, characters hurts, meaning hurts, joined hurts; forum, other topic: words changes nothing, characters hurts, meaning changes nothing, joined changes nothing; members: words helps, characters hurts, meaning changes nothing, joined helps, words, even crowd helps, characters, even crowd changes nothing, meaning, even crowd changes nothing, joined, even crowd helps; ci: words hurts, characters not separated, meaning hurts, joined not separated, words, even crowd changes nothing, characters, even crowd not separated, meaning, even crowd not separated, joined, even crowd not separated; songshi: words hurts, characters hurts, meaning not separated, joined not separated, words, even crowd not separated, characters, even crowd not separated, meaning, even crowd changes nothing, joined, even crowd not separated; poems: words hurts, characters not separated, meaning hurts, joined hurts, words, even crowd not separated, characters, even crowd not separated, meaning, even crowd changes nothing, joined, even crowd not separated.
+
+By the number of poems a poet has, joined score:
+
+| collection | crowd | way | 5-9 | 10-19 | 20-49 | 50-99 | 100 or more |
+|---|---|---|---|---|---|---|---|
+| poems | as it is | competing exemplars: the average is left to the ridge | 0.1960 | 0.2384 | 0.3121 | 0.3744 | 0.5972 |
+| poems | as it is | average subtracted first, then the same | 0.2045 | 0.2495 | 0.3143 | 0.3568 | 0.5172 |
+| poems | even | competing exemplars: the average is left to the ridge | 0.1472 | 0.1931 | 0.3000 | 0.4121 | 0.7092 |
+| poems | even | average subtracted first, then the same | 0.1913 | 0.2203 | 0.3169 | 0.4171 | 0.6917 |
+| ci | as it is | competing exemplars: the average is left to the ridge | 0.2092 | 0.2956 | 0.3886 | 0.4640 | 0.5672 |
+| ci | as it is | average subtracted first, then the same | 0.2227 | 0.3093 | 0.3857 | 0.4352 | 0.5032 |
+| ci | even | competing exemplars: the average is left to the ridge | 0.1591 | 0.2424 | 0.3773 | 0.5004 | 0.6640 |
+| ci | even | average subtracted first, then the same | 0.2051 | 0.2670 | 0.3927 | 0.4993 | 0.6424 |
+| songshi | as it is | competing exemplars: the average is left to the ridge | 0.1917 | 0.2924 | 0.3109 | 0.4429 | 0.6521 |
+| songshi | as it is | average subtracted first, then the same | 0.2086 | 0.3111 | 0.3201 | 0.4347 | 0.5523 |
+| songshi | even | competing exemplars: the average is left to the ridge | 0.1446 | 0.2220 | 0.2284 | 0.4337 | 0.7339 |
+| songshi | even | average subtracted first, then the same | 0.1884 | 0.2737 | 0.2782 | 0.4572 | 0.7155 |
+
+What this says. Where authors are known from about as many texts as each other, the step changes next to nothing. In the collections of poems, with the crowd as it is, it costs the poets with many poems a good deal and brings the others little. With an even crowd it costs little over poems, and poets with few poems get back most of what the limit takes from them: over poets the joined score is then higher than with the crowd as it is, in all three collections. We saw this only after these collections had been read.
+
+The competition has the same MRR as in the other programs (largest difference 0.0000 in 96 figures).
 
 ### A second program (`competing_exemplars_second_program.json`)
 
