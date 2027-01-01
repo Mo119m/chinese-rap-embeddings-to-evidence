@@ -1,4 +1,5 @@
-"""Which crowd, the level rules, the fair average, what two scores are divided by, and one classifier for all descriptions. Invented texts only."""
+"""Which crowd, the level rules, the fair average, what two scores are divided by, the classifier behind an even crowd, the credits without their
+scaling, and one classifier for all descriptions. Invented texts only."""
 import sys
 import tempfile
 import unittest
@@ -15,8 +16,9 @@ import competing_exemplars_level_field as level  # noqa: E402
 import competing_exemplars_public_trained as public_trained  # noqa: E402
 import competing_exemplars_trained_together_v3 as together  # noqa: E402
 import competing_exemplars_which_crowd as crowd  # noqa: E402
+import competing_exemplars_without_scaling_v3 as without  # noqa: E402
 import trained_on_a_card  # noqa: E402
-from competing_exemplars import reciprocal_ranks  # noqa: E402
+from competing_exemplars import author_scores, even_weights, reciprocal_ranks, shortened  # noqa: E402
 from competing_exemplars_public import EVEN, subtracted  # noqa: E402
 from competing_exemplars_trained_v3 import AIMS, by_aim, fit_svm_on_similarities, ridge_classifier  # noqa: E402
 from competing_exemplars_v3 import cosines  # noqa: E402
@@ -263,6 +265,50 @@ class TwoDivisionsTests(unittest.TestCase):
         scores, length = trained_on_a_card.ridge_classifiers(K, labels, np.ones(84), 7, new @ X.T, lam)
         np.testing.assert_allclose(scores, new @ V, atol=1e-8)
         np.testing.assert_allclose(length, np.linalg.norm(V, axis=0), atol=1e-8)
+
+
+class EvenCrowdClassifierTests(unittest.TestCase):
+    """With an even crowd the plain sum of the credits is a ridge classifier in which the squared error of text j counts count[j] times."""
+    def test_the_plain_sum_with_an_even_crowd(self):
+        rng, lam = np.random.default_rng(8), 1.0
+        labels = np.repeat(np.arange(6), [3, 5, 8, 11, 25, 40])
+        X, w, n = unit(rng.normal(size=(92, 20)) + 0.5), rng.uniform(0.3, 1.0, 92), 92
+        count, targets = even_weights(labels), np.eye(6)[labels] * w[:, None]
+        self.assertLess(count.min(), 0.3)
+        M = np.linalg.inv(shortened(X @ X.T, count) + lam * np.eye(n))
+        S = np.eye(n) - lam * M
+        for i in range(0, n, 7):
+            rest = np.flatnonzero(np.arange(n) != i)
+            A = (X[rest].T * count[rest]) @ X[rest] + lam * np.eye(20)                     # weighted least squares with a ridge, without text i
+            output = X[i] @ np.linalg.solve(A, (X[rest].T * count[rest]) @ targets[rest])
+            credit = S[i, rest] * np.sqrt(count[rest]) / (lam * M[i, i] * np.sqrt(count[i]))
+            np.testing.assert_allclose(credit @ targets[rest], output, atol=1e-10)
+
+
+class WithoutScalingTests(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(9)
+        self.labels, self.w = np.repeat(np.arange(5), [4, 6, 9, 14, 30]), rng.uniform(0.3, 1.0, 63)
+        self.X = {s: unit(rng.normal(size=(63, 15)) + 0.8 * rng.normal(size=(5, 15))[self.labels] + 0.5) for s in without.SPACES}
+
+    def test_the_credits_are_products_of_whitened_vectors(self):
+        X, lam = self.X["words"], 1.0
+        v, U = np.linalg.eigh(X.T @ X + lam * np.eye(15))
+        Z = X @ U / np.sqrt(v)
+        got = author_scores(without.credits_as_they_are(X @ X.T), self.labels, np.arange(63), self.w, 5)
+        for i in range(0, 63, 5):
+            for l in range(5):
+                own = [j for j in np.flatnonzero(self.labels == l) if j != i]
+                mean = self.w[own] @ Z[own]
+                self.assertAlmostEqual(got[i, l], Z[i] @ mean / np.linalg.norm(mean), places=10)
+
+    def test_the_study_and_its_rule(self):
+        get = {s: x @ x.T for s, x in self.X.items()}
+        out = without.study(get.pop, self.labels, np.arange(63), self.w, 5, np.arange(63) % 5)
+        self.assertEqual({r["system"] for r in out["without_minus_with"]}, {f"{s}/{without.WITHOUT}" for s in without.EVERYTHING})
+        self.assertEqual(len(out["systems"]), 8)
+        self.assertTrue(without.little({"ci95": [-0.004, 0.009], "artist_mean_ci95": [-0.009, 0.0]}))
+        self.assertFalse(without.little({"ci95": [-0.004, 0.009], "artist_mean_ci95": [-0.011, 0.0]}))
 
 
 if __name__ == "__main__":
