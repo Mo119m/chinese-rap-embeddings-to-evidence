@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""What is left of the average text after the competition, and whom does it help?
+
+In the collections of poems an even crowd takes from the poets with few poems, and most of this comes back if the average text is subtracted
+before the texts compete (src/competing_exemplars_average_first.py). The account of the article offers a reason. What all texts have in common
+lifts the score of a wrong author, the more so the more texts this author has. The ridge holds it down but leaves a rest, and a crowd that
+weighs less leaves a larger rest. An even crowd weighs less. This program looks for the rest itself:
+
+  the credit that a text earns, on average, for a text by somebody else, and for another one by its own author
+  the scores of wrong authors, standardised over all authors of a text as for the joined score: their average and their scatter, by the
+  number of texts that an author has
+
+with the crowd as it is and with an even crowd, each with the average left to the ridge and subtracted first.
+
+It explains, it tests no method. Written on 1 January 2027, after the average had been found to help on poems, ci and songshi. The figures
+of this program had been seen for the words of one fold of the Tang poems: the average credit between poets was 0.00011 with the crowd as it
+is, 0.00045 with an even one and 0.00011 again after the subtraction, and wrong poets with a hundred poems or more stood 0.16, 0.52 and 0.27
+standard deviations above the average of all poets. Written down before the other descriptions and collections are looked at:
+
+ X1 the credit between texts of different authors is larger in an even crowd than in the crowd as it is, and the subtraction lowers it
+ X2 the lead of wrong authors with a hundred texts or more over those with five to nine, in their average standardised score, is larger in an
+    even crowd than in the crowd as it is, and the subtraction lowers it
+Read for poems, ci, songshi and songshi_next and for every description, X2 also for the joined score. Whatever comes out is reported.
+
+Four folds known, the fifth attributed, results from folds 1 to 4.
+
+    CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_what_is_left.py --root <public root>
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from competing_exemplars import crowd_inverse, reciprocal_ranks, zscore_rows  # noqa: E402
+from competing_exemplars_limits import FOLDS, counts  # noqa: E402
+from competing_exemplars_next_poets import CROWDS, EVEN, FIRST, PLAIN, as_the_crowd_sees_them  # noqa: E402
+from competing_exemplars_public import BANDS, SPACES, describe  # noqa: E402
+from competing_exemplars_v3 import cosines  # noqa: E402
+from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
+from public_corpora import collection  # noqa: E402
+
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
+OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_what_is_left.json"
+COLLECTIONS = ("poems", "ci", "songshi", "songshi_next")
+WAYS = tuple(crowd + tail for crowd in (PLAIN, EVEN) for tail in ("", FIRST))
+FEW, MANY = BANDS[0][0], BANDS[-1][0]
+
+
+def credits_and_scores(A, known, labels, groups, weights, L, at):
+    """(scores as in competing_exemplars.scores_of_the_known with ridge one, {"between": (sum, pairs), "within": (sum, pairs)}): the credits that the
+    known texts earn for the texts `at`, scaled to one for a text and itself, added up over the pairs of different authors and of one author.
+    Pairs from one duplicate group are left out. A: the similarities as the crowd sees them."""
+    M, x = crowd_inverse(A[np.ix_(known, known)]), np.asarray(A[np.ix_(at, known)], dtype=np.float64)
+    xM = x @ M
+    own = np.sqrt(np.maximum(np.asarray([A[i, i] for i in at], dtype=np.float64) - np.einsum("qi,qi->q", xM, x), 1e-12))[:, None]
+    diagonal = np.sqrt(np.maximum(1.0 - np.diag(M), 1e-12))
+    same, apart = labels[at][:, None] == labels[known][None, :], groups[at][:, None] != groups[known][None, :]
+    credit = xM / diagonal / own
+    found = {"between": (float(credit[apart & ~same].sum()), int((apart & ~same).sum())), "within": (float(credit[apart & same].sum()), int((apart & same).sum()))}
+    del credit, same, apart
+    W = np.zeros((len(known), L))
+    W[np.arange(len(known)), labels[known]] = weights[known] / diagonal
+
+    def scored(rows, W, MW):
+        out = (xM[rows] @ W) / np.sqrt(np.maximum((W * W).sum(0) - (W * MW).sum(0), 1e-12)) / own[rows]
+        out[:, ~W.any(0)] = -np.inf
+        return out
+    MW = M @ W
+    out = scored(np.arange(len(at)), W, MW)
+    for g in np.intersect1d(groups[at], groups[known]):                      # near-duplicates of a query stay in the crowd but do not speak
+        rows, near = np.flatnonzero(groups[at] == g), np.flatnonzero(groups[known] == g)
+        silent = W.copy()
+        silent[near] = 0.0
+        out[rows] = scored(rows, silent, MW - M[:, near] @ W[near])
+    return out, found
+
+
+def wrong_authors(z, truth, sizes):
+    """{band: average and standard deviation of the standardised scores of the authors who did not write the text, and their number}."""
+    wrong = np.isfinite(z)
+    wrong[np.arange(len(truth)), truth] = False
+    out = {}
+    for band, lo, hi in BANDS:
+        m = (sizes >= lo) & (sizes <= hi)
+        x = z[:, m][wrong[:, m]]
+        if len(x):
+            out[band] = {"authors": int(m.sum()), "average": round(float(x.mean()), 4), "standard_deviation": round(float(x.std()), 4)}
+    return out
+
+
+def study(get, d, clock, name):
+    labels, groups, weights, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
+    sizes, test = np.bincount(labels, minlength=L), np.isin(fold, FOLDS)
+    scores, credit = {}, {}
+    for s in SPACES:
+        K = get(s).astype(np.float32)
+        for w in WAYS:
+            out, found = np.zeros((len(labels), L)), []
+            for k in FOLDS:
+                at, known, count = np.flatnonzero(fold == k), np.flatnonzero(fold != k), np.ones(len(labels))
+                count[known] = counts(CROWDS[w.removesuffix(FIRST)], labels[known], 0.0)
+                out[at], one = credits_and_scores(as_the_crowd_sees_them(K, known, count, w.endswith(FIRST)), known, labels, groups, weights, L, at)
+                found.append(one)
+            scores[s, w] = out[test]
+            credit[s, w] = {kind: sum(one[kind][0] for one in found) / sum(one[kind][1] for one in found) for kind in ("between", "within")}
+            clock(f"{name}, {s}: {w}")
+        del K
+    truth, systems = labels[test], {}
+    for w in WAYS:
+        scores["joined", w] = sum(zscore_rows(scores[s, w]) for s in SPACES)
+    for (s, w), x in scores.items():
+        systems[f"{s}/{w}"] = {"mrr": round(float(reciprocal_ranks(x, truth).mean()), 4), "wrong_authors_standardised_scores": wrong_authors(zscore_rows(x), truth, sizes)} | (
+            {"average_credit_between_texts_of_different_authors": round(credit[s, w]["between"], 7), "average_credit_between_texts_of_one_author": round(credit[s, w]["within"], 7)} if s in SPACES else {})
+    return {"attributed": int(test.sum()), "authors": int(L), "systems": systems}
+
+
+def reading(b):
+    """X1 for the three descriptions, X2 also for the joined score."""
+    def rest(s, w):
+        return b["systems"][f"{s}/{w}"]["average_credit_between_texts_of_different_authors"]
+
+    def lead(s, w):
+        x = b["systems"][f"{s}/{w}"]["wrong_authors_standardised_scores"]
+        return x[MANY]["average"] - x[FEW]["average"]
+    return {"X1_an_even_crowd_leaves_more_and_the_subtraction_less": {s: bool(rest(s, EVEN) > rest(s, PLAIN) and rest(s, EVEN) > rest(s, EVEN + FIRST)) for s in SPACES},
+            "X2_so_do_the_leads_of_wrong_authors_with_many_texts": {s: bool(lead(s, EVEN) > lead(s, PLAIN) and lead(s, EVEN) > lead(s, EVEN + FIRST)) for s in (*SPACES, "joined")}}
+
+
+def same_as_elsewhere(blocks):
+    """The largest difference in MRR to src/competing_exemplars_next_poets.py."""
+    there = OUT.with_name("competing_exemplars_next_poets.json")
+    there = json.loads(there.read_text(encoding="utf-8"))["collections"] if there.is_file() else {}
+    return {n: round(max(abs(x["mrr"] - there[n]["systems"][k]["mrr"]) for k, x in b["systems"].items()), 4) for n, b in blocks.items() if n in there}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--only", nargs="*", default=COLLECTIONS)
+    args = parser.parse_args()
+    root, started, blocks = args.root.resolve(), time.time(), {}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+
+    def clock(what):
+        print(f"  {time.time() - started:6.0f}s  {what}", flush=True)
+    for name in args.only:
+        c = collection(root, name)
+        X = describe(root, name, c["texts"])
+        clock(f"{name}: {c['about']['texts']:,} texts by {c['about']['authors']} authors")
+        blocks[name] = study(lambda s: cosines(X[s]), c, clock, name)
+        del c, X
+        payload = {"arm": "competing exemplars: what is left of the average text after the competition",
+                   "status": "explains, tests no method; X1 and X2 were written down after the words of one fold of the Tang poems had been seen",
+                   "design": {"known": "four folds, the fifth attributed; results from folds 1 to 4", "credit": "scaled to one for a text and itself; pairs from one duplicate group left out",
+                              "standardised": "over all authors of a text, as for the joined score"},
+                   "corpus": {"content_sha256": V3_CONTENT_SHA256}, "collections": blocks, "verdict": {n: reading(b) for n, b in blocks.items()},
+                   "largest_difference_to_the_program_on_the_next_poets": same_as_elsewhere(blocks),
+                   "privacy": "Aggregate scores only: no text, per-author value, vector or similarity.", "minutes": round((time.time() - started) / 60, 2)}
+        args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        for k, x in blocks[name]["systems"].items():
+            z = x["wrong_authors_standardised_scores"]
+            print(f"{name}, {k}: credit between {x.get('average_credit_between_texts_of_different_authors')} within {x.get('average_credit_between_texts_of_one_author')}; "
+                  + "  ".join(f"{band} {v['average']:+.3f} ({v['standard_deviation']:.2f})" for band, v in z.items()))
+        print(json.dumps(payload["verdict"][name], indent=1), flush=True)
+    print("largest difference to the program on the next poets:", payload["largest_difference_to_the_program_on_the_next_poets"])
+    print(f"wrote {args.out.name} in {payload['minutes']} min")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
