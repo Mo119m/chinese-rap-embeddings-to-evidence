@@ -2639,6 +2639,23 @@ ci, by the number of texts of the author, joined: MRR, in brackets how often a w
 
 S4, the ridge of an even crowd set to the average strength of its patterns instead of 1: poems: ridge words 0.2277, characters 0.2277, meaning 0.2277, MRR over texts words +0.0092 [0.0066, 0.0118], characters -0.0003 [-0.0024, 0.0020], meaning +0.0028 [0.0003, 0.0053], joined +0.0059 [0.0037, 0.0082], over authors words -0.0103 [-0.0150, -0.0058], characters -0.0176 [-0.0214, -0.0137], meaning -0.0048 [-0.0088, -0.0009], joined -0.0139 [-0.0180, -0.0098]; ci: ridge words 0.2838, characters 0.2838, meaning 0.2838, MRR over texts words +0.0042 [0.0015, 0.0069], characters -0.0001 [-0.0025, 0.0024], meaning +0.0002 [-0.0022, 0.0027], joined +0.0059 [0.0035, 0.0085], over authors words -0.0140 [-0.0192, -0.0092], characters -0.0148 [-0.0188, -0.0107], meaning -0.0049 [-0.0085, -0.0014], joined -0.0114 [-0.0161, -0.0069]. No difference (both intervals within 0.01): poems: meaning; ci: meaning.
 
+### The cosine at its best (`competing_exemplars_strong_cosine.json`)
+
+A critical reading of the manuscript by a language model, on 31 December 2026 and after all other results on the lyrics had been read, pointed out that leaving out common runs of characters alone brings a good part of the gain that the method has for characters, and that nobody had calculated what this does to the joined score. Here the vectors of all three descriptions are prepared in the way that suits the cosine best: words and runs of characters as in the main run, without weight if they stand in every song, or left out if they stand in more than 50% to 1% of the songs; the embedding as it is or with the average song subtracted. All 128 combinations were tried on fold 0. Rules and program were published before the run.
+
+Best on fold 0 for the joined cosine: words, common dropped, 0.1; characters, common dropped, 0.01; embedding, weights of the main run (share of the songs).
+
+| joined score | MRR | R@1 | R@5 | over artists | artists with fewer than 20 songs |
+|---|---|---|---|---|---|
+| cosine, vectors of the main run | 0.4146 | 0.3176 | 0.5128 | 0.3634 | 0.1977 |
+| cosine at its best | 0.5044 | 0.4000 | 0.6174 | 0.4631 | 0.3292 |
+| competition among the vectors that suit the cosine best | 0.5565 | 0.4488 | 0.6817 | 0.5470 | 0.5180 |
+| competition, vectors of the main run (the method) | 0.5941 | 0.4862 | 0.7180 | 0.5802 | 0.5342 |
+
+Reading. About half of the joined gain can be had by leaving common features out by hand (+0.0899 [0.0824, 0.0978] over songs, +0.0997 [0.0874, 0.1121] over artists). The method is better than the cosine at its best (B1: +0.0896 [0.0823, 0.0972] over songs, +0.1171 [0.1020, 0.1320] over artists), and the competition also lifts the very vectors that suit the cosine best (B2: +0.0520 [0.0458, 0.0583] over songs, +0.0839 [0.0687, 0.1001] over artists). It does better still on the vectors in which nothing has been left out (-0.0376 for the vectors with the common features gone): it takes the weight of what everybody shares away by itself and keeps what is left of it.
+
+Alone, chosen on fold 0: words no floor 0.4727; characters common dropped, 0.02 0.4517; meaning weights of the main run 0.2550.
+
 ### The same rules on the Song poems (`competing_exemplars_simple_rules_fresh.json`)
 
 Run later on 31 December 2026, with the same program (`--only songshi`) and the same rules, because the first run had left this collection out. The part on the lyrics is the same as above. MRR over texts / mean over authors:

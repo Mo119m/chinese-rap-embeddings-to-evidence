@@ -1,0 +1,219 @@
+{
+  "arm": "competing exemplars: the cosine at its best, after common features have been taken out",
+  "status": "asked by a reader of the manuscript on 31 December 2026, after all other results on the lyrics had been read; rules published before the run",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4",
+    "songs": 7211,
+    "artists": 226
+  },
+  "queries": 5815,
+  "alone": {
+    "words": {
+      "way": "no floor",
+      "development_mrr": {
+        "weights of the main run": 0.4501,
+        "no floor": 0.4665,
+        "common dropped, 0.5": 0.4585,
+        "common dropped, 0.2": 0.4638,
+        "common dropped, 0.1": 0.4624,
+        "common dropped, 0.05": 0.4553,
+        "common dropped, 0.02": 0.4256,
+        "common dropped, 0.01": 0.4016
+      },
+      "mrr": {
+        "weights of the main run": 0.4541,
+        "no floor": 0.4727,
+        "common dropped, 0.5": 0.4566,
+        "common dropped, 0.2": 0.4711,
+        "common dropped, 0.1": 0.4733,
+        "common dropped, 0.05": 0.4731,
+        "common dropped, 0.02": 0.4506,
+        "common dropped, 0.01": 0.4209
+      },
+      "system": {
+        "mrr": 0.4727,
+        "recall_at_1": 0.3742,
+        "recall_at_5": 0.5751,
+        "artist_mean_mrr": 0.4198,
+        "mrr_artists_with_fewer_than_20_songs": 0.2479,
+        "component_weighted_mrr": 0.4771
+      }
+    },
+    "characters": {
+      "way": "common dropped, 0.02",
+      "development_mrr": {
+        "weights of the main run": 0.3398,
+        "no floor": 0.3524,
+        "common dropped, 0.5": 0.3477,
+        "common dropped, 0.2": 0.3746,
+        "common dropped, 0.1": 0.4009,
+        "common dropped, 0.05": 0.4232,
+        "common dropped, 0.02": 0.437,
+        "common dropped, 0.01": 0.433
+      },
+      "mrr": {
+        "weights of the main run": 0.3284,
+        "no floor": 0.3472,
+        "common dropped, 0.5": 0.3385,
+        "common dropped, 0.2": 0.3761,
+        "common dropped, 0.1": 0.4022,
+        "common dropped, 0.05": 0.432,
+        "common dropped, 0.02": 0.4517,
+        "common dropped, 0.01": 0.4475
+      },
+      "system": {
+        "mrr": 0.4517,
+        "recall_at_1": 0.3496,
+        "recall_at_5": 0.5577,
+        "artist_mean_mrr": 0.4175,
+        "mrr_artists_with_fewer_than_20_songs": 0.3042,
+        "component_weighted_mrr": 0.4577
+      }
+    },
+    "meaning": {
+      "way": "weights of the main run",
+      "development_mrr": {
+        "weights of the main run": 0.2519,
+        "average subtracted": 0.2499
+      },
+      "mrr": {
+        "weights of the main run": 0.255,
+        "average subtracted": 0.2555
+      },
+      "system": {
+        "mrr": 0.255,
+        "recall_at_1": 0.1598,
+        "recall_at_5": 0.3393,
+        "artist_mean_mrr": 0.2447,
+        "mrr_artists_with_fewer_than_20_songs": 0.2171,
+        "component_weighted_mrr": 0.255
+      }
+    }
+  },
+  "joined": {
+    "ways": {
+      "words": "common dropped, 0.1",
+      "characters": "common dropped, 0.01",
+      "meaning": "weights of the main run"
+    },
+    "combinations_tried": 128,
+    "development_mrr": {
+      "the best": 0.4964,
+      "weights of the main run": 0.4247
+    },
+    "systems": {
+      "cosine": {
+        "mrr": 0.4146,
+        "recall_at_1": 0.3176,
+        "recall_at_5": 0.5128,
+        "artist_mean_mrr": 0.3634,
+        "mrr_artists_with_fewer_than_20_songs": 0.1977,
+        "component_weighted_mrr": 0.4194
+      },
+      "cosine at its best": {
+        "mrr": 0.5044,
+        "recall_at_1": 0.4,
+        "recall_at_5": 0.6174,
+        "artist_mean_mrr": 0.4631,
+        "mrr_artists_with_fewer_than_20_songs": 0.3292,
+        "component_weighted_mrr": 0.5083
+      },
+      "competition among the same vectors": {
+        "mrr": 0.5565,
+        "recall_at_1": 0.4488,
+        "recall_at_5": 0.6817,
+        "artist_mean_mrr": 0.547,
+        "mrr_artists_with_fewer_than_20_songs": 0.518,
+        "component_weighted_mrr": 0.5612
+      },
+      "competition": {
+        "mrr": 0.5941,
+        "recall_at_1": 0.4862,
+        "recall_at_5": 0.718,
+        "artist_mean_mrr": 0.5802,
+        "mrr_artists_with_fewer_than_20_songs": 0.5342,
+        "component_weighted_mrr": 0.5985
+      }
+    },
+    "differences": [
+      {
+        "system": "competition",
+        "minus": "cosine at its best",
+        "mrr_difference": 0.0896,
+        "ci95": [
+          0.0823,
+          0.0972
+        ],
+        "excludes_zero": true,
+        "artist_mean_difference": 0.1171,
+        "artist_mean_ci95": [
+          0.102,
+          0.132
+        ],
+        "artists_better": 199,
+        "artists_worse": 24
+      },
+      {
+        "system": "cosine at its best",
+        "minus": "cosine",
+        "mrr_difference": 0.0899,
+        "ci95": [
+          0.0824,
+          0.0978
+        ],
+        "excludes_zero": true,
+        "artist_mean_difference": 0.0997,
+        "artist_mean_ci95": [
+          0.0874,
+          0.1121
+        ],
+        "artists_better": 209,
+        "artists_worse": 17
+      },
+      {
+        "system": "competition among the same vectors",
+        "minus": "cosine at its best",
+        "mrr_difference": 0.052,
+        "ci95": [
+          0.0458,
+          0.0583
+        ],
+        "excludes_zero": true,
+        "artist_mean_difference": 0.0839,
+        "artist_mean_ci95": [
+          0.0687,
+          0.1001
+        ],
+        "artists_better": 185,
+        "artists_worse": 38
+      },
+      {
+        "system": "competition among the same vectors",
+        "minus": "competition",
+        "mrr_difference": -0.0376,
+        "ci95": [
+          -0.0429,
+          -0.0321
+        ],
+        "excludes_zero": true,
+        "artist_mean_difference": -0.0333,
+        "artist_mean_ci95": [
+          -0.0413,
+          -0.0257
+        ],
+        "artists_better": 52,
+        "artists_worse": 171
+      }
+    ]
+  },
+  "same_as_elsewhere": {
+    "figures_compared": 23,
+    "largest_difference": 0.0
+  },
+  "verdict": {
+    "B1_the_method_is_better_than_the_cosine_at_its_best": true,
+    "B2_the_competition_lifts_the_vectors_that_suit_the_cosine_best": true
+  },
+  "privacy": "Aggregate scores only: no text, song identifier, per-artist value or vector.",
+  "minutes": 1.6
+}

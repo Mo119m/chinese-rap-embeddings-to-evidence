@@ -613,6 +613,14 @@
       "reading": "M1, M2",
       "sha256": "008c02a95007ba92ac41e4299c8d98f4553f86aa9fa09d51fbfc6f9e7919ac9d",
       "written": "2026-12-31T20:30"
+    },
+    "competing_exemplars_strong_cosine.json": {
+      "arm": "competing exemplars: the cosine at its best",
+      "completed_in_pipeline": true,
+      "run": "lyrics as sung, folds 1-4, 128 ways to prepare the vectors tried on fold 0; rules B1 and B2 published before (f840bb4)",
+      "reading": "B1 and B2 hold: joined cosine 0.4146, at its best 0.5044, the method 0.5941; the competition lifts the vectors that suit the cosine best to 0.5565",
+      "sha256": "c2119cabd717fc0c46f683181ffa9c7d5494f095421b2e0f2ba422c3a8702585",
+      "written": "2026-12-31T22:52"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
