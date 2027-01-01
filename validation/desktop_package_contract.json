@@ -138,6 +138,7 @@
     "Reproducibility/src/competing_exemplars_controls_v3.py": "src/competing_exemplars_controls_v3.py",
     "Reproducibility/src/competing_exemplars_encoders_v3.py": "src/competing_exemplars_encoders_v3.py",
     "Reproducibility/src/competing_exemplars_fresh.py": "src/competing_exemplars_fresh.py",
+    "Reproducibility/src/competing_exemplars_level_field.py": "src/competing_exemplars_level_field.py",
     "Reproducibility/src/competing_exemplars_limits.py": "src/competing_exemplars_limits.py",
     "Reproducibility/src/competing_exemplars_misattribution.py": "src/competing_exemplars_misattribution.py",
     "Reproducibility/src/competing_exemplars_models_v3.py": "src/competing_exemplars_models_v3.py",
