@@ -653,6 +653,14 @@
       "reading": "G1, joined score, the competition against whitening within authors with its settings chosen for the mean in question: lyrics worse over songs, as good over artists (as good in both with an even crowd); news and forum with the same topic worse; forum with another topic better; the three collections of poems: over poems worse (ci with an even crowd as good), over poets worse with an even crowd and worse or open with the crowd as it is. G2 holds in 12 of 12 cases: whitening within authors names wrong poets with a hundred poems or more first more often than the competition with the crowd as it is",
       "sha256": "772bdcf6343cb17fc84d78b70b380e7eefb5448504eff215c4f7c4ab3c57c9ef",
       "written": "2027-01-01T05:18"
+    },
+    "competing_exemplars_authorship_encoder.json": {
+      "arm": "the competition on top of an encoder trained to recognise authors, on public collections",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_authorship_encoder.py on the news, two forum tasks, the forum members, the Tang poems, the ci and the Song poems; the English ones also as typed; rules K1 to K3 published before any score",
+      "reading": "K1 holds in 22 of 22 comparisons: the competition is ahead of the cosine with this encoder alone. K2: after the competition BGE-M3 adds to words and characters in the Tang poems and the ci only; this encoder in both forum tasks, for the forum members, in the Tang poems and the ci. K3: in the place of BGE-M3 it is better in the forum and for the members (as typed also in the news), worse in the ci, otherwise not separated; it was trained on Stack Exchange among other sources and may have seen posts by the same people",
+      "sha256": "2117981bcae09ed3f2c024696c77eb6bc982a8c3e4688e2a9e84c0b8dcbb6dcb",
+      "written": "2027-01-01T05:55"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

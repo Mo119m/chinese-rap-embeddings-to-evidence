@@ -2097,7 +2097,7 @@ Reading (A1: both intervals away from zero). Before the competition, weighted so
 
 Words and characters alone reach 0.5891 after the competition. What an encoder adds to them, over songs and over artists: bge-m3 +0.0050 [0.0008, 0.0095] and +0.0022 [-0.0041, 0.0082]; gte-large-zh -0.0024 [-0.0068, 0.0020] and -0.0034 [-0.0089, 0.0025]; mstyledistance -0.0054 [-0.0094, -0.0013] and -0.0068 [-0.0121, -0.0018]; qwen3-embedding-0.6b -0.0091 [-0.0137, -0.0046] and -0.0077 [-0.0141, -0.0013]; harrier-oss-v1-0.6b +0.0053 [0.0009, 0.0096] and +0.0059 [0.0002, 0.0118]; multilingual-authorship +0.0203 [0.0145, 0.0260] and +0.0171 [0.0101, 0.0243]; bge-m3, whole songs +0.0026 [-0.0019, 0.0070] and +0.0003 [-0.0057, 0.0060].
 
-multilingual-authorship is Blablablab/multilingual-style-representation (Kim, Zhang and Jurgens, EMNLP 2025), trained on texts of millions of authors to recognise authors. It was added on 31 December 2026, after the results of the other five had been read, under the same rules E1 and E2; the figures of the other five did not change. The article uses BGE-M3, which had been fixed before.
+multilingual-authorship is Blablablab/multilingual-style-representation (Kim, Zhang and Jurgens, EMNLP 2025), trained on texts of millions of authors to recognise authors. It was added on 31 December 2026, after the results of the other five had been read, under the same rules E1 and E2; the figures of the other five did not change. The article uses BGE-M3, which had been fixed before. Its results on the public collections are in `competing_exemplars_authorship_encoder.json`.
 
 ### Is it the writing (`competing_exemplars_robustness.json`)
 
@@ -2864,6 +2864,59 @@ Rank correlation of an author's risk with the number of known texts, words / cha
 | poems | +0.83 / +0.78 / +0.94 / +0.88 | -0.04 / +0.64 / +0.89 / +0.73 | +0.74 / +0.79 / +0.90 / +0.84 |
 
 Reading. M2, the number of known texts drives the risk (interval over authors above zero): lyrics: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; members: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; ci: words/cosine, characters/cosine, meaning/cosine, joined/cosine, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; songshi: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; poems: words/cosine, characters/cosine, meaning/cosine, joined/cosine, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd.
+
+### An encoder that was trained to recognise authors (`competing_exemplars_authorship_encoder.json`)
+
+Blablablab/multilingual-style-representation (Kim, Zhang and Jurgens, EMNLP 2025) on the public collections; rules K1 to K3 were published before any score (docstring of `src/competing_exemplars_authorship_encoder.py`). The English collections are read in the one form of all other descriptions and as typed. MRR over texts / mean over authors.
+
+| collection | what | cosine | competition | even crowd |
+|---|---|---|---|---|
+| news | authorship | 0.7219 / 0.7211 | 0.8032 / 0.8026 | 0.8032 / 0.8026 |
+| news | authorship as typed | 0.7605 / 0.7599 | 0.8341 / 0.8337 | 0.8341 / 0.8337 |
+| news | words + characters | 0.8449 / 0.8436 | 0.9073 / 0.9068 | 0.9073 / 0.9068 |
+| news | joined | 0.8406 / 0.8394 | 0.9018 / 0.9016 | 0.9018 / 0.9016 |
+| news | joined, authorship | 0.8483 / 0.8472 | 0.9056 / 0.9051 | 0.9056 / 0.9051 |
+| news | joined, authorship as typed | 0.8521 / 0.8510 | 0.9096 / 0.9093 | 0.9096 / 0.9093 |
+| forum, same topic | authorship | 0.5743 / 0.5743 | 0.6706 / 0.6706 | 0.6706 / 0.6706 |
+| forum, same topic | authorship as typed | 0.7800 / 0.7800 | 0.8199 / 0.8199 | 0.8199 / 0.8199 |
+| forum, same topic | words + characters | 0.5841 / 0.5841 | 0.6041 / 0.6041 | 0.6041 / 0.6041 |
+| forum, same topic | joined | 0.5830 / 0.5830 | 0.6073 / 0.6073 | 0.6073 / 0.6073 |
+| forum, same topic | joined, authorship | 0.6268 / 0.6268 | 0.6848 / 0.6848 | 0.6848 / 0.6848 |
+| forum, same topic | joined, authorship as typed | 0.7013 / 0.7013 | 0.7569 / 0.7569 | 0.7569 / 0.7569 |
+| forum, other topic | authorship | 0.1529 / 0.1529 | 0.1997 / 0.1997 | 0.1997 / 0.1997 |
+| forum, other topic | authorship as typed | 0.3258 / 0.3258 | 0.3531 / 0.3531 | 0.3531 / 0.3531 |
+| forum, other topic | words + characters | 0.1727 / 0.1727 | 0.2068 / 0.2068 | 0.2068 / 0.2068 |
+| forum, other topic | joined | 0.1622 / 0.1622 | 0.1972 / 0.1972 | 0.1972 / 0.1972 |
+| forum, other topic | joined, authorship | 0.1811 / 0.1811 | 0.2390 / 0.2390 | 0.2390 / 0.2390 |
+| forum, other topic | joined, authorship as typed | 0.2455 / 0.2455 | 0.3152 / 0.3152 | 0.3152 / 0.3152 |
+| members | authorship | 0.6917 / 0.6917 | 0.8354 / 0.8354 | 0.8308 / 0.8308 |
+| members | authorship as typed | 0.8743 / 0.8743 | 0.9293 / 0.9293 | 0.9268 / 0.9268 |
+| members | words + characters | 0.6359 / 0.6359 | 0.8239 / 0.8239 | 0.8004 / 0.8004 |
+| members | joined | 0.6566 / 0.6566 | 0.8262 / 0.8262 | 0.8022 / 0.8022 |
+| members | joined, authorship | 0.6867 / 0.6867 | 0.8787 / 0.8787 | 0.8586 / 0.8586 |
+| members | joined, authorship as typed | 0.7622 / 0.7622 | 0.9229 / 0.9229 | 0.9064 / 0.9064 |
+| poems | authorship | 0.0608 / 0.0805 | 0.1715 / 0.1429 | 0.1544 / 0.1305 |
+| poems | words + characters | 0.4897 / 0.1784 | 0.4596 / 0.2751 | 0.5685 / 0.2785 |
+| poems | joined | 0.4972 / 0.1900 | 0.5025 / 0.3027 | 0.5767 / 0.2923 |
+| poems | joined, authorship | 0.4822 / 0.1866 | 0.4985 / 0.3046 | 0.5719 / 0.2935 |
+| ci | authorship | 0.0652 / 0.0841 | 0.1551 / 0.1325 | 0.1389 / 0.1227 |
+| ci | words + characters | 0.4302 / 0.1756 | 0.4356 / 0.2977 | 0.5107 / 0.2943 |
+| ci | joined | 0.4371 / 0.1880 | 0.4779 / 0.3330 | 0.5258 / 0.3163 |
+| ci | joined, authorship | 0.4269 / 0.1843 | 0.4708 / 0.3244 | 0.5185 / 0.3089 |
+| songshi | authorship | 0.0812 / 0.1138 | 0.1967 / 0.1767 | 0.1695 / 0.1621 |
+| songshi | words + characters | 0.5558 / 0.1888 | 0.5578 / 0.3385 | 0.6460 / 0.3188 |
+| songshi | joined | 0.5603 / 0.2092 | 0.5918 / 0.3627 | 0.6480 / 0.3384 |
+| songshi | joined, authorship | 0.5331 / 0.2007 | 0.5857 / 0.3640 | 0.6403 / 0.3352 |
+
+Reading. K1, the competition is ahead of the cosine with this encoder alone, both intervals above zero: in 22 of 22 comparisons (collection, form of the text, crowd).
+
+K2, what an encoder adds to words and characters after the competition with an even crowd. BGE-M3 adds in: poems, ci. This encoder: forum, same topic, forum, other topic, members, poems, ci; as typed: forum, same topic, forum, other topic, members.
+
+K3, this encoder in the place of BGE-M3 in the joined score. Better: forum, same topic, forum, other topic, members; worse: ci; not separated: news, poems, songshi. As typed, better: news, forum, same topic, forum, other topic, members; worse: nowhere.
+
+The forum posts and the members are from Stack Exchange, on which the encoder was trained among other sources, so it may have seen texts by some of these people; its Chinese training texts come from Wikipedia. As typed it also reads capitals and punctuation, which no other description here is shown.
+
+Largest difference to the figures of the other programs where they calculated the same: 0.0000.
 
 ### Must the average text be subtracted before the known texts compete? (`competing_exemplars_average_first.json`)
 
