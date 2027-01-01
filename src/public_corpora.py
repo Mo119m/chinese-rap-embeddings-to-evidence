@@ -24,6 +24,10 @@ what had been worked out on the others (src/competing_exemplars_fresh.py):
             Their last ten posts on their main topic are to be attributed; 160 others, drawn at random from all their topics and
             put in random order, can become known. How many of them are known is set by the experiment.
 
+One more, read for the first time on 1 January 2027, after all others had been analysed (src/competing_exemplars_next_poets.py):
+
+  songshi_next   the next 160 poets of the random order of which the 160 of songshi were the first; everything else as there.
+
 The rules are those of the lyrics: letters and digits in one form (src/lyrics_as_sung_v3.py), texts of at least 50 letters
 and digits; near-copies (runs of three characters, Jaccard similarity 0.80 or more) form a leakage group; authors with texts
 in at least five such groups, as every artist of the lyrics has; five folds drawn by group. No rule for reading a collection was
@@ -61,7 +65,8 @@ FILES = {"poems": ("openqts/OpenQTS.zip", "55639d1bd2fd54bc1d0d86e4f783203b212e4
          "news": ("ccat50/reuter+50+50.zip", "d1de4af0f439c9ffd097dc30ea15fb22cb015e1cbfde986bb5da0622904dbd0d"),
          "forum": ("ficsit/FICSIT.zip", "862f5d330c08626a45fa9ad90324a2f2d177b5d16895add933bb499b86fe15e3"),
          "songshi": ("songshi/files", "1806fc1aeb2fdeb1a0f5bf92f3394a75e6ac66bd22f6eb9f14f0e020ac11fed3"),
-         "members": ("ficsit/FICSIT.zip", "862f5d330c08626a45fa9ad90324a2f2d177b5d16895add933bb499b86fe15e3")}
+         "members": ("ficsit/FICSIT.zip", "862f5d330c08626a45fa9ad90324a2f2d177b5d16895add933bb499b86fe15e3"),
+         "songshi_next": ("songshi/files", "1806fc1aeb2fdeb1a0f5bf92f3394a75e6ac66bd22f6eb9f14f0e020ac11fed3")}
 FIRST_FOUR, FRESH = ("poems", "ci", "news", "forum"), ("songshi", "members")
 NOT_ONE_PERSON = {
     "poems": {"無名氏", "Unknown", "四百九十六", "徐氏", "吳越人失姓名人", "吳越僧", "水神", "蜀宮群仙", "雲臺峯五女仙", "廣利王女", "明月潭龍女"},
@@ -234,8 +239,9 @@ def members(path: Path, authors: int = MEMBERS, known: int = CAN_BE_KNOWN, used:
     return out, {"members_with_enough_posts_not_seen_before": len(fresh)}
 
 
-def songshi(folder: Path, authors: int = SONG_POETS):
-    """All poems of poets drawn at random among those with poems of at least 50 characters under at least five titles."""
+def songshi(folder: Path, authors: int = SONG_POETS, first: int = 0):
+    """All poems of poets drawn at random among those with poems of at least 50 characters under at least five titles: `authors`
+    poets of the random order, from place `first` on."""
     by = defaultdict(list)
     for f in numbered(folder):
         for p in json.loads(f.read_text(encoding="utf-8")):
@@ -243,11 +249,12 @@ def songshi(folder: Path, authors: int = SONG_POETS):
                 name = one_form(p["author"])
                 by[name].append((NOT_CHINESE.sub(" ", EDITORS.sub(" ", " ".join(p["paragraphs"]))), name, f"{name}/{PART_OF_A_SERIES.sub('', p['title'])}"))
     enough = sorted(a for a, rows in by.items() if len({r[2] for r in rows if len(r[0].replace(" ", "")) >= LEAST_LETTERS}) >= LEAST_SONGS)
-    drawn = np.sort(np.random.default_rng(SEED).permutation(len(enough))[:authors])
+    drawn = np.sort(np.random.default_rng(SEED).permutation(len(enough))[first:first + authors])
     return [r for i in drawn for r in by[enough[i]]], {"poets_with_enough_poems": len(enough)}
 
 
-READ = {"poems": poems, "ci": ci, "news": news, "forum": forum, "songshi": songshi, "members": members}
+READ = {"poems": poems, "ci": ci, "news": news, "forum": forum, "songshi": songshi, "members": members,
+        "songshi_next": lambda folder: songshi(folder, first=SONG_POETS)}
 
 
 def collection(root: Path, name: str) -> dict:

@@ -124,10 +124,12 @@ class CollectionTests(unittest.TestCase):
             try:
                 c = pc.collection(Path(folder), "songshi")
                 two, note = pc.songshi(Path(folder) / "s", authors=2)
+                rest, _ = pc.songshi(Path(folder) / "s", authors=2, first=2)
             finally:
                 pc.FILES["songshi"] = before
         self.assertEqual((c["label_count"], len(c["texts"]), c["about"]["leakage_groups"]), (3, 21, 18))       # the short poems are left out
         self.assertEqual((len({r[1] for r in two}), note), (2, {"poets_with_enough_poems": 3}))
+        self.assertEqual((len({r[1] for r in rest}), {r[1] for r in rest} & {r[1] for r in two}), (1, set()))  # the next ones are other poets
         self.assertTrue(all("\u6ce8\u6ce8" not in t.replace(" ", "") for t in c["texts"]))
 
     def test_an_author_needs_texts_that_do_not_belong_together(self):
