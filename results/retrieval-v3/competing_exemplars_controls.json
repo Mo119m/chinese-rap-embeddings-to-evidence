@@ -67,13 +67,17 @@
           "first_or_last_of_its_grid": false
         },
         "CSLS": {
-          "setting": 100,
+          "setting": 200,
           "development_mrr": {
-            "3": 0.4657,
-            "10": 0.4825,
-            "30": 0.4958,
-            "100": 0.5041,
-            "200": 0.5039
+            "3": 0.477,
+            "10": 0.4923,
+            "30": 0.5084,
+            "100": 0.5139,
+            "200": 0.5154,
+            "500": 0.5097,
+            "1000": 0.5042,
+            "3000": 0.4878,
+            "all": 0.4726
           },
           "first_or_last_of_its_grid": false
         },
@@ -452,28 +456,28 @@
           "component_weighted_mrr": 0.5639
         },
         "CSLS": {
-          "mrr": 0.5096,
-          "recall_at_1": 0.4091,
-          "recall_at_5": 0.6189,
-          "artist_mean_mrr": 0.4806,
-          "mrr_artists_with_fewer_than_20_songs": 0.375,
-          "component_weighted_mrr": 0.5086
+          "mrr": 0.5201,
+          "recall_at_1": 0.4182,
+          "recall_at_5": 0.6325,
+          "artist_mean_mrr": 0.4917,
+          "mrr_artists_with_fewer_than_20_songs": 0.3941,
+          "component_weighted_mrr": 0.519
         },
         "mutual proximity": {
-          "mrr": 0.475,
-          "recall_at_1": 0.3735,
-          "recall_at_5": 0.5828,
-          "artist_mean_mrr": 0.4361,
-          "mrr_artists_with_fewer_than_20_songs": 0.3036,
-          "component_weighted_mrr": 0.4751
+          "mrr": 0.4823,
+          "recall_at_1": 0.3799,
+          "recall_at_5": 0.5912,
+          "artist_mean_mrr": 0.443,
+          "mrr_artists_with_fewer_than_20_songs": 0.3068,
+          "component_weighted_mrr": 0.4824
         },
         "Z-norm": {
-          "mrr": 0.3983,
-          "recall_at_1": 0.2834,
-          "recall_at_5": 0.5226,
-          "artist_mean_mrr": 0.4131,
-          "mrr_artists_with_fewer_than_20_songs": 0.4889,
-          "component_weighted_mrr": 0.3952
+          "mrr": 0.4169,
+          "recall_at_1": 0.3001,
+          "recall_at_5": 0.5462,
+          "artist_mean_mrr": 0.4408,
+          "mrr_artists_with_fewer_than_20_songs": 0.5492,
+          "component_weighted_mrr": 0.4137
         },
         "noise-corrected average": {
           "mrr": 0.515,
@@ -484,12 +488,12 @@
           "component_weighted_mrr": 0.5101
         },
         "competition, then Z-norm": {
-          "mrr": 0.5633,
-          "recall_at_1": 0.46,
-          "recall_at_5": 0.6801,
-          "artist_mean_mrr": 0.5553,
-          "mrr_artists_with_fewer_than_20_songs": 0.5411,
-          "component_weighted_mrr": 0.563
+          "mrr": 0.5646,
+          "recall_at_1": 0.4612,
+          "recall_at_5": 0.6808,
+          "artist_mean_mrr": 0.5565,
+          "mrr_artists_with_fewer_than_20_songs": 0.5426,
+          "component_weighted_mrr": 0.5642
         },
         "competition, then noise-corrected average": {
           "mrr": 0.5656,
@@ -704,53 +708,53 @@
         {
           "system": "competition",
           "minus": "CSLS",
-          "mrr_difference": 0.0559,
+          "mrr_difference": 0.0454,
           "ci95": [
-            0.0476,
-            0.0642
+            0.0367,
+            0.0539
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.0766,
+          "artist_mean_difference": 0.0655,
           "artist_mean_ci95": [
-            0.0617,
-            0.0921
+            0.0514,
+            0.0807
           ],
-          "artists_better": 176,
-          "artists_worse": 49
+          "artists_better": 162,
+          "artists_worse": 63
         },
         {
           "system": "competition",
           "minus": "mutual proximity",
-          "mrr_difference": 0.0905,
+          "mrr_difference": 0.0832,
           "ci95": [
-            0.0821,
-            0.0989
+            0.0746,
+            0.0918
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.1211,
+          "artist_mean_difference": 0.1142,
           "artist_mean_ci95": [
-            0.1034,
-            0.1388
+            0.0959,
+            0.1322
           ],
-          "artists_better": 192,
-          "artists_worse": 33
+          "artists_better": 190,
+          "artists_worse": 35
         },
         {
           "system": "competition",
           "minus": "Z-norm",
-          "mrr_difference": 0.1672,
+          "mrr_difference": 0.1486,
           "ci95": [
-            0.1582,
-            0.1764
+            0.1395,
+            0.1578
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.1441,
+          "artist_mean_difference": 0.1164,
           "artist_mean_ci95": [
-            0.126,
-            0.1616
+            0.0957,
+            0.1348
           ],
-          "artists_better": 200,
-          "artists_worse": 25
+          "artists_better": 188,
+          "artists_worse": 37
         },
         {
           "system": "competition",
@@ -772,19 +776,19 @@
         {
           "system": "competition",
           "minus": "competition, then Z-norm",
-          "mrr_difference": 0.0022,
+          "mrr_difference": 0.0009,
           "ci95": [
-            -0.0027,
-            0.0068
+            -0.004,
+            0.0056
           ],
           "excludes_zero": false,
-          "artist_mean_difference": 0.0019,
+          "artist_mean_difference": 0.0007,
           "artist_mean_ci95": [
-            -0.0058,
-            0.0096
+            -0.0069,
+            0.0082
           ],
-          "artists_better": 110,
-          "artists_worse": 112
+          "artists_better": 108,
+          "artists_worse": 114
         },
         {
           "system": "competition",
@@ -998,15 +1002,19 @@
           "first_or_last_of_its_grid": false
         },
         "CSLS": {
-          "setting": 200,
+          "setting": 3000,
           "development_mrr": {
-            "3": 0.2209,
-            "10": 0.2283,
-            "30": 0.2329,
-            "100": 0.2385,
-            "200": 0.253
+            "3": 0.2439,
+            "10": 0.2469,
+            "30": 0.2505,
+            "100": 0.2561,
+            "200": 0.2708,
+            "500": 0.2956,
+            "1000": 0.3199,
+            "3000": 0.3472,
+            "all": 0.3471
           },
-          "first_or_last_of_its_grid": true
+          "first_or_last_of_its_grid": false
         },
         "noise-corrected average": {
           "setting": 0.5,
@@ -1112,28 +1120,28 @@
           "component_weighted_mrr": 0.5533
         },
         "CSLS": {
-          "mrr": 0.2585,
-          "recall_at_1": 0.1938,
-          "recall_at_5": 0.314,
-          "artist_mean_mrr": 0.2493,
-          "mrr_artists_with_fewer_than_20_songs": 0.2388,
-          "component_weighted_mrr": 0.2596
+          "mrr": 0.3504,
+          "recall_at_1": 0.261,
+          "recall_at_5": 0.4365,
+          "artist_mean_mrr": 0.3226,
+          "mrr_artists_with_fewer_than_20_songs": 0.2483,
+          "component_weighted_mrr": 0.3535
         },
         "mutual proximity": {
-          "mrr": 0.344,
-          "recall_at_1": 0.2482,
-          "recall_at_5": 0.4337,
-          "artist_mean_mrr": 0.3139,
-          "mrr_artists_with_fewer_than_20_songs": 0.2208,
-          "component_weighted_mrr": 0.3462
+          "mrr": 0.3518,
+          "recall_at_1": 0.2545,
+          "recall_at_5": 0.4423,
+          "artist_mean_mrr": 0.3212,
+          "mrr_artists_with_fewer_than_20_songs": 0.2271,
+          "component_weighted_mrr": 0.3538
         },
         "Z-norm": {
-          "mrr": 0.2277,
-          "recall_at_1": 0.135,
-          "recall_at_5": 0.3058,
-          "artist_mean_mrr": 0.2438,
-          "mrr_artists_with_fewer_than_20_songs": 0.3229,
-          "component_weighted_mrr": 0.2281
+          "mrr": 0.2561,
+          "recall_at_1": 0.1582,
+          "recall_at_5": 0.3426,
+          "artist_mean_mrr": 0.2825,
+          "mrr_artists_with_fewer_than_20_songs": 0.3959,
+          "component_weighted_mrr": 0.2559
         },
         "noise-corrected average": {
           "mrr": 0.4155,
@@ -1144,12 +1152,12 @@
           "component_weighted_mrr": 0.4194
         },
         "competition, then Z-norm": {
-          "mrr": 0.5573,
-          "recall_at_1": 0.4504,
-          "recall_at_5": 0.6772,
-          "artist_mean_mrr": 0.5506,
-          "mrr_artists_with_fewer_than_20_songs": 0.5296,
-          "component_weighted_mrr": 0.5561
+          "mrr": 0.5609,
+          "recall_at_1": 0.4557,
+          "recall_at_5": 0.6791,
+          "artist_mean_mrr": 0.5545,
+          "mrr_artists_with_fewer_than_20_songs": 0.5347,
+          "component_weighted_mrr": 0.5595
         },
         "competition, then noise-corrected average": {
           "mrr": 0.5569,
@@ -1300,33 +1308,33 @@
         {
           "system": "competition",
           "minus": "CSLS",
-          "mrr_difference": 0.2921,
+          "mrr_difference": 0.2002,
           "ci95": [
-            0.2805,
-            0.3036
+            0.1909,
+            0.2106
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.2887,
+          "artist_mean_difference": 0.2154,
           "artist_mean_ci95": [
-            0.2635,
-            0.3138
+            0.195,
+            0.2352
           ],
-          "artists_better": 208,
-          "artists_worse": 16
+          "artists_better": 210,
+          "artists_worse": 15
         },
         {
           "system": "competition",
           "minus": "mutual proximity",
-          "mrr_difference": 0.2066,
+          "mrr_difference": 0.1988,
           "ci95": [
-            0.1967,
-            0.2167
+            0.1889,
+            0.2088
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.2241,
+          "artist_mean_difference": 0.2168,
           "artist_mean_ci95": [
-            0.2035,
-            0.2432
+            0.197,
+            0.2364
           ],
           "artists_better": 212,
           "artists_worse": 12
@@ -1334,19 +1342,19 @@
         {
           "system": "competition",
           "minus": "Z-norm",
-          "mrr_difference": 0.3229,
+          "mrr_difference": 0.2945,
           "ci95": [
-            0.3129,
-            0.3334
+            0.2841,
+            0.3051
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.2942,
+          "artist_mean_difference": 0.2554,
           "artist_mean_ci95": [
-            0.2679,
-            0.3208
+            0.2276,
+            0.2807
           ],
-          "artists_better": 212,
-          "artists_worse": 13
+          "artists_better": 204,
+          "artists_worse": 21
         },
         {
           "system": "competition",
@@ -1368,19 +1376,19 @@
         {
           "system": "competition",
           "minus": "competition, then Z-norm",
-          "mrr_difference": -0.0067,
+          "mrr_difference": -0.0103,
           "ci95": [
-            -0.0134,
-            -0.0004
+            -0.0171,
+            -0.0039
           ],
           "excludes_zero": true,
-          "artist_mean_difference": -0.0127,
+          "artist_mean_difference": -0.0165,
           "artist_mean_ci95": [
-            -0.0241,
-            -0.0012
+            -0.0292,
+            -0.0048
           ],
-          "artists_better": 101,
-          "artists_worse": 123
+          "artists_better": 98,
+          "artists_worse": 126
         },
         {
           "system": "competition",
@@ -1452,11 +1460,15 @@
         "CSLS": {
           "setting": 30,
           "development_mrr": {
-            "3": 0.2337,
-            "10": 0.234,
-            "30": 0.239,
-            "100": 0.2345,
-            "200": 0.2348
+            "3": 0.2362,
+            "10": 0.235,
+            "30": 0.2409,
+            "100": 0.2366,
+            "200": 0.236,
+            "500": 0.2374,
+            "1000": 0.2365,
+            "3000": 0.2345,
+            "all": 0.2312
           },
           "first_or_last_of_its_grid": false
         },
@@ -1564,28 +1576,28 @@
           "component_weighted_mrr": 0.3071
         },
         "CSLS": {
-          "mrr": 0.2442,
-          "recall_at_1": 0.1501,
-          "recall_at_5": 0.3266,
-          "artist_mean_mrr": 0.2488,
-          "mrr_artists_with_fewer_than_20_songs": 0.2813,
-          "component_weighted_mrr": 0.2424
+          "mrr": 0.2457,
+          "recall_at_1": 0.1503,
+          "recall_at_5": 0.3291,
+          "artist_mean_mrr": 0.2521,
+          "mrr_artists_with_fewer_than_20_songs": 0.2897,
+          "component_weighted_mrr": 0.2437
         },
         "mutual proximity": {
-          "mrr": 0.2279,
-          "recall_at_1": 0.1324,
-          "recall_at_5": 0.3128,
-          "artist_mean_mrr": 0.2343,
-          "mrr_artists_with_fewer_than_20_songs": 0.2738,
-          "component_weighted_mrr": 0.2256
+          "mrr": 0.2277,
+          "recall_at_1": 0.1316,
+          "recall_at_5": 0.3142,
+          "artist_mean_mrr": 0.2344,
+          "mrr_artists_with_fewer_than_20_songs": 0.2755,
+          "component_weighted_mrr": 0.2254
         },
         "Z-norm": {
-          "mrr": 0.1781,
-          "recall_at_1": 0.0903,
-          "recall_at_5": 0.2492,
-          "artist_mean_mrr": 0.196,
-          "mrr_artists_with_fewer_than_20_songs": 0.2776,
-          "component_weighted_mrr": 0.176
+          "mrr": 0.1809,
+          "recall_at_1": 0.092,
+          "recall_at_5": 0.253,
+          "artist_mean_mrr": 0.2013,
+          "mrr_artists_with_fewer_than_20_songs": 0.2934,
+          "component_weighted_mrr": 0.1785
         },
         "noise-corrected average": {
           "mrr": 0.2264,
@@ -1596,12 +1608,12 @@
           "component_weighted_mrr": 0.2245
         },
         "competition, then Z-norm": {
-          "mrr": 0.3149,
-          "recall_at_1": 0.2169,
-          "recall_at_5": 0.4107,
-          "artist_mean_mrr": 0.314,
-          "mrr_artists_with_fewer_than_20_songs": 0.3315,
-          "component_weighted_mrr": 0.3126
+          "mrr": 0.316,
+          "recall_at_1": 0.2177,
+          "recall_at_5": 0.4117,
+          "artist_mean_mrr": 0.3151,
+          "mrr_artists_with_fewer_than_20_songs": 0.3326,
+          "component_weighted_mrr": 0.3136
         },
         "competition, then noise-corrected average": {
           "mrr": 0.3193,
@@ -1752,53 +1764,53 @@
         {
           "system": "competition",
           "minus": "CSLS",
-          "mrr_difference": 0.0745,
+          "mrr_difference": 0.0731,
           "ci95": [
-            0.0659,
-            0.0837
+            0.0644,
+            0.0821
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.069,
+          "artist_mean_difference": 0.0657,
           "artist_mean_ci95": [
-            0.0543,
-            0.0835
+            0.0516,
+            0.0801
           ],
-          "artists_better": 167,
-          "artists_worse": 58
+          "artists_better": 165,
+          "artists_worse": 60
         },
         {
           "system": "competition",
           "minus": "mutual proximity",
-          "mrr_difference": 0.0909,
+          "mrr_difference": 0.0911,
           "ci95": [
-            0.0822,
-            0.1002
+            0.0824,
+            0.1004
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.0835,
+          "artist_mean_difference": 0.0834,
           "artist_mean_ci95": [
-            0.0682,
-            0.0987
+            0.068,
+            0.0991
           ],
-          "artists_better": 177,
-          "artists_worse": 48
+          "artists_better": 178,
+          "artists_worse": 47
         },
         {
           "system": "competition",
           "minus": "Z-norm",
-          "mrr_difference": 0.1406,
+          "mrr_difference": 0.1379,
           "ci95": [
-            0.1318,
-            0.1501
+            0.1291,
+            0.1475
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.1218,
+          "artist_mean_difference": 0.1165,
           "artist_mean_ci95": [
-            0.1048,
-            0.1389
+            0.0984,
+            0.1337
           ],
-          "artists_better": 187,
-          "artists_worse": 38
+          "artists_better": 186,
+          "artists_worse": 39
         },
         {
           "system": "competition",
@@ -1820,19 +1832,19 @@
         {
           "system": "competition",
           "minus": "competition, then Z-norm",
-          "mrr_difference": 0.0039,
+          "mrr_difference": 0.0028,
           "ci95": [
-            0.0006,
-            0.007
+            -0.0004,
+            0.0059
           ],
-          "excludes_zero": true,
-          "artist_mean_difference": 0.0038,
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0026,
           "artist_mean_ci95": [
-            -0.0005,
-            0.0078
+            -0.0016,
+            0.0069
           ],
-          "artists_better": 107,
-          "artists_worse": 118
+          "artists_better": 101,
+          "artists_worse": 124
         },
         {
           "system": "competition",
@@ -1928,28 +1940,28 @@
           "component_weighted_mrr": 0.5912
         },
         "CSLS": {
-          "mrr": 0.4306,
-          "recall_at_1": 0.3338,
-          "recall_at_5": 0.5328,
-          "artist_mean_mrr": 0.4107,
-          "mrr_artists_with_fewer_than_20_songs": 0.3594,
-          "component_weighted_mrr": 0.4275
+          "mrr": 0.4567,
+          "recall_at_1": 0.3558,
+          "recall_at_5": 0.5632,
+          "artist_mean_mrr": 0.4299,
+          "mrr_artists_with_fewer_than_20_songs": 0.3541,
+          "component_weighted_mrr": 0.4544
         },
         "mutual proximity": {
-          "mrr": 0.3963,
-          "recall_at_1": 0.2865,
-          "recall_at_5": 0.5114,
-          "artist_mean_mrr": 0.3701,
-          "mrr_artists_with_fewer_than_20_songs": 0.2871,
-          "component_weighted_mrr": 0.3953
+          "mrr": 0.4007,
+          "recall_at_1": 0.2893,
+          "recall_at_5": 0.5176,
+          "artist_mean_mrr": 0.3741,
+          "mrr_artists_with_fewer_than_20_songs": 0.2887,
+          "component_weighted_mrr": 0.3997
         },
         "Z-norm": {
-          "mrr": 0.3349,
-          "recall_at_1": 0.2241,
-          "recall_at_5": 0.4416,
-          "artist_mean_mrr": 0.3512,
-          "mrr_artists_with_fewer_than_20_songs": 0.4307,
-          "component_weighted_mrr": 0.3317
+          "mrr": 0.3528,
+          "recall_at_1": 0.2387,
+          "recall_at_5": 0.4666,
+          "artist_mean_mrr": 0.378,
+          "mrr_artists_with_fewer_than_20_songs": 0.4832,
+          "component_weighted_mrr": 0.3494
         },
         "noise-corrected average": {
           "mrr": 0.4689,
@@ -1960,12 +1972,12 @@
           "component_weighted_mrr": 0.4689
         },
         "competition, then Z-norm": {
-          "mrr": 0.5983,
-          "recall_at_1": 0.4923,
-          "recall_at_5": 0.7183,
-          "artist_mean_mrr": 0.5904,
-          "mrr_artists_with_fewer_than_20_songs": 0.5737,
-          "component_weighted_mrr": 0.5971
+          "mrr": 0.6002,
+          "recall_at_1": 0.4949,
+          "recall_at_5": 0.7188,
+          "artist_mean_mrr": 0.5931,
+          "mrr_artists_with_fewer_than_20_songs": 0.5789,
+          "component_weighted_mrr": 0.5991
         },
         "competition, then noise-corrected average": {
           "mrr": 0.6001,
@@ -2116,33 +2128,33 @@
         {
           "system": "competition",
           "minus": "CSLS",
-          "mrr_difference": 0.1634,
+          "mrr_difference": 0.1374,
           "ci95": [
-            0.1534,
-            0.1736
+            0.1278,
+            0.1472
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.1695,
+          "artist_mean_difference": 0.1504,
           "artist_mean_ci95": [
-            0.1535,
-            0.1857
+            0.135,
+            0.1655
           ],
-          "artists_better": 209,
-          "artists_worse": 16
+          "artists_better": 207,
+          "artists_worse": 18
         },
         {
           "system": "competition",
           "minus": "mutual proximity",
-          "mrr_difference": 0.1978,
+          "mrr_difference": 0.1933,
           "ci95": [
-            0.1878,
-            0.2076
+            0.1835,
+            0.2033
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.2102,
+          "artist_mean_difference": 0.2062,
           "artist_mean_ci95": [
-            0.1922,
-            0.2272
+            0.1882,
+            0.2233
           ],
           "artists_better": 216,
           "artists_worse": 9
@@ -2150,19 +2162,19 @@
         {
           "system": "competition",
           "minus": "Z-norm",
-          "mrr_difference": 0.2592,
+          "mrr_difference": 0.2412,
           "ci95": [
-            0.2491,
-            0.2701
+            0.2315,
+            0.2521
           ],
           "excludes_zero": true,
-          "artist_mean_difference": 0.2291,
+          "artist_mean_difference": 0.2023,
           "artist_mean_ci95": [
-            0.2064,
-            0.2514
+            0.1774,
+            0.225
           ],
-          "artists_better": 203,
-          "artists_worse": 22
+          "artists_better": 199,
+          "artists_worse": 26
         },
         {
           "system": "competition",
@@ -2184,19 +2196,19 @@
         {
           "system": "competition",
           "minus": "competition, then Z-norm",
-          "mrr_difference": -0.0042,
+          "mrr_difference": -0.0062,
           "ci95": [
-            -0.0096,
-            0.0007
+            -0.0115,
+            -0.001
           ],
-          "excludes_zero": false,
-          "artist_mean_difference": -0.0102,
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0128,
           "artist_mean_ci95": [
-            -0.0185,
-            -0.0023
+            -0.0212,
+            -0.0052
           ],
-          "artists_better": 100,
-          "artists_worse": 121
+          "artists_better": 98,
+          "artists_worse": 125
         },
         {
           "system": "competition",
@@ -2501,6 +2513,7 @@
         "power"
       ],
       "joined": [
+        "competition, then Z-norm",
         "competition, then noise-corrected average"
       ]
     },
@@ -2523,9 +2536,7 @@
       ],
       "characters": [],
       "meaning": [],
-      "joined": [
-        "competition, then Z-norm"
-      ]
+      "joined": []
     },
     "C2_crowd_without_candidates_keeps_half_the_gain": {
       "words": true,
@@ -2942,5 +2953,15 @@
       ]
     }
   },
-  "minutes_part_4": 9.11
+  "minutes_part_4": 9.11,
+  "normalisations_without_the_song_in_question": {
+    "calculated_again": [
+      "CSLS",
+      "mutual proximity",
+      "Z-norm",
+      "competition, then Z-norm"
+    ],
+    "why": "what other songs score against the right artist had been worked out with the song in question",
+    "minutes": 1.5
+  }
 }

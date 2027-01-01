@@ -1919,11 +1919,11 @@ The same songs, no training. Every rival has the setting that was best on fold 0
 | power | 0.5739 (0.5479) | 0.5383 (0.5103) | 0.3409 (0.3305) | 0.5863 (0.5565) |
 | each feature on its own | 0.4808 (0.4246) | 0.3412 (0.2938) | 0.2554 (0.2470) | 0.4421 (0.3902) |
 | partial correlation | 0.5576 (0.5498) | 0.5458 (0.5339) | 0.3122 (0.2958) | 0.5876 (0.5720) |
-| CSLS | 0.5096 (0.4806) | 0.2585 (0.2493) | 0.2442 (0.2488) | 0.4306 (0.4107) |
-| mutual proximity | 0.4750 (0.4361) | 0.3440 (0.3139) | 0.2279 (0.2343) | 0.3963 (0.3701) |
-| Z-norm | 0.3983 (0.4131) | 0.2277 (0.2438) | 0.1781 (0.1960) | 0.3349 (0.3512) |
+| CSLS | 0.5201 (0.4917) | 0.3504 (0.3226) | 0.2457 (0.2521) | 0.4567 (0.4299) |
+| mutual proximity | 0.4823 (0.4430) | 0.3518 (0.3212) | 0.2277 (0.2344) | 0.4007 (0.3741) |
+| Z-norm | 0.4169 (0.4408) | 0.2561 (0.2825) | 0.1809 (0.2013) | 0.3528 (0.3780) |
 | noise-corrected average | 0.5150 (0.4882) | 0.4155 (0.3807) | 0.2264 (0.2493) | 0.4689 (0.4449) |
-| competition, then Z-norm | 0.5633 (0.5553) | 0.5573 (0.5506) | 0.3149 (0.3140) | 0.5983 (0.5904) |
+| competition, then Z-norm | 0.5646 (0.5565) | 0.5609 (0.5545) | 0.3160 (0.3151) | 0.6002 (0.5931) |
 | competition, then noise-corrected average | 0.5656 (0.5573) | 0.5569 (0.5449) | 0.3193 (0.3192) | 0.6001 (0.5869) |
 | Cosine Delta | 0.4280 (0.4246) |  |  |  |
 | Cosine Delta, then competition | 0.3916 (0.4011) |  |  |  |
@@ -1934,7 +1934,9 @@ The same songs, no training. Every rival has the setting that was best on fold 0
 | BM25, song by song | 0.3398 (0.3323) |  |  |  |
 | language model | 0.4169 (0.3834) |  |  |  |
 
-Reading (C1: better or worse only if both intervals, over songs and over artists, leave zero). Joined, the competition is better than every other single correction; the closest are the partial correlation (+0.0064 [0.0038, 0.0090]) and the power (+0.0078 [0.0027, 0.0129]). For words two rules are not separated from it: dropping the three strongest patterns, and raising the strengths to the power 0.1. For meaning the power 0.25 is better (+0.0222). So what counts is that a few very strong shared patterns lose their weight; the ridge does it with one constant in every space. After the competition, Z-norm or the noise correction add at most 0.007.
+Reading (C1: better or worse only if both intervals, over songs and over artists, leave zero). Joined, the competition is better than every other single correction; the closest are the partial correlation (+0.0064 [0.0038, 0.0090]) and the power (+0.0078 [0.0027, 0.0129]). For words two rules are not separated from it: dropping the three strongest patterns, and raising the strengths to the power 0.1. For meaning the power 0.25 is better (+0.0222). So what counts is that a few very strong shared patterns lose their weight; the ridge does it with one constant in every space. After the competition, Z-norm and the noise correction still add a little: joined +0.0062 [0.0010, 0.0115] and +0.0060 [0.0044, 0.0076] over songs.
+
+CSLS, mutual proximity and Z-norm read a song's score next to what other songs score against the same artist. Since 1 January 2027 these scores, too, are worked out without the song in question; before, only the right artist was read next to scores that the song had helped to make, which told against the three rules (by up to 0.03 over songs). CSLS may also take more neighbours than before, up to all songs. Only these rows were calculated again. One reading changed: joined, the competition followed by Z-norm is now better than the competition alone, no longer 'not separated'.
 
 The crowd (C2). Artists split in two halves, songs of one half attributed among its artists, only songs of the other half compete: 110% of the gain remains for words and 98% for meaning, so the crowd need not contain the candidates. 500 songs drawn at random give 0.5453 for words (all songs: 0.5655).
 

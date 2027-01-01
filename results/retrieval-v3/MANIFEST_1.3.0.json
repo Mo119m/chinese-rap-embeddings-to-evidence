@@ -449,10 +449,10 @@
     "competing_exemplars_controls.json": {
       "arm": "other corrections of the cosine without training, the ridge, the crowd, the same constant tuned for all rules that contain it",
       "completed_in_pipeline": true,
-      "run": "2026-12-30, laptop CPU, 53 min beside other jobs, part 4 another 9 min; settings of rivals chosen on fold 0; tests/test_competing_exemplars_arms.py",
-      "reading": "C1: joined, better than every other single correction; words not separated from dropping three patterns and from the power 0.1; meaning: the power 0.25 is better; C2 holds: a crowd without the candidates keeps the gain; C3: with the best constant for each, better than partial correlation and than each feature on its own in every space",
-      "sha256": "01d500d63a0ff6f8d564b06308f039b9eeffeaf70b75a2222fb34dcfb9daa6a4",
-      "written": "2026-12-30T19:18"
+      "run": "2026-12-30, src/competing_exemplars_controls_v3.py, laptop CPU, 53 min beside other jobs, part 4 another 9 min; 2027-01-01, --part normalisations, 2 min: CSLS, mutual proximity and Z-norm without the song in question; settings of rivals chosen on fold 0; tests/test_competing_exemplars_arms.py",
+      "reading": "C1: joined, better than every other single correction; words not separated from dropping three patterns and from the power 0.1; meaning: the power 0.25 is better; joined and characters: the competition followed by Z-norm or by the noise correction is better than the competition alone; C2 holds: a crowd without the candidates keeps the gain; C3: with the best constant for each, better than partial correlation and than each feature on its own in every space",
+      "sha256": "c3659bef273bd2cdac3f32074c6fe43fe20635737addb4482bfe0c1426cc0037",
+      "written": "2027-01-01T08:30"
     },
     "competing_exemplars_anatomy.json": {
       "arm": "what the songs share and what is left after the competition, words",
