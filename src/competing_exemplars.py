@@ -54,12 +54,16 @@ from scipy.linalg import cho_factor, cho_solve
 
 # ------------------------------------------------------------------ steps 1 and 2: rebuild and credit
 def crowd_inverse(K: np.ndarray, lam: float = 1.0) -> np.ndarray:
-    """(K + lam I)^-1, symmetric, in float64."""
-    A = np.array(K, dtype=np.float64)
+    """(K + lam I)^-1, symmetric, in float64. Besides K no more than two matrices of its size exist at a time."""
+    A = np.array(K, dtype=np.float64, order="F")
+    del K                                                # gone at once if the caller does not hold it
     A[np.diag_indices_from(A)] += lam
     M = cho_solve(cho_factor(A, lower=True, overwrite_a=True, check_finite=False),
-                  np.eye(len(A)), check_finite=False)
-    return (M + M.T) / 2.0
+                  np.eye(len(A), order="F"), overwrite_b=True, check_finite=False)
+    del A
+    M += M.T
+    M /= 2.0
+    return M
 
 
 def unit_diagonal(S: np.ndarray) -> np.ndarray:

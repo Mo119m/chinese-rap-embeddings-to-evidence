@@ -111,6 +111,15 @@ def cosines(X) -> np.ndarray:
     return np.asarray(K.todense() if sparse.issparse(K) else K)
 
 
+def cosines_in_portions(X, rows: int = 2000) -> np.ndarray:
+    """cosines(X) in single precision. The double precision is kept for `rows` texts at a time only."""
+    X, out = X.astype(np.float64), np.empty((X.shape[0], X.shape[0]), np.float32)
+    for at in range(0, len(out), rows):
+        K = X[at:at + rows] @ X.T
+        out[at:at + rows] = K.toarray() if sparse.issparse(K) else K
+    return out
+
+
 def check_against_september(d) -> None:
     """Labels, groups and weights recorded in September must give the raw numbers of September."""
     docs = [d["documents"][s] for s in d["songs"]]

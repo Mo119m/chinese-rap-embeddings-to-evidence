@@ -44,6 +44,8 @@ way of N3; N6 better over poems; N7 as good or worse. Whatever comes out is repo
 
     python src/competing_exemplars_public.py --root <root> --stage embed --only songshi_next          vectors of BGE-M3 (GPU)
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_next_poets.py --private-root <root> --root <public root>
+
+The result file is written after every collection; with --only the collections that stand in it already are kept.
 """
 
 from __future__ import annotations
@@ -63,7 +65,7 @@ from competing_exemplars import author_scores, reciprocal_ranks, scores_of_the_k
 from competing_exemplars_limits import FOLDS, WORTH, alike, counts  # noqa: E402
 from competing_exemplars_public import BANDS, SPACES, describe, figures  # noqa: E402
 from competing_exemplars_simple_rules import FLAT, patterns_of, scores_of_strangers, settings_of_the_lyrics, strengths  # noqa: E402
-from competing_exemplars_v3 import above, compare, cosines, load_spaces, wrong_authors_by_size  # noqa: E402
+from competing_exemplars_v3 import above, compare, cosines_in_portions, load_spaces, wrong_authors_by_size  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import collection  # noqa: E402
 
@@ -83,7 +85,7 @@ EVERYTHING, FEW, MARGIN = (*SPACES, "joined"), 20, 0.01
 # ------------------------------------------------------------------ the ways
 def as_the_crowd_sees_them(K, known, count, first):
     """The similarities of all texts after the average of the texts `known` has been taken off (if `first`) and every vector has been
-    multiplied by the square root of its weight `count`. One matrix of the size of K is made."""
+    multiplied by the square root of its weight `count`. K stays as it is."""
     A = K.copy()
     if first:
         part = count[known] / count[known].sum()
@@ -128,6 +130,7 @@ def power_in_an_even_crowd(K, X, labels, groups, weights, L, fold, exponent, tel
             v, U = patterns_of(A)
             del A
         out[at] = scores_of_strangers(v, U, strengths(FLAT, exponent, v), K[np.ix_(at, known)] * root, labels, groups, weights, L, at, known)
+        del v, U                                                            # before the patterns of the next fold are looked for
         tell(f"power, fold {k}")
     return out
 
@@ -145,7 +148,7 @@ def study(get, d, clock, name, vectors=None, exponents=None):
     labels, groups, weights, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     sizes, test, scores, agree = np.bincount(labels, minlength=L), np.isin(fold, FOLDS), {}, {}
     for s in SPACES:
-        K = get(s).astype(np.float32)
+        K = get(s).astype(np.float32, copy=False)
         agree[s] = alike(K, labels, groups, np.flatnonzero(fold == 0))
 
         def tell(what, s=s):
@@ -220,7 +223,8 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--only", nargs="*", default=(NEW, *READ_BEFORE))
     args = parser.parse_args()
-    root, started, blocks, about = args.root.resolve(), time.time(), {}, {}
+    before = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() and set(args.only) != {NEW, *READ_BEFORE} else {}
+    root, started, blocks, about = args.root.resolve(), time.time(), before.get("collections", {}), before.get("about_the_new_collection", {})
     exponents = {s: settings_of_the_lyrics()[FLAT, s] for s in SPACES}
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -236,7 +240,7 @@ def main() -> int:
                               POWER: {"exponents_of_the_lyrics": exponents}},
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "about_the_new_collection": about, "margin": MARGIN, "collections": blocks,
                    "verdict": {n: reading(b) for n, b in blocks.items()}, "largest_difference_to_the_comparison_of_limits": same_as_elsewhere(blocks),
-                   "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.", "minutes": round((time.time() - started) / 60, 2)}
+                   "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.", "minutes": round(before.get("minutes", 0.0) + (time.time() - started) / 60, 2)}
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         return payload
 
@@ -249,7 +253,7 @@ def main() -> int:
             X = describe(root, name, c["texts"])
             about |= {k: v for k, v in c["about"].items()} if name == NEW else {}
             clock(f"{name}: {c['about']['texts']:,} texts by {c['about']['authors']} authors")
-            blocks[name] = study(lambda s: cosines(X[s]), c, clock, name, X["meaning"], exponents if name == NEW else None)
+            blocks[name] = study(lambda s: cosines_in_portions(X[s]), c, clock, name, X["meaning"], exponents if name == NEW else None)
             del c, X
         payload = write()
         for s in EVERYTHING:

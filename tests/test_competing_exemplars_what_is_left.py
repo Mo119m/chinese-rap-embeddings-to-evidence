@@ -66,6 +66,28 @@ class LeftTests(unittest.TestCase):
         strong, weak = (left.expected_credit(x, a, 1 - a - x, 50 * size, size, np.ones(7)) for x in (0.08, 0.04))
         self.assertLess(abs(strong / weak - 1), 0.1)                                     # a shared part twice as strong leaves hardly more
 
+    def test_many_texts_in_few_columns(self):
+        rng = np.random.default_rng(6)
+        c, a, e, D, L = 0.55, 0.03, 0.42, 300, 60
+        size = np.clip(np.round(np.exp(rng.normal(3.0, 1.0, L))), 4, 300).astype(int)
+        labels = np.repeat(np.arange(L), size)
+        n = len(labels)
+        X = (c ** 0.5 * rng.normal(size=(1, D)) + a ** 0.5 * rng.normal(size=(L, D))[labels] + e ** 0.5 * rng.normal(size=(n, D))) / D ** 0.5
+        fold = rng.integers(0, 5, n)
+        at, known = np.flatnonzero(fold == 1), np.flatnonzero(fold != 1)
+        k, asked = np.bincount(labels[known], minlength=L), np.bincount(labels[at], minlength=L)
+        for w in (np.ones(L), np.minimum(1.0, np.median(k) / k)):
+            x = left.larger_ridge(a, e, k, w, D)
+            T = (a * (labels[known][:, None] == labels[known][None, :]) + e * np.eye(len(known))) * np.sqrt(w[labels[known]][:, None] * w[labels[known]][None, :])
+            self.assertAlmostEqual(x, 1.0 + np.trace(T @ np.linalg.inv(np.eye(len(known)) + T / x)) / D, places=8)        # the definition
+            count = np.ones(n)
+            count[known] = w[labels[known]]
+            _, found = left.credits_and_scores(poets.as_the_crowd_sees_them(X @ X.T, known, count, False), known, labels, np.arange(n), np.ones(n), L, at)
+            measured = found["between"][0] / found["between"][1]
+            self.assertLess(abs(measured / left.expected_credit(c, a, e, k, asked, w, x) - 1), 0.15)
+            self.assertGreater(measured, 1.5 * left.expected_credit(c, a, e, k, asked, w))                                  # the ridge itself expects too little
+            self.assertAlmostEqual(left.larger_ridge(a, e, k, w, 1e12), 1.0, places=6)                                      # room enough for everybody
+
     def test_wrong_authors(self):
         z = np.array([[1.0, 2.0, -3.0], [0.5, -0.5, -np.inf], [4.0, 0.0, 1.0]])
         out = left.wrong_authors(z, np.array([0, 1, 2]), np.array([5, 12, 300]))
@@ -76,7 +98,7 @@ class LeftTests(unittest.TestCase):
 
     def test_a_whole_collection_and_the_reading(self):
         made = {s: invented(seed=i)[0] for i, s in enumerate(left.SPACES)}
-        b = left.study(lambda s: made[s] @ made[s].T, self.d, lambda what: None, "toy")
+        b = left.study(lambda s: made[s] @ made[s].T, self.d, lambda what: None, "toy", {s: made[s].shape[1] for s in left.SPACES})
         there = poets.study(lambda s: made[s] @ made[s].T, self.d, lambda what: None, "toy")
         for k, x in b["systems"].items():
             self.assertAlmostEqual(x["mrr"], there["systems"][k]["mrr"], places=4)
@@ -84,6 +106,7 @@ class LeftTests(unittest.TestCase):
         self.assertNotIn("average_credit_between_texts_of_different_authors", b["systems"]["joined/" + left.EVEN])
         self.assertEqual({k for k, x in b["systems"].items() if "expected_by_the_account" in x}, {f"{s}/{w}" for s in left.SPACES for w in (left.PLAIN, left.EVEN)})
         self.assertLess(b["weight_of_the_crowd"][left.EVEN], b["weight_of_the_crowd"][left.PLAIN])
+        self.assertTrue(all(v["columns"] == self.X.shape[1] and v[left.PLAIN] > v[left.EVEN] > 1 for v in b["ridge_of_the_account"].values()))
         for v in b["account"].values():
             self.assertAlmostEqual(sum(v.values()), 1.0, places=4)
 

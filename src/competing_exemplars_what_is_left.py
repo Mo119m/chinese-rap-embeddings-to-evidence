@@ -27,12 +27,21 @@ standard deviations above the average of all poets. Written down before the othe
     lam / (sum of all weights) is left. True for a description if the measured average credit between texts of different authors lies between
     half and twice the expected one, in the crowd as it is and in the even one, the average left to the ridge. For the words of the one fold
     the account had given 0.00007 and 0.00039; the crowds weighed 13,183 and 3,001.
-Read for poems, ci, songshi and songshi_next and for every description, X2 also for the joined score. Whatever comes out is reported. (X3 was
-added some hours after X1 and X2, also before the run.)
+Read for poems, ci, songshi and songshi_next and for every description, X2 also for the joined score. Whatever comes out is reported.
+
+X3 was added a few minutes after X1 and X2, and one thing in it was mended about an hour later, both before the run. The formula takes the private
+parts of all texts as unrelated. Thousands of texts in a space of 1,024 columns cannot be: the others rebuild a part of what is private to a text. On
+invented vectors that follow the account the measured credit was then up to ten times the expected one. In D evenly filled columns this has the
+effect of a larger ridge in the place of lam (Silverstein and Bai 1995),
+        x = lam + 1/D * trace of T (I + T/x)^-1,        T = what the account expects of the similarities among the known texts as the crowd sees them,
+and with x the formula agrees with the invented vectors within a few per cent (larger_ridge). Every description is given its own number of
+columns. Columns that are filled unevenly hold less than they could, so the measured credit should lie above the expected one rather than below.
 
 Four folds known, the fifth attributed, results from folds 1 to 4.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_what_is_left.py --root <public root>
+
+The result file is written after every collection; with --only the collections that stand in it already are kept.
 """
 
 from __future__ import annotations
@@ -53,7 +62,7 @@ from competing_exemplars_limits import FOLDS, counts  # noqa: E402
 from competing_exemplars_next_poets import CROWDS, EVEN, FIRST, PLAIN, as_the_crowd_sees_them  # noqa: E402
 from competing_exemplars_public import BANDS, SPACES, describe  # noqa: E402
 from competing_exemplars_size_v3 import three_numbers  # noqa: E402
-from competing_exemplars_v3 import cosines  # noqa: E402
+from competing_exemplars_v3 import cosines_in_portions  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import collection  # noqa: E402
 
@@ -63,7 +72,8 @@ for _stream in (sys.stdout, sys.stderr):
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_what_is_left.json"
 COLLECTIONS = ("poems", "ci", "songshi", "songshi_next")
-WAYS = tuple(crowd + tail for crowd in (PLAIN, EVEN) for tail in ("", FIRST))
+CROWDS_COMPARED = (PLAIN, EVEN)
+WAYS = tuple(crowd + tail for crowd in CROWDS_COMPARED for tail in ("", FIRST))
 FEW, MANY = BANDS[0][0], BANDS[-1][0]
 
 
@@ -96,9 +106,19 @@ def credits_and_scores(A, known, labels, groups, weights, L, at):
     return out, found
 
 
+def larger_ridge(a, e, known, weight, columns, lam=1.0):
+    """The ridge that takes the place of lam in the account when the texts have to share `columns` columns. known: how many texts of every author are
+    known; weight: how much each of them counts in the crowd. The part shared by all texts fills one direction and is left out."""
+    k, w = (np.asarray(x, dtype=np.float64)[np.asarray(known) > 0] for x in (known, weight))
+    m, x, before = k * a + e, lam, 0.0
+    while x - before > 1e-10 * x:                                            # rises to the solution from below
+        before, x = x, lam + float((w * (m / (1.0 + w * m / x) + (k - 1.0) * e / (1.0 + w * e / x))).sum()) / columns
+    return x
+
+
 def expected_credit(c, a, e, known, asked, weight, lam=1.0):
     """What X3 expects: the average scaled credit of a known text for a text by another author. known, asked: how many texts of every author
-    are known and are attributed; weight: how much a known text of every author counts in the crowd."""
+    are known and are attributed; weight: how much a known text of every author counts in the crowd; lam: the ridge (larger_ridge)."""
     k, n, w = (np.asarray(x, dtype=np.float64)[np.asarray(known) > 0] for x in (known, asked, weight))
     m = k * a + e
     rest, gives, takes = 1.0 / (1.0 / c + (w * k / (lam + w * m)).sum()), lam / (lam + w * m), (lam + w * e) / (lam + w * m)
@@ -122,13 +142,14 @@ def wrong_authors(z, truth, sizes):
     return out
 
 
-def study(get, d, clock, name):
+def study(get, d, clock, name, columns):
+    """columns: how many columns every description has."""
     labels, groups, weights, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     sizes, test = np.bincount(labels, minlength=L), np.isin(fold, FOLDS)
-    scores, credit, account, crowd_weight = {}, {}, {}, {}
+    scores, credit, account, crowd_weight, ridge = {}, {}, {}, {}, {}
     develop = np.flatnonzero(fold == 0)
     for s in SPACES:
-        K = get(s).astype(np.float32)
+        K = get(s).astype(np.float32, copy=False)
         account[s] = three_numbers(K[np.ix_(develop, develop)], labels[develop], groups[develop])
         for w in WAYS:
             out, found = np.zeros((len(labels), L)), []
@@ -139,12 +160,14 @@ def study(get, d, clock, name):
                 if not w.endswith(FIRST):
                     size = np.bincount(labels[known], minlength=L)
                     each = np.bincount(labels[known], weights=count[known], minlength=L) / np.maximum(size, 1)
-                    one |= {"expected": expected_credit(*account[s], size, np.bincount(labels[at], minlength=L), each), "weight": float(count[known].sum())}
+                    x = larger_ridge(*account[s][1:], size, each, columns[s])
+                    one |= {"expected": expected_credit(*account[s], size, np.bincount(labels[at], minlength=L), each, x), "weight": float(count[known].sum()), "ridge": x}
                 found.append(one)
             scores[s, w] = out[test]
             if not w.endswith(FIRST):
                 credit[s, w, "expected"] = float(np.average([one["expected"] for one in found], weights=[one["between"][1] for one in found]))
                 crowd_weight[w] = round(float(np.mean([one["weight"] for one in found])), 1)
+                ridge[s, w] = round(float(np.mean([one["ridge"] for one in found])), 4)
             credit[s, w] = {kind: sum(one[kind][0] for one in found) / sum(one[kind][1] for one in found) for kind in ("between", "within")}
             clock(f"{name}, {s}: {w}")
         del K
@@ -156,7 +179,8 @@ def study(get, d, clock, name):
             {"average_credit_between_texts_of_different_authors": round(credit[s, w]["between"], 7), "average_credit_between_texts_of_one_author": round(credit[s, w]["within"], 7)} if s in SPACES else {}) | (
             {"expected_by_the_account": round(credit[s, w, "expected"], 7)} if (s, w, "expected") in credit else {})
     return {"attributed": int(test.sum()), "authors": int(L), "weight_of_the_crowd": crowd_weight,
-            "account": {s: dict(zip(("c_shared", "a_author", "e_private"), (round(x, 5) for x in v))) for s, v in account.items()}, "systems": systems}
+            "account": {s: dict(zip(("c_shared", "a_author", "e_private"), (round(x, 5) for x in v))) for s, v in account.items()},
+            "ridge_of_the_account": {s: {"columns": int(columns[s])} | {w: ridge[s, w] for w in CROWDS_COMPARED} for s in SPACES}, "systems": systems}
 
 
 def reading(b):
@@ -188,7 +212,8 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--only", nargs="*", default=COLLECTIONS)
     args = parser.parse_args()
-    root, started, blocks = args.root.resolve(), time.time(), {}
+    before = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() and set(args.only) != set(COLLECTIONS) else {}
+    root, started, blocks = args.root.resolve(), time.time(), before.get("collections", {})
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
     def clock(what):
@@ -197,7 +222,7 @@ def main() -> int:
         c = collection(root, name)
         X = describe(root, name, c["texts"])
         clock(f"{name}: {c['about']['texts']:,} texts by {c['about']['authors']} authors")
-        blocks[name] = study(lambda s: cosines(X[s]), c, clock, name)
+        blocks[name] = study(lambda s: cosines_in_portions(X[s]), c, clock, name, {s: X[s].shape[1] for s in SPACES})
         del c, X
         payload = {"arm": "competing exemplars: what is left of the average text after the competition",
                    "status": "explains, tests no method; X1 to X3 were written down after the words of one fold of the Tang poems had been seen",
@@ -206,7 +231,7 @@ def main() -> int:
                               "account": "shared, author's and private part of a similarity, measured on the cosines of the first fold"},
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "collections": blocks, "verdict": {n: reading(b) for n, b in blocks.items()},
                    "largest_difference_to_the_program_on_the_next_poets": same_as_elsewhere(blocks),
-                   "privacy": "Aggregate scores only: no text, per-author value, vector or similarity.", "minutes": round((time.time() - started) / 60, 2)}
+                   "privacy": "Aggregate scores only: no text, per-author value, vector or similarity.", "minutes": round(before.get("minutes", 0.0) + (time.time() - started) / 60, 2)}
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         for k, x in blocks[name]["systems"].items():
             z = x["wrong_authors_standardised_scores"]
