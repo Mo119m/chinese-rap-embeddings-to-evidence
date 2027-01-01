@@ -6,6 +6,7 @@ No corpus is read; all texts and vectors are made up here.
     CHINESE_RAP_CORPUS=v3 python tests/test_competing_exemplars_arms.py
 """
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -28,6 +29,7 @@ from competing_exemplars_controls_v3 import (  # noqa: E402
 from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
 from competing_exemplars_robustness_v3 import (  # noqa: E402
     GUEST, average_without, competition_of_the_kept, kept_songs, shared_passages, units)
+import competing_exemplars_controls_v3 as controls  # noqa: E402
 import competing_exemplars_second_program as second  # noqa: E402
 from competing_exemplars_size_v3 import (  # noqa: E402
     among_the_wrong, even_crowd, log_odds_curve, move_together, predicted, shrink_factor, three_numbers)
@@ -40,7 +42,7 @@ from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from lyrics_as_sung_v3 import run_together  # noqa: E402
 from test_competing_exemplars import corpus, one_inversion_for_every_text, uneven, unit  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
-    bm25_artist, bm25_songs, language_model, noise_corrected, own_part_of_a_song, votes_of_songs, z_norm)
+    bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, votes_of_songs)
 
 AUTHORS = 12
 
@@ -205,9 +207,9 @@ def test_jgaap_mahalanobis_against_the_word_by_word_covariance():
 
 
 # ------------------------------------------------------------------ cures of the size effect, text retrieval
-def test_noise_correction_and_z_norm():
+def test_noise_correction():
     x, labels, groups, weights = corpus(2)
-    S, fold = x @ x.T, groups % 5
+    S = x @ x.T
     sums = author_sums(S, labels, groups, weights, AUTHORS)
     e = own_part_of_a_song(S, labels, groups, np.arange(len(x)))
     means = []
@@ -216,16 +218,60 @@ def test_noise_correction_and_z_norm():
         means.append(np.mean([S[i, j] for i in m for j in m if groups[i] != groups[j]]))
     assert abs(e - (1 - np.mean(means))) < 1e-12
     np.testing.assert_allclose(noise_corrected(*sums, 0.0, 0.9), author_scores(S, labels, groups, weights, AUTHORS), atol=1e-12)
-    got, plain = noise_corrected(*sums, e, 0.5), author_scores(S, labels, groups, weights, AUTHORS)
-    z = z_norm(plain, labels, fold)
+    got = noise_corrected(*sums, e, 0.5)
     for q in (0, 9, 33):
         for l in range(AUTHORS):
             m = np.flatnonzero((labels == l) & (groups != groups[q]))
             w = weights[m]
             length2 = w @ S[np.ix_(m, m)] @ w
             assert abs(got[q, l] - w @ S[q, m] / np.sqrt(max(length2 - e * w.sum(), 0.5 * length2))) < 1e-10
-            others = plain[(fold != fold[q]) & (labels != l), l]
-            assert abs(z[q, l] - (plain[q, l] - others.mean()) / others.std()) < 1e-10
+
+
+def test_z_norm_csls_and_mutual_proximity_meet_every_artist_without_the_song():
+    x, labels, groups, weights = corpus(2)
+    S, fold, n = x @ x.T, groups % 5, len(x)
+    plain = author_scores(S, labels, groups, weights, AUTHORS)
+    got = normalised(S, plain, labels, groups, weights, AUTHORS, fold, (3, 8, None))
+    assert set(got) == {"Z-norm", "mutual proximity", ("CSLS", 3), ("CSLS", 8), ("CSLS", None)}
+    for q in range(n):
+        others = author_scores(S, labels, groups, weights, AUTHORS, support=groups != groups[q])       # nobody has the song in question
+        np.testing.assert_allclose(others[q], plain[q], atol=1e-12)
+        for l in range(AUTHORS):
+            cohort = others[(fold != fold[q]) & (labels != l), l]
+            assert abs(got["Z-norm"][q, l] - (plain[q, l] - cohort.mean()) / cohort.std()) < 1e-9
+            shares = (plain[q] <= plain[q, l]).mean() * (others[:, l] <= plain[q, l] + 1e-12).mean()
+            assert abs(got["mutual proximity"][q, l] - shares) < 1e-12
+            for k in (3, 8, None):
+                near = np.sort(others[:, l])[-(k or n):].mean() + np.sort(plain[q])[-(k or n):].mean()
+                assert abs(got["CSLS", k][q, l] - (2.0 * plain[q, l] - near)) < 1e-10
+
+
+def test_normalisations_replaced_in_a_file():
+    """Only the three rules change; the cosine and the competition must be those of the file."""
+    x, labels, groups, weights = corpus(2)
+    d = {"labels": labels, "groups": groups, "weights": weights, "label_count": AUTHORS, "fold": groups % 5}
+    K = {s: np.abs(x @ x.T) ** p for s, p in (("words", 1.0), ("characters", 1.5), ("meaning", 2.0))}
+    rules, parts, replaced = {}, {}, ["CSLS", "mutual proximity", "Z-norm", "competition, then Z-norm"]
+    for s in controls.SPACES:
+        rules[s] = {"cosine": author_scores(K[s], labels, groups, weights, AUTHORS), "competition": author_scores(controls.compete(K[s]), labels, groups, weights, AUTHORS),
+                    **{rule: np.random.default_rng(i).normal(size=(len(x), AUTHORS)) for i, rule in enumerate(["another rule"] + replaced)}}
+        for rule, y in rules[s].items():
+            parts.setdefault(rule, {})[s] = controls.zscore_rows(y).astype(np.float32)
+    rules["joined"] = {rule: sum(p[s].astype(np.float64) for s in controls.SPACES) for rule, p in parts.items()}
+    before = {s: {"settings_chosen_on_fold_0": {"another rule": 7}} | controls.figures_of(y, d) for s, y in rules.items()}
+    payload = {"other_corrections": json.loads(json.dumps(before)), "verdict": {"C2": "as it was"}}
+    controls.normalisations_again(d, K, payload, 0.0)
+    for s, y in payload["other_corrections"].items():
+        assert y["systems"]["another rule"] == before[s]["systems"]["another rule"] and all(y["systems"][r] != before[s]["systems"][r] for r in replaced)
+        assert [r["minus"] for r in y["competition_minus"]] == ["cosine", "another rule", *replaced]
+        assert y["competition_minus"][1] == before[s]["competition_minus"][1] and y["settings_chosen_on_fold_0"]["another rule"] == 7
+    assert payload["verdict"]["C2"] == "as it was" and "C1_level_with" in payload["verdict"]
+    payload["other_corrections"]["words"]["systems"]["cosine"]["mrr"] += 0.0001
+    try:
+        controls.normalisations_again(d, K, payload, 0.0)
+    except SystemExit:
+        return
+    raise AssertionError("another cosine was accepted")
 
 
 def test_bm25_and_the_language_model_against_their_formulas():

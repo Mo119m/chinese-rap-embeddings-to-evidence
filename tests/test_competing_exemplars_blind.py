@@ -20,6 +20,7 @@ import competing_exemplars_which_crowd as which  # noqa: E402
 from competing_exemplars import author_scores  # noqa: E402
 from competing_exemplars_controls_v3 import partial_correlation  # noqa: E402
 from competing_exemplars_fresh import one_vote  # noqa: E402
+from text_baselines_v3 import normalised  # noqa: E402
 
 SIZES, WIDTH = (4, 6, 9, 30, 41), 30
 L, N = len(SIZES), sum(SIZES)
@@ -91,6 +92,11 @@ class Blind(unittest.TestCase):
     def test_partial_correlation(self):
         M = partial_correlation(K)
         self.keeps(lambda labels, weights, q: {"partial correlation": author_scores(M, labels, GROUPS, weights, L, queries=np.asarray([q]))[0]})
+
+    def test_rules_that_read_a_score_next_to_those_of_other_texts(self):
+        got = self.keeps(lambda labels, weights, q: {str(k): x[q] for k, x in normalised(
+            K, author_scores(K, labels, GROUPS, weights, L), labels, GROUPS, weights, L, GROUPS % 5, (3, 10, None)).items()})
+        self.assertEqual(len(got), 5)
 
     def test_simple_rules(self):
         v, U = simple.patterns_of(K.copy())
