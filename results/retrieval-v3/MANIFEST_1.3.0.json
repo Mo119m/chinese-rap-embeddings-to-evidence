@@ -621,6 +621,14 @@
       "reading": "B1 and B2 hold: joined cosine 0.4146, at its best 0.5044, the method 0.5941; the competition lifts the vectors that suit the cosine best to 0.5565",
       "sha256": "c2119cabd717fc0c46f683181ffa9c7d5494f095421b2e0f2ba422c3a8702585",
       "written": "2026-12-31T22:52"
+    },
+    "competing_exemplars_level_field.json": {
+      "arm": "competing exemplars",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_level_field.py",
+      "reading": "D1-D4: own texts aside helps poets with 100 poems or more in 12 of 12 comparisons; the order of the favour holds in 12 and 11 of 12; the two rules are level for words only (7 and 3 of 12); counting a text for what it is worth repairs the competition in 12 of 12",
+      "sha256": "afecbc9338fe5da7ec6537eb04f822a664fdc7522dc45811cfb6fbbd277a4b3e",
+      "written": "2026-12-31T23:39"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

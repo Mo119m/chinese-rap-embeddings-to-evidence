@@ -2546,6 +2546,79 @@ No test: written after the even crowd had been fixed and published, and nothing 
 
 What it shows, for the joined score of the three collections of poems (Tang / ci / Song; change against no limit). Every limit is a gain over poems and a loss over poets. At the median it is +0.073 / +0.056 / +0.059 over poems and -0.010 / -0.015 / -0.025 over poets. A looser one gains less and costs less (the mean: +0.061 / +0.043 / +0.054 and -0.003 / -0.008 / -0.012); a tighter one, the first quartile, gains no more and costs more (+0.071 / +0.055 / +0.051 and -0.016 / -0.020 / -0.038); every author the same gains a little more and costs more (+0.078 / +0.061 / +0.065 and -0.021 / -0.024 / -0.037). The median is thus a middle way and the best in neither mean. Leaving texts out at random is a little worse than giving them less weight. Under two rules all wrong authors should scatter alike by the account: an author's own texts stand aside (+0.023 / +0.010 / +0.029 over poems, -0.001 / -0.004 / -0.001 over poets), and every text counts for what it is worth (+0.050 / +0.028 / +0.042 and +0.003 / +0.000 / -0.002). They give back a part of what the median gives and take less from poets with few poems (five to nine poems: no limit 0.174 / 0.189 / 0.144, own texts aside 0.166 / 0.178 / 0.141, worth 0.163 / 0.176 / 0.137, median 0.136 / 0.139 / 0.111). The competition of an author's own texts is thus one reason why prolific poets lose with the crowd as it is, but not the only thing that the limit at the median changes. For the forum members every rule costs something, and the limits cost the more the tighter they are.
 
+### Why do authors with very many texts lose in a plain crowd? (`competing_exemplars_level_field.json`)
+
+Rules D1 to D4 were public before the run (docstring of `src/competing_exemplars_level_field.py`), which also says what had been known. Two rules level the field by the account: an author's own texts stand aside while the author is scored, and every text counts for what it is worth. MRR over poems / mean over poets / poets with a hundred poems or more, and how often wrong poets with five to nine poems and with a hundred or more come first, as a multiple of a random order.
+
+| collection | space | crowd | over poems | over poets | poets with 100 or more | wrong, 5-9, first | wrong, 100 or more, first |
+|---|---|---|---|---|---|---|---|
+| Tang poems | words | plain crowd | 0.2812 | 0.1847 | 0.3291 | 1.52 | 0.56 |
+| Tang poems | words | own texts stand aside | 0.3188 | 0.1893 | 0.3846 | 1.44 | 0.79 |
+| Tang poems | words | what the texts are worth | 0.3564 | 0.1951 | 0.4384 | 1.28 | 1.28 |
+| Tang poems | words | even crowd | 0.4151 | 0.1999 | 0.5216 | 0.63 | 3.02 |
+| Tang poems | characters | plain crowd | 0.4861 | 0.2761 | 0.5880 | 1.10 | 1.41 |
+| Tang poems | characters | own texts stand aside | 0.5104 | 0.2757 | 0.6259 | 0.96 | 1.90 |
+| Tang poems | characters | what the texts are worth | 0.5414 | 0.2786 | 0.6718 | 0.69 | 2.94 |
+| Tang poems | characters | even crowd | 0.5665 | 0.2607 | 0.7138 | 0.21 | 4.66 |
+| Tang poems | meaning | plain crowd | 0.2482 | 0.1698 | 0.2840 | 0.78 | 1.41 |
+| Tang poems | meaning | own texts stand aside | 0.2717 | 0.1700 | 0.3198 | 0.71 | 1.67 |
+| Tang poems | meaning | what the texts are worth | 0.2756 | 0.1731 | 0.3220 | 0.57 | 1.96 |
+| Tang poems | meaning | even crowd | 0.2760 | 0.1719 | 0.3233 | 0.57 | 2.04 |
+| Tang poems | joined | plain crowd | 0.4776 | 0.2774 | 0.5747 | 1.08 | 1.40 |
+| Tang poems | joined | own texts stand aside | 0.5007 | 0.2760 | 0.6111 | 0.95 | 1.84 |
+| Tang poems | joined | what the texts are worth | 0.5277 | 0.2807 | 0.6491 | 0.70 | 2.67 |
+| Tang poems | joined | even crowd | 0.5505 | 0.2673 | 0.6862 | 0.27 | 4.17 |
+| ci | words | plain crowd | 0.2726 | 0.1999 | 0.3291 | 1.43 | 0.64 |
+| ci | words | own texts stand aside | 0.2915 | 0.2027 | 0.3655 | 1.37 | 0.87 |
+| ci | words | what the texts are worth | 0.3072 | 0.2078 | 0.3913 | 1.27 | 1.11 |
+| ci | words | even crowd | 0.3716 | 0.2171 | 0.4944 | 0.61 | 3.08 |
+| ci | characters | plain crowd | 0.4285 | 0.2880 | 0.5212 | 1.15 | 1.27 |
+| ci | characters | own texts stand aside | 0.4407 | 0.2860 | 0.5481 | 1.05 | 1.72 |
+| ci | characters | what the texts are worth | 0.4608 | 0.2883 | 0.5825 | 0.91 | 2.33 |
+| ci | characters | even crowd | 0.4987 | 0.2804 | 0.6506 | 0.33 | 4.66 |
+| ci | meaning | plain crowd | 0.2340 | 0.1794 | 0.2704 | 0.84 | 1.37 |
+| ci | meaning | own texts stand aside | 0.2452 | 0.1792 | 0.2934 | 0.78 | 1.66 |
+| ci | meaning | what the texts are worth | 0.2521 | 0.1837 | 0.2967 | 0.66 | 1.94 |
+| ci | meaning | even crowd | 0.2540 | 0.1832 | 0.3008 | 0.63 | 2.02 |
+| ci | joined | plain crowd | 0.4424 | 0.3069 | 0.5323 | 1.04 | 1.51 |
+| ci | joined | own texts stand aside | 0.4528 | 0.3033 | 0.5566 | 0.94 | 1.92 |
+| ci | joined | what the texts are worth | 0.4703 | 0.3070 | 0.5866 | 0.80 | 2.49 |
+| ci | joined | even crowd | 0.4982 | 0.2921 | 0.6413 | 0.33 | 4.38 |
+| Song poems | words | plain crowd | 0.3642 | 0.2210 | 0.4039 | 1.47 | 0.61 |
+| Song poems | words | own texts stand aside | 0.4084 | 0.2261 | 0.4607 | 1.37 | 0.83 |
+| Song poems | words | what the texts are worth | 0.4202 | 0.2290 | 0.4753 | 1.31 | 0.96 |
+| Song poems | words | even crowd | 0.4948 | 0.2303 | 0.5724 | 0.50 | 2.69 |
+| Song poems | characters | plain crowd | 0.5741 | 0.3235 | 0.6409 | 1.00 | 1.25 |
+| Song poems | characters | own texts stand aside | 0.6021 | 0.3192 | 0.6802 | 0.84 | 1.72 |
+| Song poems | characters | what the texts are worth | 0.6175 | 0.3197 | 0.7007 | 0.64 | 2.23 |
+| Song poems | characters | even crowd | 0.6308 | 0.2905 | 0.7286 | 0.14 | 3.65 |
+| Song poems | meaning | plain crowd | 0.2723 | 0.2021 | 0.2915 | 0.78 | 1.27 |
+| Song poems | meaning | own texts stand aside | 0.2995 | 0.2016 | 0.3272 | 0.69 | 1.52 |
+| Song poems | meaning | what the texts are worth | 0.2934 | 0.2059 | 0.3166 | 0.57 | 1.66 |
+| Song poems | meaning | even crowd | 0.2969 | 0.2037 | 0.3213 | 0.52 | 1.79 |
+| Song poems | joined | plain crowd | 0.5616 | 0.3285 | 0.6233 | 1.01 | 1.27 |
+| Song poems | joined | own texts stand aside | 0.5905 | 0.3271 | 0.6628 | 0.86 | 1.68 |
+| Song poems | joined | what the texts are worth | 0.6032 | 0.3264 | 0.6796 | 0.70 | 2.02 |
+| Song poems | joined | even crowd | 0.6204 | 0.3035 | 0.7097 | 0.20 | 3.33 |
+
+Reading. D1, poets with a hundred poems or more are found more often when their own texts stand aside (whole interval): Tang poems: words, characters, meaning, joined; ci: words, characters, meaning, joined; Song poems: words, characters, meaning, joined.
+
+D2, the wrong poets with a hundred poems or more come first in the order plain < level rule < even, those with five to nine the other way round: Tang poems, own texts aside: words, characters, meaning, joined; Tang poems, what the texts are worth: words, characters, joined; ci, own texts aside: words, characters, meaning, joined; ci, what the texts are worth: words, characters, meaning, joined; Song poems, own texts aside: words, characters, meaning, joined; Song poems, what the texts are worth: words, characters, meaning, joined.
+
+D3, how much more often wrong poets with a hundred poems or more come first than those with five to nine, each measured by a random order (level: between 1/2 and 2), words / characters / meaning / joined:
+
+| collection | own texts aside | what the texts are worth | plain crowd | even crowd |
+|---|---|---|---|---|
+| Tang poems | 0.55 / 1.97 / 2.35* / 1.94 | 0.99 / 4.27* / 3.44* / 3.80* | 0.37* / 1.29 / 1.81 / 1.30 | 4.76* / 21.79* / 3.58* / 15.29* |
+| ci | 0.64 / 1.64 / 2.13* / 2.04* | 0.87 / 2.56* / 2.94* / 3.11* | 0.45* / 1.10 / 1.63 / 1.44 | 5.03* / 14.17* / 3.23* / 13.43* |
+| Song poems | 0.61 / 2.06* / 2.20* / 1.94 | 0.73 / 3.46* / 2.90* / 2.87* | 0.42* / 1.25 / 1.63 / 1.26 | 5.33* / 25.14* / 3.44* / 17.10* |
+
+(* not level.)
+
+D4, a crowd in which every text counts for what it is worth repairs the competition by the rule for the even crowd (P5): Tang poems: words, characters, meaning, joined; ci: words, characters, meaning, joined; Song poems: words, characters, meaning, joined. Largest difference to the comparison of limits: 0.0.
+
+What it shows. The account is right about the direction (D1 in 12 of 12 comparisons, D2 in 12 and 11 of 12), but not about the level. D3 holds in 7 of 12 comparisons for own texts aside and in 3 for what the texts are worth; the plain crowd itself is level in 9, the even crowd in 0. It is as expected for words alone: there the plain crowd holds the wrong poets with a hundred poems or more down, and both rules bring them to the level of those with few. With characters, the embedding and the joined score they come first more often than poets with few poems even in the plain crowd, so something in large catalogues draws attention that the account does not describe. And counting a text for what it is worth repairs the competition in 12 of 12 comparisons, where the limit at the median does so for words and the embedding only; it gains less over poems. The rule was not chosen before these collections had been seen, and for the members of the forum it costs more than the median (see the section before), so the limit at the median stays the published one.
+
 ### Everyday remedies, and whether settings travel (`competing_exemplars_simple_rules.json`)
 
 Added on 31 December 2026 after a critical reading of the manuscript; rules S1 to S4 were written and pushed before the run (docstring of `src/competing_exemplars_simple_rules.py`). First the lyrics, folds 1-4. In the TF-IDF of this project a word that stands in every song keeps the weight 1 for its rarity. Two remedies silence such words: the weight ln(n / n_t), and leaving out what stands in more than a given share of the songs (the best share on fold 0).
