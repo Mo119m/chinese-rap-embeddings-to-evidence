@@ -1,4 +1,4 @@
-"""Which crowd, the fair average, and one classifier for all descriptions. Invented texts only."""
+"""Which crowd, the level rules, the fair average, what two scores are divided by, and one classifier for all descriptions. Invented texts only."""
 import sys
 import tempfile
 import unittest
@@ -11,6 +11,7 @@ from scipy import sparse
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+import competing_exemplars_level_field as level  # noqa: E402
 import competing_exemplars_public_trained as public_trained  # noqa: E402
 import competing_exemplars_trained_together_v3 as together  # noqa: E402
 import competing_exemplars_which_crowd as crowd  # noqa: E402
@@ -229,6 +230,39 @@ class RivalsTests(unittest.TestCase):
                     self.assertEqual(on_fold_0[together.JOINED], notes[together.JOINED]["development_mrr"][aim])
                     for x in ("words", "characters", "meaning", together.TOGETHER):         # the best of all that were tried
                         self.assertEqual(on_fold_0[x], max(f[aim] for f in notes[x]["development_mrr"].values()))
+
+
+class LevelFieldTests(unittest.TestCase):
+    """In a world made by the account the two level rules look level; the plain crowd puts authors with many texts at a disadvantage."""
+    def test_which_wrong_authors_come_first(self):
+        rng = np.random.default_rng(3)
+        sizes = np.r_[rng.integers(6, 10, 24), rng.integers(110, 140, 4)]
+        labels, n = np.repeat(np.arange(28), sizes), int(sizes.sum())
+        X = {s: sparse.csr_matrix(unit(rng.normal(size=(n, 60)) + 0.8 * rng.normal(size=(28, 60))[labels] + 0.7)) for s in level.SPACES}
+        made = {"texts": None, "labels": labels, "groups": np.arange(n), "weights": np.ones(n), "label_count": 28, "fold": rng.integers(0, 5, n)}
+        with mock.patch.object(level, "collection", lambda root, name: made), mock.patch.object(level, "describe", lambda *a: X):
+            read = level.reading(level.one_collection(None, "invented", lambda what: None))
+        for s, ratio in read["D3_level"].items():
+            self.assertLess(ratio["no limit"]["ratio"], 0.25, s)
+            for rule in (level.ASIDE, level.WORTH):
+                self.assertGreater(ratio[rule]["ratio"], 0.4, (s, rule))
+                self.assertLess(ratio[rule]["ratio"], 2.5, (s, rule))
+
+
+class TwoDivisionsTests(unittest.TestCase):
+    """The competition beside the ridge classifier with the same ridge and equal weights: what each of them divides by."""
+    def test_fair_share_and_length_of_the_weights(self):
+        rng, lam = np.random.default_rng(4), 1.0
+        labels = np.repeat(np.arange(7), [3, 4, 6, 9, 12, 20, 30])
+        X, new, Y = unit(rng.normal(size=(84, 25)) + 0.5), unit(rng.normal(size=(11, 25)) + 0.5), np.eye(7)[labels]
+        K = X @ X.T
+        S = np.eye(84) - lam * np.linalg.inv(K + lam * np.eye(84))
+        V = np.linalg.solve(X.T @ X + lam * np.eye(25), X.T @ Y)                            # the weights of the classifier
+        answers = X @ V                                                                    # its outputs for all known texts
+        np.testing.assert_allclose(np.einsum("il,ij,jl->l", Y, S, Y), (answers ** 2).sum(0) + lam * (V ** 2).sum(0), atol=1e-10)
+        scores, length = trained_on_a_card.ridge_classifiers(K, labels, np.ones(84), 7, new @ X.T, lam)
+        np.testing.assert_allclose(scores, new @ V, atol=1e-8)
+        np.testing.assert_allclose(length, np.linalg.norm(V, axis=0), atol=1e-8)
 
 
 if __name__ == "__main__":

@@ -41,6 +41,10 @@ CHANGED BEFORE THERE WAS A RESULT. This is the third version. The first one trie
 but took the joined classifiers from the earlier program. Each time a review had shown that the narrow search would have made the
 trained classifiers look weaker than they are. Neither version had scored a song of the folds 1 to 4.
 
+ADDED AFTER THE RESULT, without a rule: the ridge classifier as it is with ridge 1 and all songs weighted alike, where nothing is tuned
+("with_our_constant"). It then differs from the competition in details only: the credits are not scaled, and the sum is divided by
+the length of the weights as they are, not after whitening. The question is how much of its lead comes from tuning.
+
 The fits are calculated by src/trained_on_a_card.py, which gives the answers of the functions used before (its test compares them).
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_trained_together_v3.py --private-root <root>
@@ -284,6 +288,9 @@ def main() -> int:
     for system in (SVM, RIDGE):
         scores[system], settings[system] = rivals.chosen(system)
 
+    untuned = {s: rivals.everywhere(RIDGE, s, (1.0, "none")) for s in SPACES}
+    clock(f"{RIDGE}, with ridge 1")
+
     one, ours = np.zeros((n, L)), {s: np.zeros((n, L)) for s in SPACES}
     K[TOGETHER] = side_by_side(K, 1.0)
     for q, s in rounds:
@@ -323,10 +330,18 @@ def main() -> int:
                 print(f"   {name:62s} {x['mrr']:.4f}  R@1 {x['recall_at_1']:.4f}  artists {x['artist_mean_mrr']:.4f}  <20 {x['mrr_artists_with_fewer_than_20_songs']:.4f}"
                       + (f"   ours minus it {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}" if r else ""), flush=True)
 
+    rr = {(s, name): reciprocal_ranks(x[s], li) for name, x in ((OURS, ours | {JOINED: joined}), (RIDGE, untuned | {JOINED: sum(zscore_rows(x) for x in untuned.values())}))
+          for s in (*SPACES, JOINED)}
+    with_our_constant = {"setting": named(RIDGE, (1.0, "none")), "descriptions": {s: {
+        "systems": {name: summary(rr[s, name][confirm], li[confirm], L, w[confirm], small[confirm]) for name in (OURS, RIDGE)},
+        "development_mrr": {name: by_aim(rr[s, name][~confirm], li[~confirm], L) for name in (OURS, RIDGE)},
+        "differences": compare({name: rr[s, name] for name in (OURS, RIDGE)}, [(OURS, RIDGE)], gi, confirm, li, L)} for s in (*SPACES, JOINED)}}
+    print("\n" + json.dumps(with_our_constant, indent=1))
+
     payload = {"arm": "competing exemplars against trained classifiers with a careful search",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L}, "queries": int(confirm.sum()),
                "status": "asked by a reader of the manuscript and by a reviewer of the code on 31 December 2026, after the earlier comparison had been read; rules published first",
-               "settings": settings, "same_information": table,
+               "settings": settings, "same_information": table, "with_our_constant": with_our_constant,
                "largest_difference_to_the_earlier_program": largest_gaps(settings, table, json.loads(EARLIER.read_text(encoding="utf-8"))),
                "margin": MARGIN, "verdict": verdict,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
