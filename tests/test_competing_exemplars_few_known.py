@@ -327,6 +327,7 @@ def test_nobody_to_favour():
                             hit[1] += sum(kind[l] == name for l in range(L) if l != li[q]) / (L - 1)
         asked, lucks = sorted(rr["words", "cosine", 5]), []
         assert block["songs_attributed"] == len(asked) and block["draws"] == size.LOTS and block["artists"] == L
+        assert block["free_of_favour"].startswith("every number" if equal else "only the mean of all numbers together")
         assert abs(block["mean_number_of_draws_in_which_a_song_is_attributed"] - np.mean([len(rr["words", "cosine", 5][q]) for q in asked])) < 0.051
         for s in (*SPACES, "joined"):
             mine = {(x, k): np.asarray([np.mean(rr[s, x, k][q]) for q in asked]) for x in size.RULES for k in KNOWN}

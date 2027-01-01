@@ -72,11 +72,12 @@ songs, without their labels). The songs that share no leakage group with any dra
 for the figures, those of fold 0 for the share of the noise correction. Who is known from k songs is known from the first k of the 20, and
 only known songs compete, 162 k of them in part 7 and 1,107 in part 8. All this is done with twenty draws. The reciprocal rank of a song is
 its mean over the draws in which it is attributed; over all numbers together, the mean of the six numbers. The songs of every artist are
-drawn independently of those of the others, so most of the luck of the draws is in the intervals already; what a draw does to all songs at
-once is not. The file says how large this luck is as a whole in the differences on which Z7 and Z8 rest, over songs and over artists
-(standard error, every draw left out once); it is not to be added to the intervals. What single songs add to the length is taken from the
-known songs, anew in every round; while nobody is known from two songs, the correction changes nothing. Its share is the best one for the
-songs of fold 0 over all draws and numbers, one for every part, description and rule.
+drawn independently of those of the others, so the intervals over artists contain the luck of the draws already, and those over songs the
+larger part of it, but not what a draw does to all songs of one artist at once. The file says how large this luck is as a whole in the
+differences on which Z7 and Z8 rest, over songs and over artists (standard error, every draw left out once); it is not to be added to the
+intervals. What single songs add to the length is taken from the known songs, anew in every round; while nobody is known from two songs, the
+correction changes nothing. Its share is the best one for the songs of fold 0 over all draws and numbers, one for every part, description
+and rule.
 Two rules join the three of parts 4 and 5: the cosine after the average of the known songs has been subtracted from every song, and the
 competition followed by the noise correction, so that the same correction can be compared on both sides. Both had been scored on the same
 songs before, with all songs known (src/competing_exemplars_controls_v3.py).
@@ -575,6 +576,7 @@ def nobody_to_favour(d, K, equal, started):
     print(f"   part {7 if equal else 8}: {int(attributed.sum()):,} songs, {times[attributed].mean():.1f} draws each, {time.time() - started:.0f}s", flush=True)
     return {"artists": L, "draws": LOTS, "songs_attributed": int(attributed.sum()), "mean_number_of_draws_in_which_a_song_is_attributed": round(float(times[attributed].mean()), 1),
             "mrr_in_a_random_order": round(float(np.mean(1.0 / np.arange(1, L + 1))), 4),
+            "free_of_favour": "every number of songs" if equal else "only the mean of all numbers together, not the figures at a single number",
             "noise_correction_takes_off_at_most": {s: share[s, "noise-corrected average"] for s in SPACES},
             "noise_correction_after_the_competition_takes_off_at_most": {s: share[s, AFTER] for s in SPACES},
             "the_largest_share_tried_was_the_best": {x: {s: share[s, x] == SHARES[-1] for s in SPACES} for x in corrected.values()},
