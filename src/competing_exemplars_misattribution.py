@@ -35,6 +35,11 @@ READING RULES, fixed before the run. Whatever comes out is reported.
 
 The MRR of every rule must be that of the other programs ("same_as_elsewhere").
 
+The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
+in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
+other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
+src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_misattribution.py --private-root <root> --root <public root>
 """
 
@@ -55,7 +60,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import reciprocal_ranks, zscore_rows  # noqa: E402
 from competing_exemplars_fresh import SETS_THE_RIVALS, SIZES, one_vote, places  # noqa: E402
-from competing_exemplars_public import EVEN, SPACES, UNTRAINED, describe, tasks_of, untrained  # noqa: E402
+from competing_exemplars_public import EVEN, LIMIT, SPACES, UNTRAINED, describe, tasks_of, untrained  # noqa: E402
 from competing_exemplars_v3 import cosines, load_spaces  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import SEED, collection  # noqa: E402
@@ -232,10 +237,11 @@ def same_as_elsewhere(mrr):
     """The largest difference to the MRR of the same rules in the other programs."""
     def read(name):
         return json.loads((OUT.parent / f"competing_exemplars{name}.json").read_text(encoding="utf-8"))
-    out, main, public, fresh = {}, read(""), read("_public"), read("_fresh")
+    out, main, public, fresh, size = {}, read(""), read("_public"), read("_fresh"), read("_size")
     for name, here in mrr.items():
-        if name == "lyrics":                                               # the main program knows two of the rules
+        if name == "lyrics":                                               # the main program knows two of the rules, the one on sizes the even crowd
             there = {k: main["confirmation"]["systems"][k]["mrr"] for k in here if k in main["confirmation"]["systems"]}
+            there |= {f"{k.split('/')[0]}/{EVEN}": x["songs"] for k, x in size["even_crowd"]["mrr"].items() if k.endswith("/even")}
         elif name == "members":
             there = {k: fresh["part_2_members"]["systems"][k]["mrr"] for k in here}
         else:
@@ -280,7 +286,7 @@ def main() -> int:
     verdict = {"M1_than_the_cosine": {n: {f"{s}/{x}": side(rows[n, f"{s}/{x}"]) for x in (PLAIN, EVEN) for s in EVERYTHING} for n in blocks},
                "M2_size_drives_the_risk": {n: {f"{s}/{r}": b["systems"][f"{s}/{r}"]["risk_goes_with"]["number of known texts"]["ci95"][0] > 0
                                                for r in ("cosine", PLAIN, EVEN) for s in EVERYTHING} for n, b in blocks.items() if n in UNEVEN}}
-    payload = {"arm": "competing exemplars: who is named for texts by others",
+    payload = {"arm": "competing exemplars: who is named for texts by others", "limit_of_an_even_crowd": LIMIT,
                "status": "index of Alipoormolabashi et al. (2025), added on 31 December 2026 after all other results had been read; rules published before the run",
                "corpus": {"content_sha256": V3_CONTENT_SHA256}, "read_at_k": READ, "collections": blocks, "mrr": mrr, "same_as_elsewhere": same_as_elsewhere(mrr),
                "verdict": verdict, "privacy": "Aggregate figures only: no text, song identifier, per-author value, vector or similarity.",

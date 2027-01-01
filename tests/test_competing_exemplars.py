@@ -10,9 +10,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import competing_exemplars as study  # noqa: E402
 from competing_exemplars import (  # noqa: E402
-    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, reciprocal_ranks,
-    scores_of_the_known, shortened, strict_author_scores, unit_diagonal, zscore_rows)
+    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, limits_of_the_known,
+    reciprocal_ranks, scores_of_the_known, scores_with_an_even_crowd, shortened, strict_author_scores, unit_diagonal, zscore_rows)
 
 
 def unit(x):
@@ -199,6 +200,111 @@ def test_an_even_crowd_is_a_rebuild_in_which_prolific_authors_pay_more():
     want = author_scores(unit_diagonal(K - K[:, known] @ P @ K[known]), labels, alone, one, 9, queries=asked, support=~np.isin(alone, asked))
     np.testing.assert_allclose(scores_of_the_known(K, known, labels, alone, one, 9, asked, lam, even=True), want, atol=1e-9)
     np.testing.assert_allclose(even_weights(np.repeat(np.arange(5), 7)), 1.0)       # equal catalogues: nothing changes
+
+
+def uneven(sizes, seed=5, width=30):
+    """Texts by authors of very different size; near-copies within one author and between two."""
+    rng = np.random.default_rng(seed)
+    labels = np.repeat(np.arange(len(sizes)), sizes)
+    x = rng.normal(size=(len(labels), width)) + 0.7 * rng.normal(size=(len(sizes), width))[labels] + 0.5
+    groups, start = np.arange(len(labels)), np.cumsum([0, *sizes])
+    for a, b in ((start[3], start[3] + 1), (start[3] + 2, start[3] + 3), (start[3] + 3, start[3] + 4), (start[4] + 5, start[3] + 5), (start[0], start[4] + 4), (start[1], start[1] + 1)):
+        groups[groups == groups[b]] = groups[a]
+        x[b] = x[a] + 0.1 * rng.normal(size=width)
+    x, groups = unit(x), np.unique(groups, return_inverse=True)[1]
+    pairs = groups * len(sizes) + labels
+    return x @ x.T, labels, groups, 1.0 / np.bincount(pairs)[pairs]
+
+
+def one_inversion_for_every_text(K, labels, groups, weights, L, lam=1.0, average_first=False, queries=None):
+    """The scores in an even crowd written down. For every text in question the limits are those of the texts outside its group, and
+    the group takes part with the weight one."""
+    queries = np.arange(len(K)) if queries is None else queries
+    out = np.zeros((len(queries), L))
+    for row, q in enumerate(queries):
+        known = groups != groups[q]
+        left = np.bincount(labels[known], minlength=L)
+        count = np.ones(len(K))
+        count[known] = np.minimum(1.0, np.median(left[left > 0]) / np.maximum(left, 1))[labels[known]]
+        np.testing.assert_allclose(count[known], even_weights(labels[known]))               # what scores_of_the_known would take
+        A = K
+        if average_first:
+            p = count / count.sum()                                                         # the average text, every text by its weight
+            A = K - (K @ p)[:, None] - (K @ p)[None, :] + p @ K @ p
+        out[row] = author_scores(compete(shortened(A, count), lam), labels, groups, weights, L, queries=np.asarray([q]))[0]
+    return out
+
+
+CATALOGUES = ([4, 6, 9, 30, 41], [3, 5, 12, 13, 14, 60], [1, 2, 8, 15, 16], [5, 7, 8, 10, 11, 40, 44], [3, 6, 9, 9, 9, 50], [2, 4, 8, 9, 10, 11, 12, 13])
+
+
+def test_an_even_crowd_where_every_other_text_is_known():
+    medians = set()
+    for sizes in CATALOGUES:
+        K, labels, groups, weights = uneven(sizes)
+        L, lam = len(sizes), 0.3 if sizes[0] == 3 else 1.0
+        for first in (False, True):
+            got = scores_with_an_even_crowd(K, labels, groups, weights, L, lam=lam, average_first=first)
+            np.testing.assert_allclose(got, one_inversion_for_every_text(K, labels, groups, weights, L, lam, first), atol=1e-10)     # -inf where an author has no other text
+            some = np.asarray([len(K) - 1, 3, 0, 12])
+            np.testing.assert_allclose(scores_with_an_even_crowd(K, labels, groups, weights, L, some, lam, first), got[some], atol=1e-12)
+        medians.add(len(limits_of_the_known(labels, groups, L)))
+    assert max(medians) > 1                                                                 # the median moves as well
+    K, labels, groups, weights = uneven([4, 6, 9, 30, 41])
+    with_empty = scores_with_an_even_crowd(K.astype(np.float32), labels, groups, weights, 7)
+    assert np.isneginf(with_empty[:, 5:]).all()
+    want = scores_with_an_even_crowd(K, labels, groups, weights, 5)
+    np.testing.assert_allclose(with_empty[:, :5], want, atol=1e-5)
+    p = np.random.default_rng(0).permutation(len(K))                                        # the order of the texts does not matter, nor the names of the groups
+    np.testing.assert_allclose(scores_with_an_even_crowd(K[np.ix_(p, p)], labels[p], 1000 - 3 * groups[p], weights[p], 5), want[p], atol=1e-10)
+    K, labels, groups, weights = uneven([9] * 6)                                            # equal catalogues: the crowd as it is
+    alone, one = np.arange(len(K)), np.ones(len(K))
+    np.testing.assert_allclose(scores_with_an_even_crowd(K, labels, alone, one, 6), author_scores(compete(K), labels, alone, one, 6), atol=1e-10)
+
+
+def test_many_texts_in_any_order():
+    """Equal catalogues: an even crowd is the crowd as it is. 1,100 texts share their limits, which makes three portions, and do not
+    stand in the order of their authors."""
+    rng, labels = np.random.default_rng(0), np.arange(1100) % 50
+    x = unit(rng.normal(size=(1100, 30)) + rng.normal(size=(50, 30))[labels])
+    K, alone, one = x @ x.T, np.arange(1100), np.ones(1100)
+    np.testing.assert_allclose(scores_with_an_even_crowd(K, labels, alone, one, 50), author_scores(compete(K), labels, alone, one, 50), atol=1e-9)
+
+
+def test_a_few_texts_at_a_time_or_many_give_the_same():
+    K, labels, groups, weights = uneven([3, 5, 12, 13, 14, 60])
+    want, kept = scores_with_an_even_crowd(K, labels, groups, weights, 6, average_first=True), study.PORTION
+    try:
+        for study.PORTION in (1, 2, 5):
+            np.testing.assert_allclose(scores_with_an_even_crowd(K, labels, groups, weights, 6, average_first=True), want, atol=1e-10)
+    finally:
+        study.PORTION = kept
+
+
+def test_a_text_credited_to_somebody_else_gets_the_same_scores():
+    """Nothing about the text in question but its words enters its scores. To count it for its author in the limit, as the first
+    programs did, breaks this rule and helps the author."""
+    for sizes in CATALOGUES[:4]:
+        K, labels, groups, weights = uneven(sizes)
+        L = len(sizes)
+        before = {first: scores_with_an_even_crowd(K, labels, groups, weights, L, average_first=first) for first in (False, True)}
+        counted = author_scores(compete(shortened(K, even_weights(labels))), labels, groups, weights, L)
+        moved = []
+        for q in range(0, len(K), 6):
+            for to in range(L):
+                other = labels.copy()
+                other[groups == groups[q]] = to
+                for first in (False, True):
+                    got = scores_with_an_even_crowd(K, other, groups, weights, L, np.asarray([q]), average_first=first)[0]
+                    np.testing.assert_allclose(got, before[first][q], atol=1e-10)
+                old = author_scores(compete(shortened(K, even_weights(other))), other, groups, weights, L, queries=np.asarray([q]))[0]
+                moved.append(np.nanmax(np.abs(np.where(np.isfinite(old), old - counted[q], np.nan))))
+        assert max(moved) > 1e-3
+    K, labels, _, _ = uneven([4, 6, 9, 30, 41])
+    alone, one = np.arange(len(K)), np.ones(len(K))
+    counted = author_scores(compete(shortened(K, even_weights(labels))), labels, alone, one, 5)
+    strict, many = scores_with_an_even_crowd(K, labels, alone, one, 5), np.flatnonzero(labels >= 3)
+    assert (counted[many, labels[many]] > strict[many, labels[many]]).mean() > 0.9
 
 
 def test_an_authors_own_texts_compete_and_an_even_crowd_keeps_this_in_bounds():

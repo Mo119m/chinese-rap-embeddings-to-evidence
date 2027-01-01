@@ -36,6 +36,13 @@ poets. On the lyrics nobody had tried it.
 The MRR of the competition and its share of right first places must be those of the other programs ("same_as_elsewhere"). The result
 file is written after every collection. With --only the collections are added to the file that is there.
 
+The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
+in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
+other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
+src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written. The average of an even
+crowd had been made with the same weights. Now the text in question counts one in it as well; for the third way, where the lengths
+of all vectors depend on it, the average is made for every fifth of the texts from the other four.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_average_first.py --private-root <root> --root <public root>
 """
 
@@ -53,9 +60,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import (  # noqa: E402
-    author_scores, compete, even_weights, reciprocal_ranks, scores_of_the_known, shortened, unit_diagonal, zscore_rows)
+    author_scores, compete, even_weights, reciprocal_ranks, scores_of_the_known, scores_with_an_even_crowd, unit_diagonal, zscore_rows)
 from competing_exemplars_fresh import SETS_THE_RIVALS, SIZES, one_vote, places  # noqa: E402
-from competing_exemplars_public import BANDS, SPACES, describe, figures, tasks_of  # noqa: E402
+from competing_exemplars_public import BANDS, LIMIT, SPACES, describe, figures, tasks_of  # noqa: E402
 from competing_exemplars_v3 import compare, cosines, load_spaces, wrong_authors_by_size  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import SEED, collection  # noqa: E402
@@ -67,7 +74,7 @@ for _stream in (sys.stdout, sys.stderr):
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_average_first.json"
 OURS, FIRST, LENGTH, ALONE = "competition", "average first", "average first, length one", "average subtracted"
 EVEN = ", even crowd"
-EVERYTHING, MARGIN = (*SPACES, "joined"), 0.01
+EVERYTHING, MARGIN, FIFTHS = (*SPACES, "joined"), 0.01, 5
 COLLECTIONS = ("lyrics", "news", "forum", "members", "ci", "songshi", "poems")
 
 
@@ -82,16 +89,27 @@ def without_the_average(K, known, count):
 def ways(K, labels, groups, weights, L, queries, support):
     """{way: scores}; the ways with an even crowd only where authors have different numbers of known texts. The matrices of similarities
     are kept in 32 bits between the steps, to save memory; the rebuild itself works in 64 bits."""
-    known, ones = np.flatnonzero(support), np.ones(len(labels))
+    known, ones, every_other = np.flatnonzero(support), np.ones(len(labels)), support.all()
     even = ones.copy()
     even[known] = even_weights(labels[known])
 
     def read(A, count):
-        if support.all():
-            return author_scores(compete(A if count is ones else shortened(A, count)), labels, groups, weights, L, queries, support)
+        if every_other:
+            return author_scores(compete(A), labels, groups, weights, L, queries, support)
         return scores_of_the_known(A, known, labels, groups, weights, L, queries, even=count is not ones)
     out = {}
-    for count, tail in ((ones, ""), *(() if (even == 1).all() else ((even, EVEN),))):
+    if every_other and (even != 1).any():
+        out[OURS + EVEN] = scores_with_an_even_crowd(K, labels, groups, weights, L, queries)
+        out[FIRST + EVEN] = scores_with_an_even_crowd(K, labels, groups, weights, L, queries, average_first=True)
+        out[LENGTH + EVEN], fifth = np.empty((len(queries), L)), groups % FIFTHS
+        for k in np.unique(fifth[queries]):
+            at, others = fifth[queries] == k, np.flatnonzero(fifth != k)
+            count = ones.copy()
+            count[others] = even_weights(labels[others])
+            A = unit_diagonal(without_the_average(K, others, count)).astype(np.float32)
+            out[LENGTH + EVEN][at] = scores_with_an_even_crowd(A, labels, groups, weights, L, queries[at])
+            del A
+    for count, tail in ((ones, ""), *(() if every_other or (even == 1).all() else ((even, EVEN),))):
         out[OURS + tail] = read(K, count)
         A = without_the_average(K, known, count).astype(np.float32)
         out[FIRST + tail] = read(A, count)
@@ -178,14 +196,16 @@ def side(row):
 
 
 def earlier_results():
-    return [json.loads((OUT.parent / f"competing_exemplars{name}.json").read_text(encoding="utf-8")) for name in ("", "_public", "_fresh")]
+    return [json.loads((OUT.parent / f"competing_exemplars{name}.json").read_text(encoding="utf-8")) for name in ("", "_public", "_fresh", "_size")]
 
 
 def same_as_elsewhere(blocks, earlier):
     """The largest difference to the other programs, for the MRR and the share of right first places of the competition."""
-    (main, public, fresh), out = earlier, {}
+    (main, public, fresh, size), out = earlier, {}
+    lyrics = main["confirmation"]["systems"] | {f"{k.split('/')[0]}/{OURS + EVEN}": {"mrr": x["songs"], "recall_at_1": x["recall_at_1"]}
+                                                for k, x in size["even_crowd"]["mrr"].items() if k.endswith("/even")}
     for name, b in blocks.items():
-        there = (main["confirmation"]["systems"] if name == "lyrics" else fresh["part_2_members"]["systems"] if name == "members"
+        there = (lyrics if name == "lyrics" else fresh["part_2_members"]["systems"] if name == "members"
                  else (fresh["part_1_song_poems"] if name == "songshi" else public["part_1"][name])["not_trained"])
         gaps = [abs(there[k][x] - v[x]) for k, v in b["systems"].items() if k.split("/")[1] in (OURS, OURS + EVEN) and k in there for x in ("mrr", "recall_at_1")]
         out[name] = {"figures_compared": len(gaps), "largest_difference": round(max(gaps, default=9.0), 4)}
@@ -200,7 +220,10 @@ def main() -> int:
     parser.add_argument("--only", nargs="*", default=COLLECTIONS)
     args = parser.parse_args()
     root, started, earlier = args.root.resolve(), time.time(), earlier_results()
-    blocks = json.loads(args.out.read_text(encoding="utf-8"))["collections"] if args.only is not COLLECTIONS and args.out.is_file() else {}
+    there = json.loads(args.out.read_text(encoding="utf-8")) if args.only is not COLLECTIONS and args.out.is_file() else {"collections": {}}
+    if there["collections"] and there.get("limit_of_an_even_crowd") != LIMIT:
+        raise SystemExit(f"{args.out.name} was made with another limit: run all collections")
+    blocks = there["collections"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
     def clock(what):
@@ -209,7 +232,7 @@ def main() -> int:
     def write():
         verdict = {rule: {n: {r["system"].replace(way, "").replace("/,", ",").rstrip("/"): side(r) for r in b["minus_the_competition"] if r["system"].split("/")[1].removesuffix(EVEN) == way}
                           for n, b in blocks.items()} for rule, way in (("V1_average_first", FIRST), ("V2_average_first_length_one", LENGTH))}
-        payload = {"arm": "competing exemplars: the average text subtracted before the rebuild",
+        payload = {"arm": "competing exemplars: the average text subtracted before the rebuild", "limit_of_an_even_crowd": LIMIT,
                    "status": "asked by a reader of the manuscript on 31 December 2026, after all other results had been read; rules published before the run",
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "margin": MARGIN, "collections": blocks, "same_as_elsewhere": same_as_elsewhere(blocks, earlier),
                    "verdict": verdict, "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.",

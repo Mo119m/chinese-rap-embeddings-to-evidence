@@ -36,6 +36,10 @@ READING RULES, fixed before the run.
  S4 The ridge of an even crowd makes no difference if both intervals of the difference between the two ridges lie within 0.01 of
     zero.
 
+Added on 1 January 2027: where all other texts are known, the even crowd of parts 2 and 3 counts the text in question for its author. This
+helps a power of the strengths much more than the competition, so the results of this program for an even crowd must not be read; they
+are replaced by results with four folds known. The results for the crowd as it is do not depend on any label of the text in question.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_simple_rules.py --private-root <root> --root <folder of the archives>
 """
 

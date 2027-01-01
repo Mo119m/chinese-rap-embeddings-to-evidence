@@ -7,11 +7,13 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import competing_exemplars_authorship_encoder as study  # noqa: E402
-from competing_exemplars import author_scores, compete, reciprocal_ranks, scores_of_the_known, shortened, even_weights, zscore_rows  # noqa: E402
+from competing_exemplars import author_scores, compete, reciprocal_ranks, scores_of_the_known, zscore_rows  # noqa: E402
 from competing_exemplars_fresh import SIZES  # noqa: E402
 from competing_exemplars_public import EVEN  # noqa: E402
+from test_competing_exemplars import one_inversion_for_every_text  # noqa: E402
 
 SPACES = ("words", "characters", "meaning", "authorship", "authorship as typed")
 
@@ -77,7 +79,7 @@ class ScoreTests(unittest.TestCase):
             K = x @ x.T
             by_hand[s, "cosine"] = author_scores(K, *args)
             by_hand[s, "competition"] = author_scores(compete(K), *args)
-            by_hand[s, EVEN] = author_scores(compete(shortened(K, even_weights(labels))), *args)
+            by_hand[s, EVEN] = one_inversion_for_every_text(K, *args)
         for r in ("cosine", "competition", EVEN):
             for s in SPACES:
                 np.testing.assert_allclose(rr[f"{s}/{r}"], reciprocal_ranks(by_hand[s, r], labels))

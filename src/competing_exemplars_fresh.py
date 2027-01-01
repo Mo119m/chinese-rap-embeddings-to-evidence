@@ -36,6 +36,11 @@ READING RULES, each read for words, characters, meaning and joined.
  F5 trained classifiers do better, or worse, than the competition with an even crowd in the poems if both intervals of the
     difference are on one side of zero.
 
+The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
+in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
+other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
+src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+
     python src/competing_exemplars_public.py --root <root> --stage embed --only songshi members       vectors of BGE-M3
     python src/competing_exemplars_fresh.py --root <root>
 """
@@ -55,7 +60,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import reciprocal_ranks, zscore_rows  # noqa: E402
 from competing_exemplars_public import (  # noqa: E402
-    EVEN, LOSS, SPACES, UNTRAINED, account, describe, interval, part_1, untrained)
+    EVEN, LIMIT, LOSS, SPACES, UNTRAINED, account, describe, interval, part_1, untrained)
 from competing_exemplars_v3 import above, compare, cosines  # noqa: E402
 from public_corpora import SEED, collection  # noqa: E402
 
@@ -179,7 +184,7 @@ def main() -> int:
         print(f"  {time.time() - started:6.0f}s  {what}", flush=True)
     block, members = part_2(root, clock)
     poems = part_1(root, args.jobs, clock, ("songshi",))["songshi"]
-    payload = {"arm": "competing exemplars on two collections that nobody had looked at",
+    payload = {"arm": "competing exemplars on two collections that nobody had looked at", "limit_of_an_even_crowd": LIMIT,
                "design": {"chosen_for_these_collections": "nothing: features, encoder, ridge 1, joined score and even crowd are as they were",
                           "published_before_any_score": "this program with its reading rules; the history of the repository shows when",
                           "settings_of_rivals": "best on the first fold of the poems and on two of the ten posts of every member, which are not in the results",

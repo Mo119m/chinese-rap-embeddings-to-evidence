@@ -29,7 +29,9 @@ compete with each other, and from some number of texts on the score of the right
 not matter where most authors have a similar number of texts, as in the lyrics; it does where a few have hundreds. There no
 author should weigh more in the crowd than the author in the middle: a text by an author with m texts counts min(1, median / m)
 (even_weights). In the rebuild this makes its coefficient the more expensive the more texts its author has. In practice
-the vector of the text is made shorter before the competition (shortened); nothing else changes.
+the vector of the text is made shorter before the competition (shortened); nothing else changes. Only known texts are counted.
+Where every text of a collection is attributed in turn and all others are known, every text in question has limits of its own
+(scores_with_an_even_crowd): its author's other texts are counted, it is not, and in the crowd it counts one, whoever wrote it.
 
 Steps 1 and 2 read no name (an even crowd needs to know how many texts belong together, no more): nothing is trained, and no
 list of words and no number of dimensions is chosen. lam = 1, the average strength of a pattern among texts of unit length, is
@@ -49,7 +51,11 @@ The cost is one inversion of an n x n matrix: seconds for several thousand texts
 from __future__ import annotations
 
 import numpy as np
+from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve
+
+
+PORTION = 400                                            # texts in question scored at a time in an even crowd
 
 
 # ------------------------------------------------------------------ steps 1 and 2: rebuild and credit
@@ -229,6 +235,120 @@ def scores_of_the_known(K: np.ndarray, known: np.ndarray, labels: np.ndarray, gr
         silent[near] = 0.0
         out[rows] = scored(queries[rows], silent, MW - M[:, near] @ W[near])
     return out
+
+
+def limits_of_the_known(labels: np.ndarray, group_ids: np.ndarray, label_count: int, groups=None):
+    """The limits of an even crowd for the texts of every leakage group (of the given ones), when all texts outside it are known.
+
+    Returns {median number of known texts: {((author, known texts of this author), ...): [groups]}}. Only authors are named whose
+    known texts count something else than they would if the group were known as well."""
+    size, plans = np.bincount(labels, minlength=label_count), {}
+    for g in members_of(group_ids) if groups is None else groups:
+        left = size - np.bincount(labels[g], minlength=label_count)
+        if not left.any():
+            continue
+        median = float(np.median(left[left > 0]))
+        key = tuple((int(l), int(left[l])) for l in np.unique(labels[g]) if min(1.0, median / max(left[l], 1)) != min(1.0, median / size[l]))
+        plans.setdefault(median, {}).setdefault(key, []).append(g)
+    return plans
+
+
+def scores_with_an_even_crowd(K: np.ndarray, labels: np.ndarray, group_ids: np.ndarray, weights: np.ndarray, label_count: int,
+                              queries: np.ndarray | None = None, lam: float = 1.0, average_first: bool = False) -> np.ndarray:
+    """author_scores in an even crowd, when every text is attributed in turn and all texts outside its leakage group are known.
+
+    Nothing of the text in question but its words may enter its scores. So the limits are worked out without it: the number of known
+    texts of every author and the median of these numbers are those of the texts outside its leakage group. The text in
+    question and its near-copies take part, as in author_scores after compete, but with the weight one, whoever wrote them, and they do
+    not speak. Credited to somebody else, a text gets the same scores (tests/test_competing_exemplars.py).
+
+    average_first: the average text is subtracted from every vector before the rebuild, every text counted by its weight.
+
+    Nothing is inverted anew for every text. Let P = (K + lam / count)^-1. New counts for the texts a change the diagonal by D, and P
+    becomes P - P[:, a] (D^-1 + P[a, a])^-1 P[a, :]. Subtracting the average with the weights w = count changes P by
+    - s s' / sum(s) + w w' / (lam sum(w)) with s = P 1."""
+    queries = np.arange(len(labels)) if queries is None else np.asarray(queries)
+    asked = np.isin(group_ids, group_ids[queries])
+    n, L, size = len(labels), label_count, np.bincount(labels, minlength=label_count)
+    by_author, out = [np.flatnonzero(labels == l) for l in range(L)], np.full((n, L), -np.inf)
+    whose = sparse.csr_matrix((np.ones(n), (labels, np.arange(n))), shape=(L, n))
+
+    def by_authors(x):                                                           # rows x texts -> rows x authors: sums over an author's texts
+        return (whose @ x.T).T
+    for median, plan in limits_of_the_known(labels, group_ids, L, [g for g in members_of(group_ids) if asked[g[0]]]).items():
+        count = np.minimum(1.0, median / size[labels])
+        v = np.sqrt(count)
+
+        def weighted():
+            A = np.array(K, dtype=np.float64)
+            A *= v[:, None]
+            A *= v[None, :]
+            return A
+        P = crowd_inverse(weighted(), lam)
+        P *= v[:, None]
+        P *= v[None, :]                                                          # (K + lam / count)^-1
+        diagonal, blocks, total = np.diag(P).copy(), [P[np.ix_(b, b)] for b in by_author], P.sum(1)
+        for key, those in plan.items():
+            # the limits of this key: P becomes P - Pa' Q for all its groups
+            new, a = count.copy(), np.concatenate([np.zeros(0, int), *(by_author[l] for l, _ in key)])
+            for l, known in key:
+                new[by_author[l]] = min(1.0, median / max(known, 1))
+            Pa = P[a]
+            Q = np.linalg.solve(np.diag(1.0 / (lam / new[a] - lam / count[a])) + Pa[:, a], Pa) if len(a) else Pa
+            diag_key, total_key = diagonal - np.einsum("aj,aj->j", Pa, Q), total - Pa.T @ Q.sum(1)
+            blocks_key = [B - Pa[:, b].T @ Q[:, b] for B, b in zip(blocks, by_author)] if len(a) else blocks
+            at = 0
+            while at < len(those):
+                part, rows = [], 0
+                while at < len(those) and (not part or rows + len(those[at]) <= PORTION):
+                    part.append(those[at])
+                    rows, at = rows + len(those[at]), at + 1
+                t, which = np.concatenate(part), np.repeat(np.arange(len(part)), [len(g) for g in part])
+                starts = np.flatnonzero(np.r_[True, which[1:] != which[:-1]])
+                R = P[t] - Pa[:, t].T @ Q                                        # text in question x text
+                # the texts of the group count one: P becomes P - R_g' C_g with C_g = D (1 + P_gg D)^-1 R_g
+                C = np.zeros_like(R)
+                for s, g in zip(starts, part):
+                    D = lam - lam / new[g]
+                    if D.any():
+                        here = slice(s, s + len(g))
+                        C[here] = D[:, None] * np.linalg.solve(np.eye(len(g)) + R[here][:, g] * D, R[here])
+                omega = np.tile(new, (len(part), 1))
+                omega[which, t] = 1.0
+                changed = np.add.reduceat(R * C, starts, axis=0)
+                diag = diag_key - changed
+                new_rows = R.copy()
+                for s, g in zip(starts, part):
+                    here = slice(s, s + len(g))
+                    new_rows[here] -= R[here][:, g] @ C[here]
+                if average_first:
+                    # subtracting the weighted average: P becomes P - s s' / (1's) + w w' / (lam sum w), with s = P 1
+                    sums = total_key - np.add.reduceat(C * total_key[t][:, None], starts, axis=0)
+                    sigma, mass = sums.sum(1), omega.sum(1)
+                    diag = diag - sums ** 2 / sigma[:, None] + omega ** 2 / (lam * mass)[:, None]
+                    new_rows += (-sums[which, t] / sigma[which])[:, None] * sums[which] + omega[which] / (lam * mass[which])[:, None]
+                d = np.maximum(omega - lam * diag, 1e-12)
+                U = weights / np.sqrt(d)
+                there = by_authors(new_rows * U[which])
+                square = np.stack([((U[:, b] @ B) * U[:, b]).sum(1) for B, b in zip(blocks_key, by_author)], 1)
+                square -= np.add.reduceat(by_authors(R * U[which]) * by_authors(C * U[which]), starts, axis=0)
+                if average_first:
+                    square += by_authors(U * omega) ** 2 / (lam * mass)[:, None] - by_authors(U * sums) ** 2 / sigma[:, None]
+                square = (by_authors(U ** 2 * omega) - lam * square)[which]
+                credit = -lam * there
+                for s, g in zip(starts, part):                                   # the leakage group does not speak
+                    here = np.arange(s, s + len(g))
+                    for l in np.unique(labels[g]):
+                        near = here[labels[g] == l]
+                        own, x = t[near], U[which[s], t[near]]
+                        credit[here, l] += lam * new_rows[np.ix_(here, own)] @ x
+                        square[here, l] -= (x ** 2).sum() - lam * (2.0 * x @ there[near, l] - x @ new_rows[np.ix_(near, own)] @ x)
+                        if len(own) == size[l]:
+                            credit[here, l] = -np.inf
+                out[t] = credit / np.sqrt(np.maximum(square, 1e-12)) / np.sqrt(d[which, t])[:, None]
+        del P, blocks
+    out[:, size == 0] = -np.inf
+    return out[queries]
 
 
 class HiddenTexts:

@@ -30,6 +30,11 @@ READING RULES, fixed before the run.
 
 "cosine", "average text subtracted" and both crowds must give the numbers of the other programs again ("same_as_elsewhere").
 
+The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
+in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
+other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
+src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+
     python src/competing_exemplars_which_crowd.py --root <root>
 """
 
@@ -48,7 +53,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import author_scores, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
 from competing_exemplars_fresh import SETS_THE_RIVALS, SIZES, one_vote, places  # noqa: E402
-from competing_exemplars_public import EVEN, SPACES, competitions, describe, figures, subtracted  # noqa: E402
+from competing_exemplars_public import EVEN, LIMIT, SPACES, competitions, describe, figures, subtracted  # noqa: E402
 from competing_exemplars_v3 import above, artist_means, compare, cosines  # noqa: E402
 from public_corpora import SEED, collection  # noqa: E402
 
@@ -182,7 +187,7 @@ def main() -> int:
                "W2_more_than_the_fair_counterpart": {n: above(r) for n, r in lead.items()}}
     payload = {"arm": "competing exemplars: which crowd, and the average of the authors' averages",
                "status": "asked by a reader of the manuscript on 31 December 2026; rules published before the run",
-               "collections": blocks, "same_as_elsewhere": same_as_elsewhere(blocks), "verdict": verdict,
+               "limit_of_an_even_crowd": LIMIT, "collections": blocks, "same_as_elsewhere": same_as_elsewhere(blocks), "verdict": verdict,
                "privacy": "Public texts; aggregate scores only.", "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     for n, b in blocks.items():

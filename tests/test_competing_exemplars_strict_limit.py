@@ -1,7 +1,10 @@
 """The limit of the even crowd without the text in question, against a fresh inversion for every text. Invented texts only."""
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -74,6 +77,19 @@ class BlockTests(unittest.TestCase):
         self.assertEqual(set(block["texts_whose_right_author_changes_place"]), {*SPACES, "joined"})
         read = study.reading({"x": block, "y": {"published_minus_strict": [{"system": "words/a", "mrr_difference": 0.0009, "artist_mean_difference": -0.001}]}})
         self.assertEqual(read["y"], {"words": False})
+
+
+class SameAsElsewhereTests(unittest.TestCase):
+    def test_every_description_is_compared_with_its_own_figures(self):
+        names = ("mrr", "recall_at_1", "author_mean_mrr")
+        mine = {f"{s}/{study.PUBLISHED}": dict.fromkeys(names, 0.1 * i) for i, s in enumerate(study.EVERYTHING)}
+        block = {"not_trained": {f"{s}/competition, even crowd": x for s, x in zip(study.EVERYTHING, mine.values())}}
+        songs = {f"{s}/even": dict.fromkeys(("songs", "recall_at_1", "artists"), 0.1 * i) for i, s in enumerate(study.EVERYTHING)}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(study, "OUT", Path(folder) / "x.json"):
+            for name, x in (("size", {"even_crowd": {"mrr": songs}}), ("public", {"part_1": {"ci": block}}), ("fresh", {"part_1_song_poems": block})):
+                (Path(folder) / f"competing_exemplars_{name}.json").write_text(json.dumps(x), encoding="utf-8")
+            got = study.same_as_elsewhere({n: {"systems": mine} for n in ("lyrics", "ci", "songshi")})
+        self.assertEqual([x["largest_difference"] for x in got.values()], [0.0] * 3)
 
 
 if __name__ == "__main__":

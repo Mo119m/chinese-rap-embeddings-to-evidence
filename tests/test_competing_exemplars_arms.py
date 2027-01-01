@@ -19,7 +19,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "src"))
 
 from competing_exemplars import (  # noqa: E402
-    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, unit_diagonal, zscore_rows)
+    HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, reciprocal_ranks, shortened,
+    unit_diagonal, zscore_rows)
 from competing_exemplars_absent_v3 import FALSE_ALARMS, OpenList, evidence, resamples  # noqa: E402
 from competing_exemplars_anatomy_v3 import between_share  # noqa: E402
 from competing_exemplars_controls_v3 import (  # noqa: E402
@@ -37,7 +38,7 @@ from competing_exemplars_v3 import (  # noqa: E402
 from competing_exemplars_witnesses_v3 import Witnesses, expected_lead, observed_lead, worth  # noqa: E402
 from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from lyrics_as_sung_v3 import run_together  # noqa: E402
-from test_competing_exemplars import corpus, unit  # noqa: E402
+from test_competing_exemplars import corpus, one_inversion_for_every_text, uneven, unit  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
     bm25_artist, bm25_songs, language_model, noise_corrected, own_part_of_a_song, votes_of_songs, z_norm)
 
@@ -389,11 +390,18 @@ def test_an_even_crowd_changes_nothing_when_catalogues_are_equal():
     out, _ = even_crowd(d, {s: k[np.ix_(keep, keep)] for s, k in K.items()}, law)
     assert (out["median_songs"], out["artists_with_more_songs_than_the_median"], out["smallest_weight_of_a_song"]) == (4.0, 1, round(4 / 9, 3))
     test, k = d["fold"] != 0, K["words"][np.ix_(keep, keep)]
-    v = np.sqrt(np.where(d["labels"] == 0, 4 / 9, 1.0))
-    by_hand = reciprocal_ranks(author_scores(compete(k * v[:, None] * v), d["labels"], d["groups"], d["weights"], AUTHORS), d["labels"])
+    by_hand = reciprocal_ranks(one_inversion_for_every_text(k, d["labels"], d["groups"], d["weights"], AUTHORS), d["labels"])
     assert abs(out["mrr"]["words/even"]["songs"] - by_hand[test].mean()) < 1e-4
     c, a = law["words"]["cosine"]["c_shared"], law["words"]["cosine"]["a_artist"]
     assert abs(out["a_further_song_lowers_the_score_beyond"]["words"] - np.sqrt((1 - c) * (2 - c)) / a) < 0.1
+    K, labels, groups, weights = uneven([3, 6, 9, 9, 9, 50])                               # here the three crowds differ in their MRR
+    d, tested = {"labels": labels, "groups": groups, "weights": weights, "label_count": 6, "fold": groups % 5}, groups % 5 != 0
+    out, _ = even_crowd(d, {"words": K}, {"words": law["words"]})
+    counted = author_scores(compete(shortened(K, even_weights(labels))), labels, groups, weights, 6)
+    by_hand, as_it_is, counted = (reciprocal_ranks(x, labels)[tested].mean() for x in (
+        one_inversion_for_every_text(K, labels, groups, weights, 6), author_scores(compete(K), labels, groups, weights, 6), counted))
+    assert abs(out["mrr"]["words/even"]["songs"] - by_hand) < 1e-4 and abs(out["mrr"]["words/as it is"]["songs"] - as_it_is) < 1e-4
+    assert min(abs(by_hand - as_it_is), abs(by_hand - counted)) > 1e-3
 
 
 def test_the_numbers_of_the_witnesses_equal_their_definition():

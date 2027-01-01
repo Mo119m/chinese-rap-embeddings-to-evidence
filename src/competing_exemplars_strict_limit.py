@@ -21,6 +21,14 @@ READING RULE, fixed before the run.
 
 The published weights must give the numbers of the other programs again ("same_as_elsewhere").
 
+WHAT FOLLOWED (1 January 2027). E1 did not hold: all differences for words, characters and joined were between 0.0005 and 0.0017. So
+the programs in which every other text is known were run again without the text in question in the limit, and the article gives the new
+numbers (for src/competing_exemplars_simple_rules.py see the note there). The function they use now, scores_with_an_even_crowd in
+src/competing_exemplars.py, goes two small steps further than the strict weights here: the median, too, is that of the known texts, and
+the text in question and its near-copies take part with the weight one, whoever wrote them, so that nothing of a text but its words
+enters its scores. "same_as_elsewhere" belongs to the files of competing_exemplars_public.json, _fresh.json and _size.json before that.
+Against the files of today this program finds the differences reported here.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_strict_limit.py --private-root <root> --root <public root>
 """
 
@@ -138,10 +146,10 @@ def same_as_elsewhere(blocks):
     out = {}
     for name, b in blocks.items():
         if name == "lyrics":
-            there = {s: (size["even_crowd"]["mrr"][f"{s}/even"][x] for x in ("songs", "recall_at_1", "artists")) for s in EVERYTHING}
+            there = {s: [size["even_crowd"]["mrr"][f"{s}/even"][x] for x in ("songs", "recall_at_1", "artists")] for s in EVERYTHING}
         else:
             block = (fresh["part_1_song_poems"] if name == "songshi" else public["part_1"][name])["not_trained"]
-            there = {s: (block[f"{s}/competition, even crowd"][x] for x in ("mrr", "recall_at_1", "author_mean_mrr")) for s in EVERYTHING}
+            there = {s: [block[f"{s}/competition, even crowd"][x] for x in ("mrr", "recall_at_1", "author_mean_mrr")] for s in EVERYTHING}
         gaps = [abs(x - b["systems"][f"{s}/{PUBLISHED}"][k]) for s in EVERYTHING for k, x in zip(("mrr", "recall_at_1", "author_mean_mrr"), there[s])]
         out[name] = {"figures_compared": len(gaps), "largest_difference": round(max(gaps, default=9.0), 4)}
     return out

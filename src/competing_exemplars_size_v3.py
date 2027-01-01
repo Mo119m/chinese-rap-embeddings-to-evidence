@@ -66,8 +66,12 @@ READING RULES, fixed before the run.
  Z6 (fixed before the test songs were scored with it) an even crowd costs the lyrics nothing if even crowd minus crowd as it is
     stays above -0.01, both intervals (songs, artists), in words, characters, meaning and joined.
 
+Part 6 was run again on 1 January 2027. In the first run the limit of the even crowd had counted the song in question for its artist,
+which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the other songs are counted, and
+the song in question takes part with the weight one (scores_with_an_even_crowd in src/competing_exemplars.py). Nothing else changed.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_size_v3.py --private-root <root>
-    (--part 5 runs the last part alone and adds it to the file of the others)
+    (--part 5 or --part 6 runs this part alone and adds it to the file of the others)
 """
 
 from __future__ import annotations
@@ -88,7 +92,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import (  # noqa: E402
     HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, members_of, reciprocal_ranks,
-    shortened, zscore_rows)
+    scores_with_an_even_crowd, zscore_rows)
 from competing_exemplars_v3 import (  # noqa: E402
     DEVELOPMENT_FOLD, LAMBDA, REPLICATES, SPACES, above, artist_means, compare, load_spaces, wrong_authors_by_size)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
@@ -183,12 +187,13 @@ def even_crowd(d, K, law):
     """Returns the block for the JSON and the verdict Z6."""
     li, gi, w, L = d["labels"], d["groups"], d["weights"], d["label_count"]
     songs, tested, count = np.bincount(li, minlength=L), d["fold"] != DEVELOPMENT_FOLD, even_weights(li)
-    scores = {(s, x): author_scores(compete(k if x == "as it is" else shortened(k, count), LAMBDA), li, gi, w, L) for s, k in K.items() for x in CROWDS}
+    scores = {(s, "as it is"): author_scores(compete(k, LAMBDA), li, gi, w, L) for s, k in K.items()}
+    scores |= {(s, "even"): scores_with_an_even_crowd(k, li, gi, w, L, lam=LAMBDA) for s, k in K.items()}
     scores |= {("joined", x): sum(zscore_rows(scores[s, x]) for s in K) for x in CROWDS}
     rr = {f"{s}/{x}": reciprocal_ranks(v, li) for (s, x), v in scores.items()}
     rows = compare(rr, [(f"{s}/even", f"{s}/as it is") for s in (*K, "joined")], gi, tested, li, L)
     few = tested & (songs[li] < 20)
-    out = {"artists_with_more_songs_than_the_median": int((songs > np.median(songs)).sum()), "median_songs": float(np.median(songs)),
+    out = {"limit": "worked out without the song in question, which takes part with weight one; the median and the smallest weight given here are those of all songs", "artists_with_more_songs_than_the_median": int((songs > np.median(songs)).sum()), "median_songs": float(np.median(songs)),
            "smallest_weight_of_a_song": round(float(count.min()), 3),
            "a_further_song_lowers_the_score_beyond": {s: round(float(np.sqrt((1 - x["cosine"]["c_shared"]) * (1 - x["cosine"]["c_shared"] + LAMBDA)) / x["cosine"]["a_artist"]), 1) for s, x in law.items()},
            "mrr": {k: {"songs": round(float(x[tested].mean()), 4), "recall_at_1": round(float((x[tested] == 1).mean()), 4),
@@ -300,20 +305,23 @@ def wrong_artists(d, cut, started):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--private-root", type=Path, required=True)
-    parser.add_argument("--part", choices=("all", "5"), default="all")
+    parser.add_argument("--part", choices=("all", "5", "6"), default="all")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     started = time.time()
     d, K, _ = load_spaces(args.private_root.resolve())
-    if args.part == "5":
+    if args.part != "all":
         payload = json.loads(args.out.read_text(encoding="utf-8"))
         if payload["corpus"] != {"content_sha256": V3_CONTENT_SHA256, "songs": len(d["labels"]), "artists": d["label_count"]}:
             raise SystemExit(f"{args.out.name} belongs to another corpus")
-        (payload["wrong_artists"], payload["verdict"]["Z4_no_favour_at_5_known_songs"],
-         payload["verdict"]["Z5_on_top_without_reason_at_5_known_songs"]) = wrong_artists(d, Cutting(d, K), started)
-        payload["minutes_part_5"] = round((time.time() - started) / 60, 2)
+        if args.part == "5":
+            (payload["wrong_artists"], payload["verdict"]["Z4_no_favour_at_5_known_songs"],
+             payload["verdict"]["Z5_on_top_without_reason_at_5_known_songs"]) = wrong_artists(d, Cutting(d, K), started)
+        else:
+            payload["even_crowd"], payload["verdict"]["Z6_even_crowd_costs_the_lyrics_nothing"] = even_crowd(d, K, payload["size_account"])
+        payload[f"minutes_part_{args.part}"] = round((time.time() - started) / 60, 2)
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-        print(f"added part 5 to {args.out.name} in {payload['minutes_part_5']} min")
+        print(f"added part {args.part} to {args.out.name} in {payload[f'minutes_part_{args.part}']} min")
         return 0
     li, gi, w, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     n = len(li)

@@ -6,8 +6,8 @@ BGE-M3 vectors are made by the functions used for the lyrics, the ridge is 1, wo
 same way. No score had been computed on these collections when the rules P1 to P4 below were written. Texts of the first fold
 only set the rivals' settings; every number below is from the other texts.
 
-THIS IS THE SECOND RUN. The first one (results/retrieval-v3/competing_exemplars_public_first_run.json, 30 December 2026) was
-read before two things were changed, and it stays on record.
+THIS IS THE THIRD RUN. The first one (results/retrieval-v3/competing_exemplars_public_first_run.json, 30 December 2026) was
+read before two things were changed, and it stays on record; the second one (30 December 2026) before the third point below.
  1. Who competes. In the forum, in the comparison with trained classifiers and in part 2, the texts to be attributed competed as
     well, although nobody may know whose they are. Such silent texts by candidates take credit from the known texts of their own
     authors, and it is lost (src/competing_exemplars.py, "Who competes?"; shown on invented texts in
@@ -18,6 +18,10 @@ read before two things were changed, and it stays on record.
     out on the ci of the first fold and on the development songs, after the first run had been read, and is reported as a rule
     of its own beside the competition as used for the lyrics. In news and forum everybody has equally many texts, and the two
     are the same. Two collections that nobody had looked at test it: src/competing_exemplars_fresh.py.
+ 3. The limit of an even crowd. In the second run it counted, for poems and ci under "not trained", the text in question for its
+    author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Since 1 January 2027 only the
+    other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
+    src/competing_exemplars.py). The rules are read as they were written.
 
 PART 1, THE SAME QUESTION. poems, ci, news: whose text is this, given all other texts outside its leakage group? forum: ten
 posts of each of 400 authors are attributed twice, once with ten earlier posts of everybody on the topic of these posts, once
@@ -74,7 +78,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import (  # noqa: E402
-    author_scores, author_sums, compete, compete_with_crowd, even_weights, reciprocal_ranks, scores_of_the_known, shortened,
+    author_scores, author_sums, compete, compete_with_crowd, even_weights, reciprocal_ranks, scores_of_the_known, scores_with_an_even_crowd,
     unit_diagonal, zscore_rows)
 from competing_exemplars_size_v3 import three_numbers  # noqa: E402
 from competing_exemplars_trained_v3 import AIMS, by_aim, choose, fit_svm, fit_svm_on_similarities, ridge_classifier  # noqa: E402
@@ -97,6 +101,8 @@ BANDS = (("5-9", 5, 9), ("10-19", 10, 19), ("20-49", 20, 49), ("50-99", 50, 99),
 SIZES, EVERYBODY, ASKED, DRAWS = (5, 10, 20, 30, 50), 23, 20, 4
 CANDIDATES, CANDIDATE_DRAWS = (50, 100, 200), 20
 EVEN = "competition, even crowd"
+LIMIT = ("only known texts are counted, never the text in question; where it takes part in the crowd, it and its near-copies count one "
+         "(since 1 January 2027; rule E1 in src/competing_exemplars_strict_limit.py)")
 UNTRAINED = ("cosine", "average text subtracted", "noise-corrected average", "competition", EVEN)
 LOSS = 0.01
 
@@ -157,11 +163,11 @@ def subtracted(K):
 
 
 def competitions(K, labels, groups, weights, L, queries, support):
-    """The competition with the crowd as it is and with an even crowd. Only the texts that may speak take part."""
+    """The competition with the crowd as it is and with an even crowd. Only the texts that may speak take part; where that is every
+    other text of the collection, the limits of an even crowd are worked out without the text in question."""
     if support.all():
         plain = author_scores(compete(K), labels, groups, weights, L, queries, support)
-        count = even_weights(labels)
-        return plain, plain if (count == 1).all() else author_scores(compete(shortened(K, count)), labels, groups, weights, L, queries, support)
+        return plain, plain if (even_weights(labels) == 1).all() else scores_with_an_even_crowd(K, labels, groups, weights, L, queries)
     known = np.flatnonzero(support)
     plain = scores_of_the_known(K, known, labels, groups, weights, L, queries)
     return plain, plain if (even_weights(labels[known]) == 1).all() else scores_of_the_known(K, known, labels, groups, weights, L, queries, even=True)
@@ -456,9 +462,11 @@ def main() -> int:
         r = row(rows, space, "competition")
         return r["ci95"][0] > 0 and r["artist_mean_ci95"][0] > -LOSS
     payload = {
-        "arm": "competing exemplars on public collections, second run",
+        "arm": "competing exemplars on public collections, third run",
+        "limit_of_an_even_crowd": LIMIT,
         "design": {"changed_for_these_collections": "nothing: features, encoder, ridge 1 and the joined score are those of the lyrics",
                    "changed_since_the_first_run": "only known texts compete; the even crowd as an additional rule (see the top of the program)",
+                   "changed_since_the_second_run": "the limit of an even crowd does not count the text in question",
                    "settings_of_rivals": "best on the first fold, whose texts are not in the results", "resampling": "leakage groups; authors",
                    "archives": {k: {"file": FILES[k][0].split("/")[1], "sha256": FILES[k][1]} for k in FIRST_FOUR}},
         "part_1": first, "part_2_catalogue_size_set_by_us": second, "part_3_published_division": third,

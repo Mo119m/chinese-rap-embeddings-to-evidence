@@ -28,6 +28,11 @@ READING RULES, fixed before the run; what is said of this encoder is read for bo
  K3 this encoder is better, or worse, than BGE-M3 as the third description where both intervals of the difference between the two
     joined scores, again with an even crowd, are on one side of zero.
 
+The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
+in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
+other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
+src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+
     python src/competing_exemplars_authorship_encoder.py --root <folder of the archives> --stage embed --models <folder>     (GPU, once)
     python src/competing_exemplars_authorship_encoder.py --root <folder of the archives>
 """
@@ -47,7 +52,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import reciprocal_ranks, zscore_rows  # noqa: E402
 from competing_exemplars_fresh import SETS_THE_RIVALS, SIZES, one_vote, places  # noqa: E402
-from competing_exemplars_public import EVEN, UNTRAINED, describe, tasks_of, untrained  # noqa: E402
+from competing_exemplars_public import EVEN, LIMIT, UNTRAINED, describe, tasks_of, untrained  # noqa: E402
 from competing_exemplars_v3 import above, artist_means, compare, cosines  # noqa: E402
 from lyrics_as_sung_v3 import digest, fold as one_form, plain  # noqa: E402
 from public_corpora import READ, SEED, archive, collection  # noqa: E402
@@ -217,7 +222,7 @@ def main() -> int:
             shared = [k for k in blocks[task]["systems"] if k in elsewhere[task]]
             apart[task] = {"systems": len(shared), "largest_difference": round(max(abs(blocks[task]["systems"][k]["mrr"] - elsewhere[task][k]) for k in shared), 4)}
             clock(f"{task}: compared; against the published numbers {apart[task]}")
-    payload = {"arm": "competing exemplars with an encoder that was trained to recognise authors, on public collections",
+    payload = {"arm": "competing exemplars with an encoder that was trained to recognise authors, on public collections", "limit_of_an_even_crowd": LIMIT,
                "encoder": checkpoint, "collections": blocks, "same_as_elsewhere": apart, "verdict": verdict(blocks),
                "privacy": "Aggregate scores of public texts; no text is repeated.", "minutes": round((time.time() - started) / 60, 2)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
