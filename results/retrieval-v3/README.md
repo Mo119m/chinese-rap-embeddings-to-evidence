@@ -2945,6 +2945,69 @@ What this says. Where authors are known from about as many texts as each other, 
 
 The competition has the same MRR as in the other programs (largest difference 0.0000 in 96 figures).
 
+### Whitening within authors, the other cure for prolific authors (`competing_exemplars_within_authors.json`)
+
+In the competition the known texts of one author also hold each other down. Our answer is a limit on the weight of prolific authors. The other one, known from speaker recognition and proposed for classes of images by Jung, Kim and Lee (arXiv 2612.46136, 29 December 2026), is to divide out only what varies among the texts of one author. We found their paper on 31 December 2026, after all other results had been read; rules G1 and G2 were published before the run (docstring of `src/competing_exemplars_within_authors.py`). All systems know the same texts. The settings of whitening within authors are chosen on the development texts, for either mean. MRR over texts / mean over authors:
+
+| collection | system | words | characters | meaning | joined |
+|---|---|---|---|---|---|
+| lyrics | competition | 0.5392 / 0.5262 | 0.5211 / 0.5047 | 0.2933 / 0.2916 | 0.5673 / 0.5509 |
+| lyrics | competition, even crowd | 0.5438 / 0.5258 | 0.5232 / 0.5006 | 0.2954 / 0.2921 | 0.5711 / 0.5494 |
+| lyrics | whitening within authors | 0.5529 / 0.5325 | 0.5368 / 0.5121 | 0.3094 / 0.3059 | 0.5733 / 0.5508 |
+| news | competition | 0.9000 / 0.8997 | 0.8865 / 0.8862 | 0.8280 / 0.8273 | 0.8925 / 0.8924 |
+| news | competition, even crowd | 0.8992 / 0.8989 | 0.8863 / 0.8860 | 0.8282 / 0.8274 | 0.8924 / 0.8922 |
+| news | whitening within authors | 0.9073 / 0.9071 | 0.8957 / 0.8958 | 0.8479 / 0.8476 | 0.9050 / 0.9049 |
+| forum, same topic | competition | 0.5880 / 0.5880 | 0.5588 / 0.5588 | 0.4711 / 0.4711 | 0.6073 / 0.6073 |
+| forum, same topic | competition, even crowd | 0.5880 / 0.5880 | 0.5588 / 0.5588 | 0.4711 / 0.4711 | 0.6073 / 0.6073 |
+| forum, same topic | whitening within authors | 0.5906 / 0.5906 | 0.5670 / 0.5670 | 0.5037 / 0.5037 | 0.6298 / 0.6298 |
+| forum, other topic | competition | 0.2049 / 0.2049 | 0.1826 / 0.1826 | 0.1232 / 0.1232 | 0.1972 / 0.1972 |
+| forum, other topic | competition, even crowd | 0.2049 / 0.2049 | 0.1826 / 0.1826 | 0.1232 / 0.1232 | 0.1972 / 0.1972 |
+| forum, other topic | whitening within authors | 0.1898 / 0.1898 | 0.1757 / 0.1757 | 0.1241 / 0.1241 | 0.1843 / 0.1843 |
+| ci | competition | 0.2726 / 0.1999 | 0.4285 / 0.2880 | 0.2340 / 0.1794 | 0.4424 / 0.3069 |
+| ci | competition, even crowd | 0.3716 / 0.2171 | 0.4987 / 0.2804 | 0.2540 / 0.1832 | 0.4982 / 0.2921 |
+| ci | whitening within authors | 0.3816 / 0.2253 | 0.4820 / 0.3032 | 0.3149 / 0.1907 | 0.5041 / 0.3107 |
+| songshi | competition | 0.3642 / 0.2210 | 0.5741 / 0.3235 | 0.2723 / 0.2021 | 0.5616 / 0.3285 |
+| songshi | competition, even crowd | 0.4948 / 0.2303 | 0.6308 / 0.2905 | 0.2969 / 0.2037 | 0.6204 / 0.3035 |
+| songshi | whitening within authors | 0.5096 / 0.2366 | 0.6398 / 0.3378 | 0.3961 / 0.2119 | 0.6404 / 0.3359 |
+| poems | competition | 0.2812 / 0.1847 | 0.4861 / 0.2761 | 0.2482 / 0.1698 | 0.4776 / 0.2774 |
+| poems | competition, even crowd | 0.4151 / 0.1999 | 0.5665 / 0.2607 | 0.2760 / 0.1719 | 0.5505 / 0.2673 |
+| poems | whitening within authors | 0.4265 / 0.2066 | 0.5536 / 0.2962 | 0.3658 / 0.1761 | 0.5602 / 0.2923 |
+
+The competition minus whitening within authors, joined score (interval of 95%):
+
+| collection | crowd | over texts | over authors |
+|---|---|---|---|
+| lyrics | as it is | -0.0059 [-0.0103, -0.0017] | +0.0001 [-0.0053, 0.0051] |
+| lyrics | even | -0.0022 [-0.0059, 0.0013] | -0.0014 [-0.0060, 0.0032] |
+| news | as it is | -0.0125 [-0.0165, -0.0082] | -0.0125 [-0.0190, -0.0065] |
+| news | even | -0.0126 [-0.0166, -0.0085] | -0.0127 [-0.0189, -0.0067] |
+| forum, same topic | as it is | -0.0225 [-0.0285, -0.0163] | -0.0225 [-0.0310, -0.0134] |
+| forum, same topic | even | -0.0225 [-0.0285, -0.0163] | -0.0225 [-0.0315, -0.0137] |
+| forum, other topic | as it is | +0.0129 [0.0095, 0.0162] | +0.0129 [0.0089, 0.0170] |
+| forum, other topic | even | +0.0129 [0.0095, 0.0162] | +0.0129 [0.0089, 0.0170] |
+| ci | as it is | -0.0617 [-0.0665, -0.0568] | -0.0039 [-0.0106, 0.0030] |
+| ci | even | -0.0059 [-0.0091, -0.0026] | -0.0186 [-0.0257, -0.0120] |
+| songshi | as it is | -0.0787 [-0.0842, -0.0734] | -0.0074 [-0.0145, 0.0006] |
+| songshi | even | -0.0200 [-0.0240, -0.0159] | -0.0324 [-0.0433, -0.0224] |
+| poems | as it is | -0.0826 [-0.0871, -0.0781] | -0.0149 [-0.0200, -0.0096] |
+| poems | even | -0.0097 [-0.0126, -0.0067] | -0.0250 [-0.0324, -0.0178] |
+
+Reading. G1, the joined competition against whitening within authors (better: interval above zero; as good: above -0.01; worse: below zero; open: otherwise): lyrics: competition, mean over texts worse, competition, even crowd, mean over texts as good, competition, mean over authors as good, competition, even crowd, mean over authors as good; news: competition, mean over texts worse, competition, even crowd, mean over texts worse, competition, mean over authors worse, competition, even crowd, mean over authors worse; forum, same topic: competition, mean over texts worse, competition, even crowd, mean over texts worse, competition, mean over authors worse, competition, even crowd, mean over authors worse; forum, other topic: competition, mean over texts better, competition, even crowd, mean over texts better, competition, mean over authors better, competition, even crowd, mean over authors better; ci: competition, mean over texts worse, competition, even crowd, mean over texts as good, competition, mean over authors open, competition, even crowd, mean over authors worse; songshi: competition, mean over texts worse, competition, even crowd, mean over texts worse, competition, mean over authors open, competition, even crowd, mean over authors worse; poems: competition, mean over texts worse, competition, even crowd, mean over texts worse, competition, mean over authors worse, competition, even crowd, mean over authors worse.
+
+G2, how often a wrong author with a hundred texts or more comes first, as a multiple of their share (whitening within authors / competition / even crowd):
+
+| collection | words | characters | meaning | joined |
+|---|---|---|---|---|
+| ci | 6.07 / 0.64 / 3.08 | 3.37 / 1.27 / 4.66 | 4.88 / 1.37 / 2.02 | 5.67 / 1.51 / 4.38 |
+| songshi | 3.42 / 0.61 / 2.69 | 2.98 / 1.25 / 3.65 | 3.71 / 1.27 / 1.79 | 3.79 / 1.27 / 3.33 |
+| poems | 4.27 / 0.56 / 3.02 | 3.45 / 1.41 / 4.66 | 5.09 / 1.41 / 2.04 | 4.76 / 1.40 / 4.17 |
+
+Whitening within authors leans more towards them than the competition does: ci: words, characters, meaning, joined; songshi: words, characters, meaning, joined; poems: words, characters, meaning, joined.
+
+Settings (ridge, who counts how much, average subtracted first), for the mean over texts and over authors: lyrics, words: (3.0, 'every text', True) and (3.0, 'every text', True); lyrics, characters: (0.3, 'every author', True) and (0.3, 'every author', True); lyrics, meaning: (1.0, 'every text', True) and (0.3, 'every text', True); news, words: (0.03, 'every author', True) and (0.03, 'every author', True); news, characters: (0.1, 'every text', True) and (0.1, 'every author', True); news, meaning: (0.03, 'every text', True) and (0.03, 'every text', True); forum, same topic, words: (0.3, 'every text', False) and (0.3, 'every text', False); forum, same topic, characters: (3.0, 'every text', False) and (3.0, 'every text', False); forum, same topic, meaning: (0.3, 'every text', False) and (0.3, 'every text', False); forum, other topic, words: (0.1, 'every text', True) and (0.1, 'every text', True); forum, other topic, characters: (0.3, 'every text', True) and (0.3, 'every text', True); forum, other topic, meaning: (0.3, 'every text', True) and (0.3, 'every text', True); ci, words: (3.0, 'every text', False) and (30.0, 'every author', True); ci, characters: (3.0, 'every author', True) and (3.0, 'every text', True); ci, meaning: (1.0, 'every text', False) and (10.0, 'every author', True); songshi, words: (3.0, 'every text', False) and (1.0, 'every author', True); songshi, characters: (0.3, 'every author', True) and (3.0, 'every text', True); songshi, meaning: (0.1, 'every text', False) and (30.0, 'every text', True); poems, words: (3.0, 'every author', False) and (3.0, 'every author', True); poems, characters: (1.0, 'every author', True) and (3.0, 'every text', True); poems, meaning: (0.1, 'every text', False) and (0.3, 'every text', True).
+
+Largest difference to the figures of the other programs where they calculated the same: 0.0000 in 146 figures.
+
 ### A second program (`competing_exemplars_second_program.json`)
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.

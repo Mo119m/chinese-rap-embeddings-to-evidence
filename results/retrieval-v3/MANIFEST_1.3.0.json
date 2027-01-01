@@ -645,6 +645,14 @@
       "reading": "V1, V2: where authors are known from about equally many texts the step changes next to nothing; in the poems it costs the plain crowd over texts; with an even crowd it costs little over poems and gives the poets with few poems back most of what the limit takes (seen after these collections had been read)",
       "sha256": "07577d7d95ee0f8a47ea5da56dd815717c19c2dae48499a10f84f32c9861baef",
       "written": "2027-01-01T00:50"
+    },
+    "competing_exemplars_within_authors.json": {
+      "arm": "competing exemplars against whitening within authors",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_within_authors.py on the lyrics, the news, two forum tasks, the ci, the Song poems and the Tang poems; asked after a paper found on 31 December 2026, rules G1 and G2 published before the run",
+      "reading": "G1, joined score, the competition against whitening within authors with its settings chosen for the mean in question: lyrics worse over songs, as good over artists (as good in both with an even crowd); news and forum with the same topic worse; forum with another topic better; the three collections of poems: over poems worse (ci with an even crowd as good), over poets worse with an even crowd and worse or open with the crowd as it is. G2 holds in 12 of 12 cases: whitening within authors names wrong poets with a hundred poems or more first more often than the competition with the crowd as it is",
+      "sha256": "772bdcf6343cb17fc84d78b70b380e7eefb5448504eff215c4f7c4ab3c57c9ef",
+      "written": "2027-01-01T05:18"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
