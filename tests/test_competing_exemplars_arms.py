@@ -509,8 +509,8 @@ def test_an_even_crowd_changes_nothing_when_catalogues_are_equal():
     test, k = d["fold"] != 0, K["words"][np.ix_(keep, keep)]
     by_hand = reciprocal_ranks(one_inversion_for_every_text(k, d["labels"], d["groups"], d["weights"], AUTHORS), d["labels"])
     assert abs(out["mrr"]["words/even"]["songs"] - by_hand[test].mean()) < 1e-4
-    c, a = law["words"]["cosine"]["c_shared"], law["words"]["cosine"]["a_artist"]
-    assert abs(out["a_further_song_lowers_the_score_beyond"]["words"] - np.sqrt((1 - c) * (2 - c)) / a) < 0.1
+    a, e = law["words"]["cosine"]["a_artist"], law["words"]["cosine"]["e_private"]
+    assert abs(out["a_further_song_lowers_the_score_beyond"]["words"] - np.sqrt(e * (e + 1)) / a) < 0.1
     K, labels, groups, weights = uneven([3, 6, 9, 9, 9, 50])                               # here the three crowds differ in their MRR
     d, tested = {"labels": labels, "groups": groups, "weights": weights, "label_count": 6, "fold": groups % 5}, groups % 5 != 0
     out, _ = even_crowd(d, {"words": K}, {"words": law["words"]})

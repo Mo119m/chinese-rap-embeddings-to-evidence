@@ -201,7 +201,7 @@ def even_crowd(d, K, law):
     few = tested & (songs[li] < 20)
     out = {"limit": "worked out without the song in question, which takes part with weight one; the median and the smallest weight given here are those of all songs", "artists_with_more_songs_than_the_median": int((songs > np.median(songs)).sum()), "median_songs": float(np.median(songs)),
            "smallest_weight_of_a_song": round(float(count.min()), 3),
-           "a_further_song_lowers_the_score_beyond": {s: round(float(np.sqrt((1 - x["cosine"]["c_shared"]) * (1 - x["cosine"]["c_shared"] + LAMBDA)) / x["cosine"]["a_artist"]), 1) for s, x in law.items()},
+           "a_further_song_lowers_the_score_beyond": {s: round(float(np.sqrt(x["cosine"]["e_private"] * (x["cosine"]["e_private"] + LAMBDA)) / x["cosine"]["a_artist"]), 1) for s, x in law.items()},
            "mrr": {k: {"songs": round(float(x[tested].mean()), 4), "recall_at_1": round(float((x[tested] == 1).mean()), 4),
                        "artists": round(float(np.nanmean(artist_means(x[tested], li[tested], L))), 4), "artists_with_fewer_than_20_songs": round(float(x[few].mean()), 4)} for k, x in rr.items()},
            "even_minus_as_it_is": rows}
