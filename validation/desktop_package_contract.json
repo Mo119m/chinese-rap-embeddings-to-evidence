@@ -157,6 +157,7 @@
     "Reproducibility/src/competing_exemplars_trained_v3.py": "src/competing_exemplars_trained_v3.py",
     "Reproducibility/src/competing_exemplars_tuned_encoder_v3.py": "src/competing_exemplars_tuned_encoder_v3.py",
     "Reproducibility/src/competing_exemplars_v3.py": "src/competing_exemplars_v3.py",
+    "Reproducibility/src/competing_exemplars_what_is_left.py": "src/competing_exemplars_what_is_left.py",
     "Reproducibility/src/competing_exemplars_which_crowd.py": "src/competing_exemplars_which_crowd.py",
     "Reproducibility/src/competing_exemplars_within_authors.py": "src/competing_exemplars_within_authors.py",
     "Reproducibility/src/competing_exemplars_without_scaling_v3.py": "src/competing_exemplars_without_scaling_v3.py",
