@@ -2660,6 +2660,74 @@ Run later on 31 December 2026, with the same program (`--only songshi`) and the 
 
 Reading. S2, the setting of the lyrics loses less than 0.01, the whole interval over texts: strongest patterns dropped: characters; strengths to a power: characters, meaning, joined; competition: meaning. S3, the competition against the two rules with the settings of the lyrics: strongest patterns dropped, crowd as it is: words not separated, characters not separated, meaning better, joined not separated; strongest patterns dropped, crowd even: words not separated, characters not separated, meaning better, joined not separated; strengths to a power, crowd as it is: words worse, characters not separated, meaning not separated, joined not separated; strengths to a power, crowd even: words not separated, characters worse, meaning not separated, joined worse. S4, the ridge of an even crowd makes no difference: nowhere.
 
+### Which crowd, and an average in which every author counts once (`competing_exemplars_which_crowd.json`)
+
+Asked by a reader of the manuscript on 31 December 2026; rules W1 and W2 were published before the run (docstring of `src/competing_exemplars_which_crowd.py`). A fifth of the texts is attributed with both crowds, and the better one is taken for the rest. The average of the authors' averages is made anew for every fifth of the texts, without the texts of that fifth. When the rules were written, the outcome of some choices could already be read from the published results of the even crowd: ci (all); poems (words, mean over texts, characters, mean over texts, meaning, mean over texts).
+
+| collection | space | mean over | first fifth: plain | even | taken | the rest: plain | even | taken minus the other, 95% interval | choice |
+|---|---|---|---|---|---|---|---|---|---|
+| members | words | texts | 0.8214 | 0.8026 | plain | 0.8182 | 0.7946 | [0.0196, 0.0275] | right |
+| members | words | authors | 0.8214 | 0.8026 | plain | 0.8182 | 0.7946 | [0.0195, 0.0279] | right |
+| members | characters | texts | 0.7889 | 0.7765 | plain | 0.7863 | 0.7737 | [0.0085, 0.0166] | right |
+| members | characters | authors | 0.7889 | 0.7765 | plain | 0.7863 | 0.7737 | [0.0080, 0.0165] | right |
+| members | meaning | texts | 0.6736 | 0.6704 | plain | 0.6891 | 0.6828 | [0.0028, 0.0098] | right |
+| members | meaning | authors | 0.6736 | 0.6704 | plain | 0.6891 | 0.6828 | [0.0019, 0.0109] | right |
+| members | joined | texts | 0.8330 | 0.8095 | plain | 0.8262 | 0.8022 | [0.0204, 0.0278] | right |
+| members | joined | authors | 0.8330 | 0.8095 | plain | 0.8262 | 0.8022 | [0.0196, 0.0286] | right |
+| poems | words | texts | 0.3110 | 0.4390 | even | 0.3046 | 0.4438 | [0.1344, 0.1441] | right |
+| poems | words | authors | 0.2059 | 0.2320 | even | 0.2067 | 0.2232 | [0.0070, 0.0258] | right |
+| poems | characters | texts | 0.5055 | 0.5890 | even | 0.5077 | 0.5908 | [0.0788, 0.0875] | right |
+| poems | characters | authors | 0.3080 | 0.3031 | plain | 0.2953 | 0.2816 | [0.0041, 0.0236] | right |
+| poems | meaning | texts | 0.2594 | 0.2822 | even | 0.2617 | 0.2891 | [0.0244, 0.0307] | right |
+| poems | meaning | authors | 0.1849 | 0.1867 | even | 0.1860 | 0.1895 | [-0.0004, 0.0071] | no matter |
+| poems | joined | texts | 0.4966 | 0.5697 | even | 0.5025 | 0.5767 | [0.0701, 0.0787] | right |
+| poems | joined | authors | 0.2985 | 0.3017 | even | 0.3027 | 0.2923 | [-0.0196, -0.0014] | wrong |
+| ci | words | texts | 0.3046 | 0.4117 | even | 0.2981 | 0.3967 | [0.0940, 0.1032] | right |
+| ci | words | authors | 0.2208 | 0.2506 | even | 0.2163 | 0.2372 | [0.0122, 0.0302] | right |
+| ci | characters | texts | 0.4651 | 0.5406 | even | 0.4603 | 0.5301 | [0.0653, 0.0743] | right |
+| ci | characters | authors | 0.3178 | 0.3233 | even | 0.3091 | 0.3026 | [-0.0160, 0.0037] | no matter |
+| ci | meaning | texts | 0.2550 | 0.2732 | even | 0.2491 | 0.2642 | [0.0123, 0.0179] | right |
+| ci | meaning | authors | 0.1932 | 0.2028 | even | 0.1955 | 0.1965 | [-0.0029, 0.0049] | no matter |
+| ci | joined | texts | 0.4808 | 0.5399 | even | 0.4779 | 0.5258 | [0.0438, 0.0518] | right |
+| ci | joined | authors | 0.3335 | 0.3372 | even | 0.3330 | 0.3163 | [-0.0268, -0.0076] | wrong |
+| songshi | words | texts | 0.3790 | 0.5116 | even | 0.3884 | 0.5265 | [0.1332, 0.1435] | right |
+| songshi | words | authors | 0.2331 | 0.2507 | even | 0.2518 | 0.2601 | [-0.0065, 0.0235] | no matter |
+| songshi | characters | texts | 0.5842 | 0.6498 | even | 0.5998 | 0.6567 | [0.0522, 0.0614] | right |
+| songshi | characters | authors | 0.3324 | 0.3153 | plain | 0.3573 | 0.3243 | [0.0199, 0.0477] | right |
+| songshi | meaning | texts | 0.2745 | 0.3015 | even | 0.2859 | 0.3061 | [0.0171, 0.0233] | right |
+| songshi | meaning | authors | 0.2145 | 0.2220 | even | 0.2198 | 0.2198 | [-0.0068, 0.0063] | no matter |
+| songshi | joined | texts | 0.5818 | 0.6407 | even | 0.5918 | 0.6480 | [0.0519, 0.0605] | right |
+| songshi | joined | authors | 0.3547 | 0.3363 | plain | 0.3627 | 0.3384 | [0.0122, 0.0367] | right |
+
+Reading. W1, no choice for the joined score is wrong: no.
+
+MRR over texts / mean over authors on the texts outside the first fifth:
+
+| collection | rule | words | characters | meaning | joined |
+|---|---|---|---|---|---|
+| members | cosine | 0.6364 / 0.6364 | 0.6125 / 0.6125 | 0.6190 / 0.6190 | 0.6566 / 0.6566 |
+| members | average text subtracted | 0.7447 / 0.7447 | 0.7160 / 0.7160 | 0.6256 / 0.6256 | 0.7413 / 0.7413 |
+| members | average of the authors' averages subtracted | 0.7378 / 0.7378 | 0.7117 / 0.7117 | 0.6245 / 0.6245 | 0.7361 / 0.7361 |
+| members | competition | 0.8182 / 0.8182 | 0.7863 / 0.7863 | 0.6891 / 0.6891 | 0.8262 / 0.8262 |
+| members | competition, even crowd | 0.7946 / 0.7946 | 0.7737 / 0.7737 | 0.6828 / 0.6828 | 0.8022 / 0.8022 |
+| poems | cosine | 0.4333 / 0.1731 | 0.5000 / 0.1686 | 0.2325 / 0.1554 | 0.4972 / 0.1900 |
+| poems | average text subtracted | 0.3505 / 0.2194 | 0.5166 / 0.2999 | 0.2165 / 0.1644 | 0.4846 / 0.2963 |
+| poems | average of the authors' averages subtracted | 0.3900 / 0.2184 | 0.5367 / 0.2851 | 0.2188 / 0.1638 | 0.5085 / 0.2861 |
+| poems | competition | 0.3046 / 0.2067 | 0.5077 / 0.2953 | 0.2617 / 0.1860 | 0.5025 / 0.3027 |
+| poems | competition, even crowd | 0.4438 / 0.2232 | 0.5908 / 0.2816 | 0.2891 / 0.1895 | 0.5767 / 0.2923 |
+| ci | cosine | 0.3893 / 0.1750 | 0.4253 / 0.1645 | 0.2265 / 0.1598 | 0.4371 / 0.1880 |
+| ci | average text subtracted | 0.3437 / 0.2370 | 0.4715 / 0.3029 | 0.2118 / 0.1745 | 0.4455 / 0.3029 |
+| ci | average of the authors' averages subtracted | 0.3631 / 0.2369 | 0.4826 / 0.2945 | 0.2137 / 0.1750 | 0.4597 / 0.2980 |
+| ci | competition | 0.2981 / 0.2163 | 0.4603 / 0.3091 | 0.2491 / 0.1955 | 0.4779 / 0.3330 |
+| ci | competition, even crowd | 0.3967 / 0.2372 | 0.5301 / 0.3026 | 0.2642 / 0.1965 | 0.5258 / 0.3163 |
+| songshi | cosine | 0.5000 / 0.1895 | 0.5562 / 0.1720 | 0.2514 / 0.1828 | 0.5603 / 0.2092 |
+| songshi | average text subtracted | 0.4043 / 0.2523 | 0.5652 / 0.3479 | 0.2307 / 0.1993 | 0.5365 / 0.3426 |
+| songshi | average of the authors' averages subtracted | 0.4693 / 0.2523 | 0.6017 / 0.3315 | 0.2329 / 0.2005 | 0.5729 / 0.3313 |
+| songshi | competition | 0.3884 / 0.2518 | 0.5998 / 0.3573 | 0.2859 / 0.2198 | 0.5918 / 0.3627 |
+| songshi | competition, even crowd | 0.5265 / 0.2601 | 0.6567 / 0.3243 | 0.3061 / 0.2198 | 0.6480 / 0.3384 |
+
+Reading. W2, joined score with an even crowd minus the fair average subtracted: members +0.0661 [0.0582, 0.0746] over texts and +0.0661 [0.0515, 0.0811] over authors (more); poems +0.0682 [0.0643, 0.0722] over texts and +0.0063 [-0.0016, 0.0140] over authors (not more); ci +0.0661 [0.0615, 0.0704] over texts and +0.0184 [0.0101, 0.0265] over authors (more); songshi +0.0751 [0.0707, 0.0798] over texts and +0.0071 [-0.0018, 0.0168] over authors (not more).
+
 ### A second program (`competing_exemplars_second_program.json`)
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.

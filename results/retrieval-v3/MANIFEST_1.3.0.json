@@ -597,6 +597,14 @@
       "reading": "S1-S4, as for the first run of the simple rules; known beforehand: the scores of the cosine and of the competition on this collection",
       "sha256": "a2b0f2f601b1f6fc53ead83465221ff7779e9e039f9c4875490f294959f22cf4",
       "written": "2026-12-31T19:27"
+    },
+    "competing_exemplars_which_crowd.json": {
+      "arm": "which crowd",
+      "completed_in_pipeline": true,
+      "run": "only run",
+      "reading": "W1, W2; the outcome of some choices was known beforehand (W1_known_beforehand)",
+      "sha256": "991afbde48d494a6ceef9e8b89d591a70ff22d2031bcc65bf2177133f2d7125d",
+      "written": "2026-12-31T19:56"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
