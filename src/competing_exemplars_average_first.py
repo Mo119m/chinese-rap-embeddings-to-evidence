@@ -12,7 +12,10 @@ THE WAYS. K holds the cosines of all texts, mu is the average of the texts that 
                                same three steps with ridge 1
   average first, length one    the same, but every vector is brought back to length one after the subtraction. An average pattern
                                then has the strength 1 again, which is what the ridge of 1 stands for
-  average subtracted           no competition: the cosine after the subtraction, for comparison
+  average subtracted           no competition: the cosine after the subtraction, for comparison. Here mu is always the average of the
+                               known texts. The "average text subtracted" of the earlier programs takes all texts at hand, in the
+                               forum with the posts still to be attributed and those on the other topic, for the members with the
+                               posts still to be attributed; elsewhere the two are the same
 Where authors are known from different numbers of texts, the first three are also run with an even crowd. A text then counts by
 its weight in the average as well.
 
@@ -30,7 +33,8 @@ KNOWN BEFOREHAND. The reader had tried the first way on two small parts of the p
 journalist: joined MRR 0.849 instead of 0.851. Ci by poets with at most 60 texts: 0.367 instead of 0.387 over texts, the same over
 poets. On the lyrics nobody had tried it.
 
-The MRR of the competition must be that of the other programs ("same_as_elsewhere").
+The MRR of the competition and its share of right first places must be those of the other programs ("same_as_elsewhere"). The result
+file is written after every collection. With --only the collections are added to the file that is there.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_average_first.py --private-root <root> --root <public root>
 """
@@ -158,7 +162,8 @@ def numbers_set_by_us(root, clock):
     each = [{f"{s}/{r}": reciprocal_ranks(x, truth) for (s, r), x in joined(scores).items()} for _, scores in turns]
     rr = {k: np.mean([x[k] for x in each], 0) for k in each[0]}
     return {"members": {"attributed": int(test.sum()), "times": len(SIZES), "authors": int(L),
-                        "systems": {k: figures(v[test], truth[test], L) for k, v in sorted(rr.items())},
+                        "systems": {k: figures(v[test], truth[test], L) | {"recall_at_1": round(float(np.mean([(x[k][test] == 1).mean() for x in each])), 4)}   # first in each turn, then the mean
+                                    for k, v in sorted(rr.items())},
                         "minus_the_competition": compare(rr, pairs_of({k.split("/")[1] for k in rr}), groups[asked], test, truth, L)}}
 
 
@@ -172,16 +177,17 @@ def side(row):
     return "changes nothing" if max(abs(x) for x in (lo1, hi1, lo2, hi2)) < MARGIN else "not separated"
 
 
-def same_as_elsewhere(blocks):
-    """The largest difference to the MRR of the competition in the other programs."""
-    def read(name):
-        return json.loads((OUT.parent / f"competing_exemplars{name}.json").read_text(encoding="utf-8"))
-    main, public, fresh, out = read(""), read("_public"), read("_fresh"), {}
+def earlier_results():
+    return [json.loads((OUT.parent / f"competing_exemplars{name}.json").read_text(encoding="utf-8")) for name in ("", "_public", "_fresh")]
+
+
+def same_as_elsewhere(blocks, earlier):
+    """The largest difference to the other programs, for the MRR and the share of right first places of the competition."""
+    (main, public, fresh), out = earlier, {}
     for name, b in blocks.items():
-        here = {k: b["systems"][k]["mrr"] for k in b["systems"] if k.split("/")[1] in (OURS, OURS + EVEN)}
-        there = {k: x["mrr"] for k, x in (main["confirmation"]["systems"] if name == "lyrics" else fresh["part_2_members"]["systems"] if name == "members"
-                                          else (fresh["part_1_song_poems"] if name == "songshi" else public["part_1"][name])["not_trained"]).items()}
-        gaps = [abs(there[k] - v) for k, v in here.items() if k in there]
+        there = (main["confirmation"]["systems"] if name == "lyrics" else fresh["part_2_members"]["systems"] if name == "members"
+                 else (fresh["part_1_song_poems"] if name == "songshi" else public["part_1"][name])["not_trained"])
+        gaps = [abs(there[k][x] - v[x]) for k, v in b["systems"].items() if k.split("/")[1] in (OURS, OURS + EVEN) and k in there for x in ("mrr", "recall_at_1")]
         out[name] = {"figures_compared": len(gaps), "largest_difference": round(max(gaps, default=9.0), 4)}
     return out
 
@@ -193,10 +199,24 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--only", nargs="*", default=COLLECTIONS)
     args = parser.parse_args()
-    root, started, blocks = args.root.resolve(), time.time(), {}
+    root, started, earlier = args.root.resolve(), time.time(), earlier_results()
+    blocks = json.loads(args.out.read_text(encoding="utf-8"))["collections"] if args.only is not COLLECTIONS and args.out.is_file() else {}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
 
     def clock(what):
         print(f"  {time.time() - started:6.0f}s  {what}", flush=True)
+
+    def write():
+        verdict = {rule: {n: {r["system"].replace(way, "").replace("/,", ",").rstrip("/"): side(r) for r in b["minus_the_competition"] if r["system"].split("/")[1].removesuffix(EVEN) == way}
+                          for n, b in blocks.items()} for rule, way in (("V1_average_first", FIRST), ("V2_average_first_length_one", LENGTH))}
+        payload = {"arm": "competing exemplars: the average text subtracted before the rebuild",
+                   "status": "asked by a reader of the manuscript on 31 December 2026, after all other results had been read; rules published before the run",
+                   "corpus": {"content_sha256": V3_CONTENT_SHA256}, "margin": MARGIN, "collections": blocks, "same_as_elsewhere": same_as_elsewhere(blocks, earlier),
+                   "verdict": verdict, "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.",
+                   "minutes": round((time.time() - started) / 60, 2)}
+        args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        return payload
+
     for name in args.only:
         if name == "members":
             got = numbers_set_by_us(root, clock)
@@ -212,15 +232,7 @@ def main() -> int:
             print(f"\n{k}: {b['attributed']:,} texts")
             for row in b["minus_the_competition"]:
                 print(f"   {row['system']:50s} {row['mrr_difference']:+.4f} {row['ci95']}   authors {row['artist_mean_difference']:+.4f} {row['artist_mean_ci95']}   {side(row)}", flush=True)
-    verdict = {rule: {n: {r["system"].replace(way, "").replace("/,", ",").rstrip("/"): side(r) for r in b["minus_the_competition"] if r["system"].split("/")[1].removesuffix(EVEN) == way}
-                      for n, b in blocks.items()} for rule, way in (("V1_average_first", FIRST), ("V2_average_first_length_one", LENGTH))}
-    payload = {"arm": "competing exemplars: the average text subtracted before the rebuild",
-               "status": "asked by a reader of the manuscript on 31 December 2026, after all other results had been read; rules published before the run",
-               "corpus": {"content_sha256": V3_CONTENT_SHA256}, "margin": MARGIN, "collections": blocks, "same_as_elsewhere": same_as_elsewhere(blocks),
-               "verdict": verdict, "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.",
-               "minutes": round((time.time() - started) / 60, 2)}
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        payload = write()
     print(json.dumps({k: payload[k] for k in ("same_as_elsewhere", "verdict")}, indent=1))
     print(f"wrote {args.out.name} in {payload['minutes']} min")
     return 0

@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import competing_exemplars_average_first as study  # noqa: E402
+import competing_exemplars_fresh as fresh  # noqa: E402
 from competing_exemplars import even_weights  # noqa: E402
 
 
@@ -91,11 +92,11 @@ class ReadingTests(unittest.TestCase):
 
 class ExperimentTests(unittest.TestCase):
     def setUp(self):
-        self.before = {k: getattr(study, k) for k in ("collection", "describe", "SIZES")}
+        self.before = [(m, k, getattr(m, k)) for m in (study, fresh) for k in ("collection", "describe", "SIZES")] + [(fresh, "ENOUGH", fresh.ENOUGH)]
 
     def tearDown(self):
-        for k, v in self.before.items():
-            setattr(study, k, v)
+        for m, k, v in self.before:
+            setattr(m, k, v)
 
     def test_catalogues_as_they_are(self):
         labels, X = invented([5, 6, 7, 25, 60])
@@ -110,12 +111,18 @@ class ExperimentTests(unittest.TestCase):
 
     def test_numbers_set_by_us(self):
         labels, X = invented([20] * 12)
-        c = dict(texts=[""] * len(X), labels=labels, groups=np.arange(len(X)), use=np.tile(["asked"] * 5 + ["known"] * 15, 12), label_count=12)
-        study.collection, study.describe, study.SIZES = lambda root, name: c, lambda root, name, texts: dict.fromkeys(study.SPACES, X), (2, 6, 15)
+        c = dict(texts=[""] * len(X), labels=labels, groups=np.arange(len(X)), use=np.tile(["asked"] * 5 + ["known"] * 15, 12), label_count=12, about="invented")
+        for m in (study, fresh):
+            m.collection, m.describe, m.SIZES = lambda root, name: c, lambda root, name, texts: dict.fromkeys(study.SPACES, X), (2, 6, 15)
+        fresh.ENOUGH = 6
         block = study.numbers_set_by_us(None, lambda what: None)["members"]
         self.assertEqual((block["attributed"], block["times"], block["authors"]), (48, 3, 12))
         self.assertGreater(block["systems"]["words/competition"]["mrr"], 0.4)
         self.assertEqual(len(block["minus_the_competition"]), 16)
+        there = fresh.part_2(None, lambda what: None)[0]["systems"]                       # the other program gives the same figures
+        for k in ("words/competition", "joined/competition, even crowd"):
+            for figure in ("mrr", "recall_at_1"):
+                self.assertAlmostEqual(block["systems"][k][figure], there[k][figure], places=3)
 
 
 if __name__ == "__main__":
