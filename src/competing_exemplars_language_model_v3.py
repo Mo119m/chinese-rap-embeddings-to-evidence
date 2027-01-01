@@ -22,7 +22,8 @@ attributes the fifth.
               2. every artist with the same total weight, not all songs alike: from the best learning rates on to their neighbours;
               3. pauses: the texts mark the end of a line by a space, which the model does not see. With the best settings so far a space
                  between two Chinese characters is made a comma;
-              4. 20 passes instead of 10 with the best settings, if their best pass was one of the last three;
+              4. 20 passes instead of 10 with the best settings so far. The loss of every pass is in the result, to show whether there
+                 was still something to learn;
               and always the pass after which training stops and the way of scoring.
               A learning rate with which the training diverges counts as the worst setting
   chance      the chosen settings are trained twice more on fold 0 with other random numbers. Songs and artists are drawn again for
@@ -41,6 +42,8 @@ READING RULES, fixed before the run, each for the mean over songs and again for 
     of the other comparison, joined with the language model; their settings, and which of the two kinds, by the development songs. The
     competition with the three descriptions joined, and the competition on words and characters joined with the language model, are
     each read against it as in L1.
+ A reading is called narrow if an end of its interval lies within 0.005 of the limit that decides it (-0.01 or zero; for L3 zero), because
+ the intervals do not contain the chance in training.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_language_model_v3.py --private-root <root>
 """
@@ -81,7 +84,7 @@ MODEL = {"repo": "hfl/chinese-roberta-wwm-ext", "revision": "5c58d0b8ec1d9014354
          "sha256": "1ded5a5a1c7841dee6e47942f7b5bf2bcf6f73ff19197580f852f7f638f86b35"}
 ROOM, BATCH, PASSES, LONG, WARM, SHARE_OF_THE_CARD = 510, 16, 10, 20, 0.1, 0.7
 RECIPE = "summary layer, dropout 0.1, weight decay 0.01, gradients cut to 1, pieces share the weight of a song, two ways of scoring"   # change it with the code: kept files are found by it
-OTHER_SEEDS = (SEED + 1000, SEED + 2000)
+OTHER_SEEDS, CLOSE = (SEED + 1000, SEED + 2000), 0.005
 RATES, FIRST_RATES = (5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4), (2e-5, 5e-5, 1e-4)
 SCORINGS = ("as trained", "over its length")
 TUNED, JOINED, WORDS, THIRD, TWO, TRAINED = ("fine-tuned language model", "competition, joined", "competition, words", "competition on words and characters, with the language model",
@@ -295,9 +298,14 @@ def searched(run, truth, artists, ladder=RATES, first=FIRST_RATES, passes=PASSES
     going_on(lambda rate: figure(rate, True, False, passes), ladder, sorted({max(alike, key=lambda r: alike[r][aim]) for aim in AIMS}))
     for rate, balanced in sorted({s[:2] for s in best()}):
         figure(rate, balanced, True, passes)
-    for recipe in sorted({s[:3] for s in best() if s[4] > passes - 3}):
+    for recipe in sorted({s[:3] for s in best()}):
         figure(*recipe, more)
     return tried
+
+
+def narrow(ends, limits):
+    """Could a little chance in training turn the reading?"""
+    return min(abs(end - limit) for end in ends for limit in limits) < CLOSE
 
 
 def with_trained_classifiers(rivals, model, truth, artists):
@@ -386,7 +394,7 @@ def main() -> int:
     clock("competition")
 
     z = {s: zscore_rows(x) for s, x in ours.items()}
-    table, verdict = {}, {}
+    table, verdict, close = {}, {}, {}
     for aim, low in LOW.items():
         rr = {name: reciprocal_ranks(x, li) for name, x in {
             JOINED: z["words"] + z["characters"] + z["meaning"], WORDS: ours["words"], TUNED: tuned[aim], TWO: z["words"] + z["characters"],
@@ -395,8 +403,10 @@ def main() -> int:
         for rule, mine, rival in (("L1", JOINED, TUNED), ("L2", WORDS, TUNED), (f"L4, {JOINED}", JOINED, TRAINED), (f"L4, {THIRD}", THIRD, TRAINED)):
             row = rows[mine, rival]
             verdict[f"{rule}, mean over {aim}"] = {"as_good": row[low][0] > -MARGIN, "better": row[low][0] > 0}
+            close[f"{rule}, mean over {aim}"] = narrow(row[low][:1], (-MARGIN, 0))
         row = rows[THIRD, JOINED]
         verdict[f"L3, mean over {aim}"] = "better" if row[low][0] > 0 else "worse" if row[low][1] < 0 else "not separated"
+        close[f"L3, mean over {aim}"] = narrow(row[low], (0,))
         table[f"settings chosen for the mean over {aim}"] = {
             "setting": named(chosen[aim]), "one_of_the_last_three_passes": chosen[aim][4] > chosen[aim][3] - 3, "training_loss_by_pass_on_fold_0": losses[aim],
             "development_mrr_with_other_random_numbers": {str(seed): x for seed, x in by_chance[aim].items()}, "trained_classifiers": kinds[aim], "systems": {name: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for name, x in rr.items()},
@@ -412,10 +422,10 @@ def main() -> int:
                "status": "asked by two readers of the manuscript on 31 December 2026, after all other results on the lyrics had been read; rules published before the run",
                "model": MODEL | {"pieces": len(texts[False].pieces), "pieces_with_pauses": len(texts[True].pieces), "room": ROOM, "batch": BATCH, "recipe": RECIPE, "gpu": torch.cuda.get_device_name(0)},
                "development_mrr": {named(s): x for s, x in tried.items()}, "first_or_last_learning_rate": {aim: s[0] in (min(t[0] for t in tried), max(t[0] for t in tried)) for aim, s in chosen.items()},
-               "same_information": table, "margin": MARGIN, "verdict": verdict,
+               "same_information": table, "margin": MARGIN, "verdict": verdict, "narrow": close,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or weight.", "minutes_of_the_last_start": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    print(json.dumps(verdict, indent=1))
+    print(json.dumps({"verdict": verdict, "narrow": close}, indent=1))
     print(f"wrote {args.out.name}")
     return 0
 

@@ -182,7 +182,7 @@ class SettingTests(unittest.TestCase):
         self.assertIn((4, True, False, 6), asked)                                                        # every artist alike, from the best rate on
         self.assertNotIn((2, True, False, 6), asked)
         self.assertIn((4, False, True, 6), asked)                                                        # pauses with the best settings only
-        self.assertFalse([r for r in asked if r[3] == 12])                                               # best in the second of six passes: no longer training
+        self.assertEqual([r for r in asked if r[3] == 12], [(4, False, False, 12)])                       # the longer training always, with the best settings only
 
     def test_neighbours_when_every_artist_counts_the_same(self):
         best, asked = self.ask(lambda rate, balanced, pauses, passes: {(1, 0): {(3, False): 1, (3, True): 2, (4, True): 3}.get((rate, balanced), 0)})
@@ -197,6 +197,15 @@ class SettingTests(unittest.TestCase):
         best, asked = self.ask(good)
         self.assertEqual(best, (3, False, True, 12, 11, "over its length"))
         self.assertEqual([r for r in asked if r[3] == 12], [(3, False, True, 12)])
+
+
+    def test_narrow(self):
+        self.assertTrue(study.narrow([-0.0120], (-0.01, 0)))
+        self.assertTrue(study.narrow([0.0030], (-0.01, 0)))
+        self.assertFalse(study.narrow([-0.0160], (-0.01, 0)))
+        self.assertFalse(study.narrow([0.0060], (-0.01, 0)))
+        self.assertTrue(study.narrow([-0.0300, -0.0040], (0,)))
+        self.assertFalse(study.narrow([-0.0300, 0.0100], (0,)))
 
 
 class JoinedTests(unittest.TestCase):
