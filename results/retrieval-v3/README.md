@@ -2945,6 +2945,154 @@ The forum posts and the members are from Stack Exchange, on which the encoder wa
 
 Largest difference to the figures of the other programs where they calculated the same: 0.0000.
 
+### Trained classifiers on the public collections, with a careful search (`competing_exemplars_public_trained.json`)
+
+The two programs above had tried C = 0.1, 1 and 10 only, on words and characters only, and 10 was mostly the best; the best value may lie beyond. This was noticed on 31 December 2026, after their results had been read. Here the trained classifiers get the search of `src/competing_exemplars_trained_together_v3.py`: alone, joined and one for all descriptions. The rule was public before the run (docstring of `src/competing_exemplars_public_trained.py`). All systems know the same texts. MRR over texts with the settings chosen for it, and mean over authors with the settings chosen for that.
+
+| collection | description | system | texts | the even crowd minus this | authors | the even crowd minus this |
+|---|---|---|---|---|---|---|
+| poems | words | competition | 0.2812 |  | 0.1847 |  |
+| poems | words | competition, even crowd | 0.4151 |  | 0.1999 |  |
+| poems | words | linear SVM | 0.4458 | -0.0308 [-0.0350, -0.0267] | 0.1684 | +0.0314 [0.0229, 0.0400] |
+| poems | words | ridge classifier, over its length | 0.4088 | +0.0062 [0.0028, 0.0099] | 0.1970 | +0.0028 [-0.0009, 0.0066] |
+| poems | characters | competition | 0.4861 |  | 0.2761 |  |
+| poems | characters | competition, even crowd | 0.5665 |  | 0.2607 |  |
+| poems | characters | linear SVM | 0.5636 | +0.0029 [-0.0007, 0.0065] | 0.2219 | +0.0388 [0.0306, 0.0477] |
+| poems | characters | ridge classifier, over its length | 0.5548 | +0.0118 [0.0092, 0.0144] | 0.2862 | -0.0254 [-0.0326, -0.0181] |
+| poems | meaning | competition | 0.2482 |  | 0.1698 |  |
+| poems | meaning | competition, even crowd | 0.2760 |  | 0.1719 |  |
+| poems | meaning | linear SVM | 0.3659 | -0.0899 [-0.0956, -0.0845] | 0.1462 | +0.0257 [0.0157, 0.0361] |
+| poems | meaning | ridge classifier, over its length | 0.3305 | -0.0545 [-0.0584, -0.0507] | 0.1667 | +0.0052 [-0.0005, 0.0108] |
+| poems | all descriptions | competition, joined | 0.4776 |  | 0.2774 |  |
+| poems | all descriptions | competition, even crowd, joined | 0.5505 |  | 0.2673 |  |
+| poems | all descriptions | linear SVM, joined | 0.5660 | -0.0156 [-0.0194, -0.0114] | 0.2424 | +0.0250 [0.0176, 0.0327] |
+| poems | all descriptions | linear SVM, one for all descriptions | 0.5513 | -0.0009 [-0.0051, 0.0033] | 0.2182 | +0.0491 [0.0398, 0.0594] |
+| poems | all descriptions | ridge classifier, over its length, joined | 0.5503 | +0.0001 [-0.0024, 0.0028] | 0.2795 | -0.0122 [-0.0178, -0.0070] |
+| poems | all descriptions | ridge classifier, over its length, one for all descriptions | 0.5364 | +0.0140 [0.0108, 0.0172] | 0.2740 | -0.0067 [-0.0132, -0.0001] |
+| ci | words | competition | 0.2726 |  | 0.1999 |  |
+| ci | words | competition, even crowd | 0.3716 |  | 0.2171 |  |
+| ci | words | linear SVM | 0.3933 | -0.0217 [-0.0259, -0.0174] | 0.1809 | +0.0362 [0.0263, 0.0466] |
+| ci | words | ridge classifier, over its length | 0.3742 | -0.0026 [-0.0058, 0.0011] | 0.2154 | +0.0017 [-0.0029, 0.0059] |
+| ci | characters | competition | 0.4285 |  | 0.2880 |  |
+| ci | characters | competition, even crowd | 0.4987 |  | 0.2804 |  |
+| ci | characters | linear SVM | 0.5025 | -0.0038 [-0.0076, -0.0000] | 0.2385 | +0.0418 [0.0326, 0.0509] |
+| ci | characters | ridge classifier, over its length | 0.4854 | +0.0133 [0.0108, 0.0159] | 0.2923 | -0.0119 [-0.0187, -0.0059] |
+| ci | meaning | competition | 0.2340 |  | 0.1794 |  |
+| ci | meaning | competition, even crowd | 0.2540 |  | 0.1832 |  |
+| ci | meaning | linear SVM | 0.3067 | -0.0527 [-0.0579, -0.0478] | 0.1517 | +0.0315 [0.0200, 0.0429] |
+| ci | meaning | ridge classifier, over its length | 0.2943 | -0.0403 [-0.0441, -0.0368] | 0.1759 | +0.0074 [0.0015, 0.0135] |
+| ci | all descriptions | competition, joined | 0.4424 |  | 0.3069 |  |
+| ci | all descriptions | competition, even crowd, joined | 0.4982 |  | 0.2921 |  |
+| ci | all descriptions | linear SVM, joined | 0.5031 | -0.0049 [-0.0091, -0.0009] | 0.2665 | +0.0256 [0.0169, 0.0349] |
+| ci | all descriptions | linear SVM, one for all descriptions | 0.4898 | +0.0084 [0.0043, 0.0126] | 0.2366 | +0.0556 [0.0446, 0.0678] |
+| ci | all descriptions | ridge classifier, over its length, joined | 0.4932 | +0.0050 [0.0025, 0.0075] | 0.2968 | -0.0047 [-0.0095, 0.0000] |
+| ci | all descriptions | ridge classifier, over its length, one for all descriptions | 0.4743 | +0.0239 [0.0209, 0.0271] | 0.2916 | +0.0006 [-0.0056, 0.0068] |
+| songshi | words | competition | 0.3642 |  | 0.2210 |  |
+| songshi | words | competition, even crowd | 0.4948 |  | 0.2303 |  |
+| songshi | words | linear SVM | 0.5345 | -0.0397 [-0.0449, -0.0349] | 0.1935 | +0.0368 [0.0226, 0.0518] |
+| songshi | words | ridge classifier, over its length | 0.4944 | +0.0004 [-0.0033, 0.0039] | 0.2379 | -0.0076 [-0.0176, 0.0016] |
+| songshi | characters | competition | 0.5741 |  | 0.3235 |  |
+| songshi | characters | competition, even crowd | 0.6308 |  | 0.2905 |  |
+| songshi | characters | linear SVM | 0.6391 | -0.0083 [-0.0130, -0.0040] | 0.2493 | +0.0413 [0.0277, 0.0560] |
+| songshi | characters | ridge classifier, over its length | 0.6332 | -0.0024 [-0.0058, 0.0009] | 0.3260 | -0.0355 [-0.0481, -0.0237] |
+| songshi | meaning | competition | 0.2723 |  | 0.2021 |  |
+| songshi | meaning | competition, even crowd | 0.2969 |  | 0.2037 |  |
+| songshi | meaning | linear SVM | 0.4007 | -0.1037 [-0.1105, -0.0970] | 0.1633 | +0.0404 [0.0234, 0.0570] |
+| songshi | meaning | ridge classifier, over its length | 0.3690 | -0.0721 [-0.0778, -0.0663] | 0.1936 | +0.0100 [-0.0003, 0.0207] |
+| songshi | all descriptions | competition, joined | 0.5616 |  | 0.3285 |  |
+| songshi | all descriptions | competition, even crowd, joined | 0.6204 |  | 0.3035 |  |
+| songshi | all descriptions | linear SVM, joined | 0.6398 | -0.0194 [-0.0243, -0.0146] | 0.2629 | +0.0407 [0.0264, 0.0556] |
+| songshi | all descriptions | linear SVM, one for all descriptions | 0.6323 | -0.0119 [-0.0168, -0.0069] | 0.2533 | +0.0503 [0.0351, 0.0663] |
+| songshi | all descriptions | ridge classifier, over its length, joined | 0.6383 | -0.0179 [-0.0215, -0.0144] | 0.3334 | -0.0299 [-0.0399, -0.0204] |
+| songshi | all descriptions | ridge classifier, over its length, one for all descriptions | 0.6189 | +0.0016 [-0.0022, 0.0050] | 0.3199 | -0.0163 [-0.0278, -0.0064] |
+| news | words | competition | 0.9000 |  | 0.8997 |  |
+| news | words | competition, even crowd | 0.8992 |  | 0.8989 |  |
+| news | words | linear SVM | 0.9103 | -0.0110 [-0.0152, -0.0071] | 0.9101 | -0.0112 [-0.0148, -0.0074] |
+| news | words | ridge classifier, over its length | 0.9008 | -0.0016 [-0.0049, 0.0017] | 0.9006 | -0.0017 [-0.0058, 0.0026] |
+| news | characters | competition | 0.8865 |  | 0.8862 |  |
+| news | characters | competition, even crowd | 0.8863 |  | 0.8860 |  |
+| news | characters | linear SVM | 0.8995 | -0.0132 [-0.0183, -0.0082] | 0.8996 | -0.0136 [-0.0211, -0.0059] |
+| news | characters | ridge classifier, over its length | 0.8904 | -0.0042 [-0.0086, 0.0001] | 0.8909 | -0.0049 [-0.0128, 0.0040] |
+| news | meaning | competition | 0.8280 |  | 0.8273 |  |
+| news | meaning | competition, even crowd | 0.8282 |  | 0.8274 |  |
+| news | meaning | linear SVM | 0.8454 | -0.0172 [-0.0239, -0.0106] | 0.8450 | -0.0176 [-0.0272, -0.0077] |
+| news | meaning | ridge classifier, over its length | 0.8324 | -0.0042 [-0.0111, 0.0021] | 0.8345 | -0.0070 [-0.0195, 0.0051] |
+| news | all descriptions | competition, joined | 0.8925 |  | 0.8924 |  |
+| news | all descriptions | competition, even crowd, joined | 0.8924 |  | 0.8922 |  |
+| news | all descriptions | linear SVM, joined | 0.9119 | -0.0195 [-0.0242, -0.0149] | 0.9117 | -0.0195 [-0.0260, -0.0128] |
+| news | all descriptions | linear SVM, one for all descriptions | 0.9140 | -0.0216 [-0.0268, -0.0167] | 0.9140 | -0.0218 [-0.0294, -0.0144] |
+| news | all descriptions | ridge classifier, over its length, joined | 0.9017 | -0.0093 [-0.0138, -0.0047] | 0.9017 | -0.0095 [-0.0151, -0.0041] |
+| news | all descriptions | ridge classifier, over its length, one for all descriptions | 0.9012 | -0.0088 [-0.0135, -0.0042] | 0.8987 | -0.0065 [-0.0134, 0.0006] |
+| forum, same topic | words | competition | 0.5880 |  | 0.5880 |  |
+| forum, same topic | words | competition, even crowd | 0.5880 |  | 0.5880 |  |
+| forum, same topic | words | linear SVM | 0.6194 | -0.0313 [-0.0367, -0.0262] | 0.6194 | -0.0313 [-0.0385, -0.0248] |
+| forum, same topic | words | ridge classifier, over its length | 0.5863 | +0.0018 [-0.0021, 0.0060] | 0.5863 | +0.0018 [-0.0038, 0.0070] |
+| forum, same topic | characters | competition | 0.5588 |  | 0.5588 |  |
+| forum, same topic | characters | competition, even crowd | 0.5588 |  | 0.5588 |  |
+| forum, same topic | characters | linear SVM | 0.5858 | -0.0270 [-0.0331, -0.0208] | 0.5858 | -0.0270 [-0.0352, -0.0187] |
+| forum, same topic | characters | ridge classifier, over its length | 0.5556 | +0.0032 [-0.0019, 0.0086] | 0.5556 | +0.0032 [-0.0029, 0.0098] |
+| forum, same topic | meaning | competition | 0.4711 |  | 0.4711 |  |
+| forum, same topic | meaning | competition, even crowd | 0.4711 |  | 0.4711 |  |
+| forum, same topic | meaning | linear SVM | 0.4843 | -0.0132 [-0.0213, -0.0057] | 0.4843 | -0.0132 [-0.0234, -0.0028] |
+| forum, same topic | meaning | ridge classifier, over its length | 0.4691 | +0.0020 [-0.0021, 0.0059] | 0.4691 | +0.0020 [-0.0025, 0.0068] |
+| forum, same topic | all descriptions | competition, joined | 0.6073 |  | 0.6073 |  |
+| forum, same topic | all descriptions | competition, even crowd, joined | 0.6073 |  | 0.6073 |  |
+| forum, same topic | all descriptions | linear SVM, joined | 0.6371 | -0.0298 [-0.0358, -0.0237] | 0.6371 | -0.0298 [-0.0383, -0.0217] |
+| forum, same topic | all descriptions | linear SVM, one for all descriptions | 0.6476 | -0.0402 [-0.0462, -0.0340] | 0.6476 | -0.0402 [-0.0491, -0.0322] |
+| forum, same topic | all descriptions | ridge classifier, over its length, joined | 0.5948 | +0.0126 [0.0081, 0.0171] | 0.5948 | +0.0126 [0.0073, 0.0177] |
+| forum, same topic | all descriptions | ridge classifier, over its length, one for all descriptions | 0.5962 | +0.0111 [0.0074, 0.0149] | 0.5962 | +0.0111 [0.0067, 0.0156] |
+| forum, other topic | words | competition | 0.2049 |  | 0.2049 |  |
+| forum, other topic | words | competition, even crowd | 0.2049 |  | 0.2049 |  |
+| forum, other topic | words | linear SVM | 0.2341 | -0.0292 [-0.0335, -0.0247] | 0.2341 | -0.0292 [-0.0350, -0.0232] |
+| forum, other topic | words | ridge classifier, over its length | 0.2040 | +0.0009 [-0.0014, 0.0035] | 0.2040 | +0.0009 [-0.0017, 0.0037] |
+| forum, other topic | characters | competition | 0.1826 |  | 0.1826 |  |
+| forum, other topic | characters | competition, even crowd | 0.1826 |  | 0.1826 |  |
+| forum, other topic | characters | linear SVM | 0.2052 | -0.0226 [-0.0276, -0.0179] | 0.2052 | -0.0226 [-0.0290, -0.0164] |
+| forum, other topic | characters | ridge classifier, over its length | 0.1835 | -0.0010 [-0.0031, 0.0012] | 0.1835 | -0.0010 [-0.0032, 0.0014] |
+| forum, other topic | meaning | competition | 0.1232 |  | 0.1232 |  |
+| forum, other topic | meaning | competition, even crowd | 0.1232 |  | 0.1232 |  |
+| forum, other topic | meaning | linear SVM | 0.1225 | +0.0008 [-0.0030, 0.0045] | 0.1225 | +0.0008 [-0.0035, 0.0050] |
+| forum, other topic | meaning | ridge classifier, over its length | 0.1191 | +0.0041 [0.0013, 0.0070] | 0.1191 | +0.0041 [0.0008, 0.0076] |
+| forum, other topic | all descriptions | competition, joined | 0.1972 |  | 0.1972 |  |
+| forum, other topic | all descriptions | competition, even crowd, joined | 0.1972 |  | 0.1972 |  |
+| forum, other topic | all descriptions | linear SVM, joined | 0.2221 | -0.0250 [-0.0295, -0.0205] | 0.2221 | -0.0250 [-0.0308, -0.0188] |
+| forum, other topic | all descriptions | linear SVM, one for all descriptions | 0.2363 | -0.0392 [-0.0443, -0.0340] | 0.2363 | -0.0392 [-0.0466, -0.0322] |
+| forum, other topic | all descriptions | ridge classifier, over its length, joined | 0.1966 | +0.0005 [-0.0013, 0.0024] | 0.1966 | +0.0005 [-0.0016, 0.0028] |
+| forum, other topic | all descriptions | ridge classifier, over its length, one for all descriptions | 0.2082 | -0.0110 [-0.0150, -0.0072] | 0.2082 | -0.0110 [-0.0154, -0.0067] |
+
+Reading, the joined competition minus the trained system that is best on the development texts (better: interval above zero; as good: above -0.01; worse: below zero; open: otherwise):
+
+| collection | crowd | over | best trained system | the competition is |
+|---|---|---|---|---|
+| poems | as it is | texts | linear SVM, joined | worse |
+| poems | even | texts | linear SVM, joined | worse |
+| poems | as it is | authors | ridge classifier, over its length, joined | as good |
+| poems | even | authors | ridge classifier, over its length, joined | worse |
+| ci | as it is | texts | linear SVM, joined | worse |
+| ci | even | texts | linear SVM, joined | as good |
+| ci | as it is | authors | ridge classifier, over its length, joined | better |
+| ci | even | authors | ridge classifier, over its length, joined | as good |
+| songshi | as it is | texts | linear SVM, joined | worse |
+| songshi | even | texts | linear SVM, joined | worse |
+| songshi | as it is | authors | ridge classifier, over its length, joined | open |
+| songshi | even | authors | ridge classifier, over its length, joined | worse |
+| news | as it is | texts | linear SVM, one for all descriptions | worse |
+| news | even | texts | linear SVM, one for all descriptions | worse |
+| news | as it is | authors | linear SVM, one for all descriptions | worse |
+| news | even | authors | linear SVM, one for all descriptions | worse |
+| forum, same topic | as it is | texts | linear SVM, one for all descriptions | worse |
+| forum, same topic | even | texts | linear SVM, one for all descriptions | worse |
+| forum, same topic | as it is | authors | linear SVM, one for all descriptions | worse |
+| forum, same topic | even | authors | linear SVM, one for all descriptions | worse |
+| forum, other topic | as it is | texts | linear SVM, one for all descriptions | worse |
+| forum, other topic | even | texts | linear SVM, one for all descriptions | worse |
+| forum, other topic | as it is | authors | linear SVM, one for all descriptions | worse |
+| forum, other topic | even | authors | linear SVM, one for all descriptions | worse |
+
+Settings at an end of the range that was tried: poems: linear SVM, joined, songs (words and meaning); linear SVM, joined, artists (words and meaning); ridge classifier, over its length, words, songs (C or ridge); ridge classifier, over its length, joined, songs (words and meaning); ci: linear SVM, joined, songs (words and meaning); linear SVM, joined, artists (words and meaning); ridge classifier, over its length, words, songs (C or ridge); ridge classifier, over its length, joined, songs (words and meaning); ridge classifier, over its length, joined, artists (meaning); songshi: linear SVM, words, artists (C or ridge); linear SVM, joined, songs (words); linear SVM, joined, artists (meaning); ridge classifier, over its length, words, songs (C or ridge); ridge classifier, over its length, joined, songs (words and meaning); news: linear SVM, one for all descriptions, songs (u and C or ridge); linear SVM, one for all descriptions, artists (u and C or ridge); linear SVM, joined, songs (characters); linear SVM, joined, artists (characters); ridge classifier, over its length, joined, songs (meaning); ridge classifier, over its length, joined, artists (meaning); forum, same topic: linear SVM, words, songs (C or ridge); linear SVM, words, artists (C or ridge); ridge classifier, over its length, joined, songs (characters); ridge classifier, over its length, joined, artists (characters); forum, other topic: linear SVM, one for all descriptions, songs (u and C or ridge); linear SVM, one for all descriptions, artists (u and C or ridge); linear SVM, joined, songs (words and characters); linear SVM, joined, artists (words and characters); ridge classifier, over its length, one for all descriptions, songs (u); ridge classifier, over its length, one for all descriptions, artists (u).
+
+Largest difference to the figures of the two earlier programs where they calculated the same: poems: competition 0.0000, support vector machines 0.0002; ci: competition 0.0000, support vector machines 0.0008; songshi: competition 0.0000, support vector machines 0.0005; news: competition 0.0000, support vector machines 0.0000; forum, same topic: competition 0.0000, support vector machines 0.0000; forum, other topic: competition 0.0000, support vector machines 0.0000.
+
 ### Must the average text be subtracted before the known texts compete? (`competing_exemplars_average_first.json`)
 
 Whitening usually subtracts the average first; the method leaves it to the ridge. Asked by a reader of the manuscript on 31 December 2026, after all other results had been read; rules V1 and V2 were published before the run (docstring of `src/competing_exemplars_average_first.py`). MRR over texts / mean over authors:

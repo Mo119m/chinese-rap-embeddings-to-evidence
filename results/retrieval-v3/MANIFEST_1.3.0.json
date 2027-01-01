@@ -669,6 +669,14 @@
       "reading": "E1 does not hold: counting the text in question for its author raises the MRR of the even crowd by 0.0005 to 0.0017 for words, characters and the joined score, and by less for meaning. The programs concerned are run again without it. The digests of the files that it repeats are those published until 1 January 2027.",
       "sha256": "25b47678f78cf30db79ebf7a352b45fd03db892cd66cd3d962e800544756b81e",
       "written": "2027-01-01T07:43"
+    },
+    "competing_exemplars_public_trained.json": {
+      "arm": "trained classifiers on the public collections, with a careful search (P4 again)",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_public_trained.py (poems, ci, songshi, news, forum)",
+      "reading": "Settings chosen on the first fold or fifth over a wide range. Joined competition against the rival that is strongest on the development texts: over texts worse in all six tasks with the crowd as it is, and with an even crowd as good in the ci; over authors, crowd as it is, better in the ci, as good in the Tang poems, open in the Song poems, worse in the news and the forum. Largest difference of the competition to the earlier programs 0.0, of the linear SVM 0.0008.",
+      "sha256": "eeca2b83b6aa3908ac78743464e9012dacac7a8c3588770ff60caf2772dfa520",
+      "written": "2027-01-01T07:53"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
