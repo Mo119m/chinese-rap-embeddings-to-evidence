@@ -6,16 +6,19 @@ from pathlib import Path
 from unittest import mock
 
 import numpy as np
+from scipy import sparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+import competing_exemplars_public_trained as public_trained  # noqa: E402
 import competing_exemplars_trained_together_v3 as together  # noqa: E402
 import competing_exemplars_which_crowd as crowd  # noqa: E402
 import trained_on_a_card  # noqa: E402
 from competing_exemplars import reciprocal_ranks  # noqa: E402
 from competing_exemplars_public import EVEN, subtracted  # noqa: E402
 from competing_exemplars_trained_v3 import AIMS, by_aim, fit_svm_on_similarities, ridge_classifier  # noqa: E402
+from competing_exemplars_v3 import cosines  # noqa: E402
 
 
 def unit(X):
@@ -160,6 +163,17 @@ class OneClassifierTests(unittest.TestCase):
             settings, value = best[aim]
             self.assertEqual(value, max(x[aim] for x in found.values()))
             self.assertEqual(found[settings["words"], settings["characters"], settings["meaning"]][aim], value)
+
+
+class OnTheDiskTests(unittest.TestCase):
+    def test_the_similarities_are_the_same(self):
+        X = np.random.default_rng(3).normal(size=(53, 8)).astype(np.float32)
+        with tempfile.TemporaryDirectory() as folder:
+            for i, x in enumerate((X, sparse.csr_matrix(np.where(X > 0.4, X, 0)))):
+                K = public_trained.on_the_disk(x, Path(folder) / f"{i}.npy", rows=20)
+                np.testing.assert_allclose(K, cosines(x), rtol=1e-6)
+                self.assertEqual((K.dtype, K.shape), (np.float32, (53, 53)))
+                K._mmap.close()
 
 
 class RivalsTests(unittest.TestCase):

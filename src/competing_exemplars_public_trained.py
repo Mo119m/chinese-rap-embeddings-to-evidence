@@ -35,6 +35,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from scipy import sparse
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -43,7 +44,7 @@ from competing_exemplars import even_weights, reciprocal_ranks, scores_of_the_kn
 from competing_exemplars_public import EVEN, SPACES, describe, figures, tasks_of  # noqa: E402
 from competing_exemplars_trained_together_v3 import ALL, JOINED, LOW, OURS, RIDGE, SVM, TOGETHER, Rivals, named  # noqa: E402
 from competing_exemplars_trained_v3 import MARGIN, by_aim  # noqa: E402
-from competing_exemplars_v3 import compare, cosines  # noqa: E402
+from competing_exemplars_v3 import compare  # noqa: E402
 from lyrics_as_sung_v3 import digest  # noqa: E402
 from public_corpora import collection  # noqa: E402
 from trained_on_a_card import competition  # noqa: E402
@@ -55,6 +56,17 @@ for _stream in (sys.stdout, sys.stderr):
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_public_trained.json"
 COLLECTIONS = ("poems", "ci", "songshi", "news", "forum")
 MEAN_OVER = {"songs": "texts", "artists": "authors"}
+
+
+def on_the_disk(X, file, rows=2000):
+    """cosines(X) in single precision, calculated in portions and kept on the disk, because three such matrices fill the memory."""
+    X = X.astype(np.float64)
+    K = np.lib.format.open_memmap(file, mode="w+", dtype=np.float32, shape=(X.shape[0], X.shape[0]))
+    for i in range(0, len(K), rows):
+        part = X[i:i + rows] @ X.T
+        K[i:i + rows] = part.toarray() if sparse.issparse(part) else part
+    K.flush()
+    return np.load(file, mmap_mode="r")
 
 
 def ours(rivals, c, s, even):
@@ -79,11 +91,8 @@ def reading(row, low):
 def one_collection(root, name, folder, clock):
     """Task -> block for the JSON."""
     c = collection(root, name)
-    X, K = describe(root, name, c["texts"]), {}
-    for s in SPACES:                                                         # on the disk, because three of them fill the memory
-        np.save(folder / f"{name}_{s}.npy", cosines(X[s]).astype(np.float32))
-        K[s] = np.load(folder / f"{name}_{s}.npy", mmap_mode="r")
-    del X
+    X = describe(root, name, c["texts"])
+    K = {s: on_the_disk(X.pop(s), folder / f"{name}_{s}.npy") for s in SPACES}
     labels, groups, L, sizes = c["labels"], c["groups"], c["label_count"], np.bincount(c["labels"], minlength=c["label_count"])
     clock(f"{name}: {len(labels)} texts by {L} authors")
     blocks = {}
