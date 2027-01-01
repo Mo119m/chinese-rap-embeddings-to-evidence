@@ -573,6 +573,14 @@
       "reading": "N1-N3",
       "sha256": "b433b22d70eb5888e251d2e8323a824de74dc6a7d66b6facf9f7cb504ccaf229",
       "written": "2026-12-31T02:18"
+    },
+    "competing_exemplars_trained_together.json": {
+      "arm": "competing exemplars against trained classifiers, careful search",
+      "completed_in_pipeline": true,
+      "run": "2026-12-31, graphics card, 17 minutes",
+      "reading": "J1 to J3 in the docstring of src/competing_exemplars_trained_together_v3.py: over songs the strongest trained classifier is ahead by 0.009 and the competition is not as good; over artists it is as good as the strongest trained classifier",
+      "sha256": "f2931b80fbdb1605cdbc578826d72c5319d9920dc1cb6a4a2e45728feff28be9",
+      "written": "2026-12-31T18:15"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

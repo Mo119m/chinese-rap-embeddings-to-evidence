@@ -2161,6 +2161,69 @@ Reading. T1, over songs: as good as training (the interval stays above -0.01) in
 
 **The three rows of the fine-tuned encoder are not on equal terms with the rest.** Its vectors were made in September from the text as typed with the artist's name masked, which holds more clues than the lyrics as sung that every other system reads here. This was noticed when the results were read. `src/competing_exemplars_tuned_encoder_v3.py` gives the published and the fine-tuned encoder the same text.
 
+### Training once more, with a search that leaves it every freedom (`competing_exemplars_trained_together.json`)
+
+Two objections were made on 31 December 2026, after the comparison above had been read: one classifier for all descriptions is the usual way; and the three support vector machines whose scores are added had to be all plain or all balanced, with C in steps of ten. Here C runs from 0.01 to 1000 and the ridge from 0.03 to 30 in steps of about three, every description may have its own kind, and the settings of three joined classifiers are chosen together on fold 0. One classifier for all descriptions reads the three vectors side by side, the cosine for meaning with a weight u. Rules J1 to J3 were public before the run (docstring of `src/competing_exemplars_trained_together_v3.py`); they take the place of T1 and T2. Four folds known, the fifth attributed.
+
+| description | system | chosen for | songs (MRR) | R@1 | artists (mean MRR) | fewer than 20 songs | the competition minus this, songs | artists |
+|---|---|---|---|---|---|---|---|---|
+| words | competition |  | 0.5392 | 0.4361 | 0.5262 | 0.4890 |  | |
+| words | linear SVM | songs | 0.5550 | 0.4495 | 0.5015 | 0.3202 | -0.0158 [-0.0209, -0.0105] | +0.0246 [0.0101, 0.0399] |
+| words | ridge classifier, over its length | songs | 0.5497 | 0.4411 | 0.5256 | 0.4557 | -0.0105 [-0.0148, -0.0064] | +0.0006 [-0.0054, 0.0065] |
+| words | linear SVM | artists | 0.5508 | 0.4444 | 0.5000 | 0.3263 | -0.0116 [-0.0169, -0.0061] | +0.0261 [0.0119, 0.0412] |
+| words | ridge classifier, over its length | artists | 0.5497 | 0.4411 | 0.5256 | 0.4557 | -0.0105 [-0.0148, -0.0064] | +0.0006 [-0.0054, 0.0065] |
+| characters | competition |  | 0.5211 | 0.4131 | 0.5047 | 0.4554 |  | |
+| characters | linear SVM | songs | 0.5276 | 0.4175 | 0.4730 | 0.2944 | -0.0066 [-0.0126, -0.0008] | +0.0317 [0.0174, 0.0467] |
+| characters | ridge classifier, over its length | songs | 0.5304 | 0.4193 | 0.5080 | 0.4501 | -0.0093 [-0.0134, -0.0054] | -0.0033 [-0.0086, 0.0015] |
+| characters | linear SVM | artists | 0.5196 | 0.4112 | 0.4687 | 0.3040 | +0.0015 [-0.0040, 0.0070] | +0.0360 [0.0223, 0.0504] |
+| characters | ridge classifier, over its length | artists | 0.5277 | 0.4215 | 0.5097 | 0.4648 | -0.0066 [-0.0104, -0.0030] | -0.0049 [-0.0097, -0.0003] |
+| meaning | competition |  | 0.2933 | 0.1954 | 0.2916 | 0.2913 |  | |
+| meaning | linear SVM | songs | 0.2950 | 0.1955 | 0.2721 | 0.1941 | -0.0017 [-0.0073, 0.0039] | +0.0195 [0.0088, 0.0302] |
+| meaning | ridge classifier, over its length | songs | 0.3007 | 0.2019 | 0.2897 | 0.2595 | -0.0073 [-0.0114, -0.0031] | +0.0019 [-0.0040, 0.0077] |
+| meaning | linear SVM | artists | 0.2950 | 0.1955 | 0.2721 | 0.1941 | -0.0017 [-0.0073, 0.0039] | +0.0195 [0.0088, 0.0302] |
+| meaning | ridge classifier, over its length | artists | 0.2921 | 0.1981 | 0.2849 | 0.2696 | +0.0012 [-0.0028, 0.0050] | +0.0067 [0.0019, 0.0114] |
+| all descriptions | competition, joined |  | 0.5673 | 0.4592 | 0.5509 | 0.4954 |  | |
+| all descriptions | competition, one matrix |  | 0.5569 | 0.4500 | 0.5410 | 0.4914 | +0.0104 [0.0070, 0.0141] | +0.0098 [0.0061, 0.0134] |
+| all descriptions | linear SVM, joined | songs | 0.5730 | 0.4671 | 0.5271 | 0.3756 | -0.0056 [-0.0106, -0.0008] | +0.0237 [0.0122, 0.0356] |
+| all descriptions | linear SVM, one for all descriptions | songs | 0.5767 | 0.4691 | 0.5194 | 0.3273 | -0.0093 [-0.0149, -0.0036] | +0.0315 [0.0168, 0.0477] |
+| all descriptions | ridge classifier, over its length, joined | songs | 0.5736 | 0.4648 | 0.5525 | 0.4951 | -0.0063 [-0.0098, -0.0027] | -0.0017 [-0.0061, 0.0029] |
+| all descriptions | ridge classifier, over its length, one for all descriptions | songs | 0.5777 | 0.4681 | 0.5533 | 0.4860 | -0.0103 [-0.0154, -0.0052] | -0.0024 [-0.0087, 0.0036] |
+| all descriptions | linear SVM, joined | artists | 0.5733 | 0.4666 | 0.5267 | 0.3747 | -0.0060 [-0.0113, -0.0006] | +0.0241 [0.0123, 0.0359] |
+| all descriptions | linear SVM, one for all descriptions | artists | 0.5767 | 0.4691 | 0.5194 | 0.3273 | -0.0093 [-0.0149, -0.0036] | +0.0315 [0.0168, 0.0477] |
+| all descriptions | ridge classifier, over its length, joined | artists | 0.5736 | 0.4648 | 0.5525 | 0.4951 | -0.0063 [-0.0098, -0.0027] | -0.0017 [-0.0061, 0.0029] |
+| all descriptions | ridge classifier, over its length, one for all descriptions | artists | 0.5777 | 0.4681 | 0.5533 | 0.4860 | -0.0103 [-0.0154, -0.0052] | -0.0024 [-0.0087, 0.0036] |
+
+Settings, chosen on fold 0:
+
+| classifier | on | chosen for | settings | MRR on the development texts |
+|---|---|---|---|---|
+| linear SVM | words | songs | C 3, balanced | 0.5572 |
+| linear SVM | words | artists | C 10, balanced | 0.5307 |
+| linear SVM | characters | songs | C 10, balanced | 0.5243 |
+| linear SVM | characters | artists | C 10, plain | 0.4995 |
+| linear SVM | meaning | songs | C 1, plain | 0.3170 |
+| linear SVM | meaning | artists | C 1, plain | 0.2946 |
+| linear SVM | one for all descriptions | songs | u 0.1, C 3, balanced | 0.5817 |
+| linear SVM | one for all descriptions | artists | u 0.1, C 3, balanced | 0.5525 |
+| linear SVM | joined | songs | words: C 10, balanced; characters: C 3, plain; meaning: C 30, plain | 0.5762 |
+| linear SVM | joined | artists | words: C 10, balanced; characters: C 10, balanced; meaning: C 100, plain | 0.5550 |
+| ridge classifier, over its length | words | songs | ridge 3, none | 0.5436 |
+| ridge classifier, over its length | words | artists | ridge 3, none | 0.5378 |
+| ridge classifier, over its length | characters | songs | ridge 1, against the rest | 0.5228 |
+| ridge classifier, over its length | characters | artists | ridge 0.3, none | 0.5218 |
+| ridge classifier, over its length | meaning | songs | ridge 3, none | 0.3087 |
+| ridge classifier, over its length | meaning | artists | ridge 0.3, none | 0.3025 |
+| ridge classifier, over its length | one for all descriptions | songs | u 0.3, ridge 1, against the rest | 0.5760 |
+| ridge classifier, over its length | one for all descriptions | artists | u 0.3, ridge 1, against the rest | 0.5679 |
+| ridge classifier, over its length | joined | songs | words: ridge 1, per artist; characters: ridge 0.3, none; meaning: ridge 3, against the rest | 0.5745 |
+| ridge classifier, over its length | joined | artists | words: ridge 1, per artist; characters: ridge 0.3, none; meaning: ridge 3, against the rest | 0.5732 |
+
+At an end of the range that was tried: none.
+
+Reading. J3, words, mean over songs: the best trained system on fold 0 is linear SVM; the competition is as good (the interval stays above -0.01): no; better: no. J3, words, mean over artists: the best trained system on fold 0 is ridge classifier, over its length; the competition is as good (the interval stays above -0.01): yes; better: no. J3, characters, mean over songs: the best trained system on fold 0 is linear SVM; the competition is as good (the interval stays above -0.01): no; better: no. J3, characters, mean over artists: the best trained system on fold 0 is ridge classifier, over its length; the competition is as good (the interval stays above -0.01): yes; better: no. J3, meaning, mean over songs: the best trained system on fold 0 is linear SVM; the competition is as good (the interval stays above -0.01): yes; better: no. J3, meaning, mean over artists: the best trained system on fold 0 is ridge classifier, over its length; the competition is as good (the interval stays above -0.01): yes; better: yes. J1, all descriptions, mean over songs: the best trained system on fold 0 is linear SVM, one for all descriptions; the competition is as good (the interval stays above -0.01): no; better: no. J1, all descriptions, mean over artists: the best trained system on fold 0 is ridge classifier, over its length, joined; the competition is as good (the interval stays above -0.01): yes; better: no. J2, one classifier for all against three joined: linear SVM, mean over songs: not separated; ridge classifier, over its length, mean over songs: not separated; linear SVM, mean over artists: worse; ridge classifier, over its length, mean over artists: not separated.
+
+The fits were calculated on a graphics card (`src/trained_on_a_card.py`). Largest difference to the figures of the earlier program where both calculated the same: competition 0.0000, support vector machines 0.0004, ridge classifiers 0.0001.
+
 ### A fine-tuned encoder on equal terms (`competing_exemplars_tuned_encoder.json`)
 
 BGE-M3 as published and as fine-tuned on this collection in September (one adapter per fold), both reading the same text; four folds known, the fifth attributed, 5,788 songs of folds 1-4 (MRR).
