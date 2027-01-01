@@ -7,6 +7,11 @@ fit_svm_on_similarities in src/competing_exemplars_trained_v3.py finds, `ridge_c
 ridge_classifier there, and `competition` those of scores_of_the_known in src/competing_exemplars.py.
 tests/test_trained_on_a_card.py compares them with these functions and with LIBLINEAR.
 
+`support_vector_machines_on_vectors` finds the same minimum from the vectors of the texts instead of their similarities. It is for a
+description with fewer numbers per text than there are texts, such as an embedding of 1,024 numbers for 13,000 texts. There the
+equations between texts are badly conditioned when errors are expensive, and the other function can stop without an answer; the
+equations between the numbers of a vector are few and well conditioned.
+
 Directions are looked for in single precision. Whether an answer is right is decided in double precision.
 """
 
@@ -102,6 +107,22 @@ def solve_inside(G, inside, ridge, s, x, exactness):
     raise SystemExit("support vector machines: a linear system was not solved")
 
 
+def lowest(S, cost, f, fd, one, two):
+    """How far to go from the scores f along fd until the loss is lowest; half the squared length of the weights changes by one * t + two * t ** 2 / 2."""
+    import torch
+
+    def slope(t):                                                           # of the loss: increasing, zero at its minimum
+        return one + t * two - 2.0 * (cost * S * fd * torch.clamp(1.0 - S * (f + t * fd), min=0.0)).sum(0)
+    low, high = torch.zeros_like(one), torch.ones_like(one)
+    while bool((short := slope(high) < 0).any()) and float(high.max()) < 1e6:
+        high = torch.where(short, 2 * high, high)
+    for _ in range(50):
+        middle = (low + high) / 2
+        short = slope(middle) < 0
+        low, high = torch.where(short, middle, low), torch.where(short, high, middle)
+    return high
+
+
 def support_vector_machines(K, y, w, label_count, C, balanced, start=None, rounds=200):
     """fit_svm_on_similarities, the same arguments and answers; `start`: dual coefficients of a fit with a similar C, to begin with.
     K may be given as `Similarities`, so that several fits use one copy on the card.
@@ -132,18 +153,7 @@ def support_vector_machines(K, y, w, label_count, C, balanced, start=None, round
             x[:, near], fx[:, near] = xn, fn
             solved[near] = (((S[:, near] * fn < 1.0) == I[:, near]) | ((S[:, near] * fn - 1.0).abs() < 1e-7)).all(0)
         d, fd = x - a, fx - f
-        one, two = (a * fd).sum(0), (d * fd).sum(0)
-
-        def slope(t):                                                       # of the loss along d: increasing, zero at its minimum
-            return one + t * two - 2.0 * (cost * S * fd * torch.clamp(1.0 - S * (f + t * fd), min=0.0)).sum(0)
-        low, high = torch.zeros(len(todo), **double), torch.ones(len(todo), **double)
-        while bool((short := slope(high) < 0).any()) and float(high.max()) < 1e6:
-            high = torch.where(short, 2 * high, high)
-        for _ in range(50):
-            middle = (low + high) / 2
-            short = slope(middle) < 0
-            low, high = torch.where(short, middle, low), torch.where(short, high, middle)
-        t = torch.where(solved, 1.0, high)
+        t = torch.where(solved, 1.0, lowest(S, cost, f, fd, (a * fd).sum(0), (d * fd).sum(0)))
         A[:, todo], F[:, todo] = a + t * d, f + t * fd
         inside[:, todo] = S * F[:, todo] < 1.0
         todo = todo[~solved]
@@ -151,6 +161,104 @@ def support_vector_machines(K, y, w, label_count, C, balanced, start=None, round
             constant = A.sum(0)
             length = torch.sqrt(torch.clamp((A * F).sum(0) - constant ** 2, min=1e-24))
             return A.cpu().numpy(), np.where(mass > 0, constant.cpu().numpy(), -np.inf), length.cpu().numpy()
+    raise SystemExit(f"support vector machines, C {C:g}: {len(todo)} authors not solved in {rounds} rounds")
+
+
+class Vectors:
+    """The vectors X of the known texts, each with a one behind it, the constant of the classifiers.
+
+    Kept in coordinates in which they are as good as uncorrelated, Y = X R^-1 with R'R = X'X; weights u there are R^-1 u here, and half their
+    squared length is u'Lu / 2 with L = R^-T R^-1. So the direction that all texts share does not drown the others in single precision."""
+
+    def __init__(self, X):
+        import torch
+        X = up(X)
+        X = torch.cat([X, torch.ones((len(X), 1), dtype=X.dtype, device=X.device)], 1)
+        square, one = X.T @ X, torch.eye(X.shape[1], dtype=X.dtype, device=X.device)
+        R = torch.linalg.cholesky(square + 1e-9 * square.diagonal().mean() * one, upper=True)
+        self.back = torch.linalg.solve_triangular(R, one, upper=True)
+        self.exact, self.length = X @ self.back, self.back.T @ self.back
+        self.quick = self.exact.float()
+
+
+def weights_inside(X, inside, cost, s, u, portion=8, steps=300, goal=1e-8):
+    """The weights with (L + 2 Y'cY) u = 2 Y'cs over the texts inside each author's margin; the u that is given is the first guess.
+
+    Conjugate gradients in double precision, led by a Cholesky factor in single precision. They end when the error, measured in the norm
+    of the matrix, is below `goal`; then no score is wrong by more than 1.5 times as much, because the vectors have length one."""
+    import torch
+    out = u.clone()
+    for i in range(0, u.shape[1], portion):
+        at = slice(i, i + portion)
+        c = torch.where(inside[:, at], 2.0 * cost[:, at], 0.0)
+
+        def times(x):
+            return X.length @ x + X.exact.T @ (c * (X.exact @ x))
+        part = X.quick[None] * torch.sqrt(c).float().T[:, :, None]
+        H = part.transpose(1, 2) @ part + X.length.float()
+        del part
+        mean = H.diagonal(dim1=1, dim2=2).mean(1, keepdim=True)
+        for more in (1e-7, 1e-6, 1e-5, 1e-4, 1e-3):                          # a larger addition costs steps, not exactness
+            H.diagonal(dim1=1, dim2=2).add_(more * mean)
+            lead, failed = torch.linalg.cholesky_ex(H)
+            if not bool(failed.any()):
+                break
+        else:
+            raise SystemExit("support vector machines: no factor in single precision")
+        del H
+
+        def led(r):
+            return torch.cholesky_solve(r.T.float()[:, :, None], lead)[:, :, 0].T.double()
+        x = out[:, at].clone()
+        r = X.exact.T @ (c * s[:, at]) - times(x)
+        z = led(r)
+        p, old = z.clone(), (r * z).sum(0)
+        for _ in range(steps):
+            if float(old.max()) < goal ** 2:
+                break
+            q = times(p)
+            far = torch.where(old < goal ** 2, 0.0, old / torch.clamp((p * q).sum(0), min=1e-300))
+            x += far * p
+            r -= far * q
+            z = led(r)
+            new = (r * z).sum(0)
+            p = z + new / torch.clamp(old, min=1e-300) * p
+            old = new
+        else:
+            raise SystemExit(f"support vector machines: a linear system was not solved, {float(old.max()) ** 0.5:.1e}")
+        out[:, at] = x
+    return out
+
+
+def support_vector_machines_on_vectors(X, y, w, label_count, C, balanced, start=None, rounds=200):
+    """The classifiers of `support_vector_machines` from the vectors of the known texts: weights (numbers x authors), constants, lengths of the
+    weights, and what the next fit with a similar C can `start` from. X may be given as `Vectors`. Scores: new vectors @ weights + constants.
+
+    The same finite Newton method, with the same end: the texts found inside the margin after an exact solution are those that were guessed."""
+    import torch
+    mass, total = np.bincount(y, weights=w, minlength=label_count), w.sum()
+    s = np.where(y[:, None] == np.arange(label_count), 1.0, -1.0)
+    c = C * np.repeat(w[:, None], label_count, 1)
+    if balanced:
+        c *= np.where(s > 0, total / (2 * np.maximum(mass, 1e-12)), total / (2 * (total - mass)))
+    X, s, c = X if isinstance(X, Vectors) else Vectors(X), up(s), up(c)
+    U = torch.zeros((X.exact.shape[1], label_count), dtype=torch.float64, device=s.device) if start is None else up(start).clone()
+    F = X.exact @ U
+    inside = s * F < 1.0
+    todo = torch.from_numpy(np.flatnonzero(mass > 0)).to(s.device)
+    for _ in range(rounds):
+        S, cost, I, u, f = s[:, todo], c[:, todo], inside[:, todo], U[:, todo], F[:, todo]
+        best = weights_inside(X, I, cost, S, u)
+        fb = X.exact @ best
+        solved = (((S * fb < 1.0) == I) | ((S * fb - 1.0).abs() < 1e-7)).all(0)
+        d, fd = best - u, fb - f
+        t = torch.where(solved, 1.0, lowest(S, cost, f, fd, (u * (X.length @ d)).sum(0), (d * (X.length @ d)).sum(0)))
+        U[:, todo], F[:, todo] = u + t * d, f + t * fd
+        inside[:, todo] = S * F[:, todo] < 1.0
+        todo = todo[~solved]
+        if not len(todo):
+            V = (X.back @ U).cpu().numpy()
+            return V[:-1], np.where(mass > 0, V[-1], -np.inf), np.linalg.norm(V[:-1], axis=0), U.cpu().numpy()
     raise SystemExit(f"support vector machines, C {C:g}: {len(todo)} authors not solved in {rounds} rounds")
 
 

@@ -25,6 +25,10 @@ Read for the crowd as it is and for the even crowd. The earlier numbers stay on 
 
 The largest difference to the numbers of the two programs, where the same thing was calculated, is written beside the results.
 
+The first start ended on the Tang poems, before any result was written: with the largest C and balanced weights the equations between
+texts were too badly conditioned for the embedding. Its support vector machines are now found from the vectors of the texts, the same
+classifiers by another way (src/trained_on_a_card.py). The rules are unchanged.
+
     python src/competing_exemplars_public_trained.py --root <folder of the archives>
 """
 
@@ -95,6 +99,7 @@ def one_collection(root, name, folder, clock):
     """Task -> block for the JSON."""
     c = collection(root, name)
     X = describe(root, name, c["texts"])
+    vectors = {"meaning": X["meaning"].toarray() if sparse.issparse(X["meaning"]) else np.asarray(X["meaning"])}
     K = {s: on_the_disk(X.pop(s), folder / f"{name}_{s}.npy") for s in SPACES}
     labels, groups, L, sizes = c["labels"], c["groups"], c["label_count"], np.bincount(c["labels"], minlength=c["label_count"])
     clock(f"{name}: {len(labels)} texts by {L} authors")
@@ -103,7 +108,7 @@ def one_collection(root, name, folder, clock):
         rounds = [(np.arange(len(queries)), np.flatnonzero(support))] if "use" in c else [
             (np.flatnonzero(c["fold"] == k), np.flatnonzero(c["fold"] != k)) for k in range(5)]
         rivals = Rivals(K, labels, c["weights"], L, queries, rounds, develop[rounds[0][0]], folder, f"{name}_{digest(c['texts'])[:8]}",
-                        lambda what: clock(f"{name}{task}: {what}"), TRIED)
+                        lambda what: clock(f"{name}{task}: {what}"), TRIED, vectors)
         scores = {}
         for system, even in ((OURS, False), (EVEN, True)):
             scores[system] = {s: ours(rivals, c, s, even) for s in SPACES}

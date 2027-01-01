@@ -10,7 +10,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from competing_exemplars import even_weights, scores_of_the_known  # noqa: E402
 from competing_exemplars_trained_v3 import fit_svm_on_similarities, ridge_classifier  # noqa: E402
-from trained_on_a_card import card, competition, ridge_classifiers, support_vector_machines  # noqa: E402
+from trained_on_a_card import card, competition, ridge_classifiers, support_vector_machines, support_vector_machines_on_vectors  # noqa: E402
 
 
 def invented(seed=1, n=260, asked=40, authors=9, common=1.0):
@@ -60,6 +60,48 @@ def test_the_same_as_liblinear():
         m = LinearSVC(dual=False, tol=1e-10, C=10.0, max_iter=100000).fit(X[known], y[known] == l, sample_weight=w[known])
         np.testing.assert_allclose(score[:, l], m.decision_function(X[asked]), atol=1e-4)
     assert np.isneginf(score[:, L - 1]).all()
+
+
+def test_from_the_vectors_the_same():
+    for common in (0.2, 3.0):
+        X, y, w, L, known, asked = invented(seed=6, n=700, common=common)
+        X = X[:, :60] / np.linalg.norm(X[:, :60], axis=1, keepdims=True)     # many more texts than numbers per text, as with an embedding
+        K, begun = X @ X.T, None
+        for balanced in (False, True):
+            for C in (0.01, 1.0, 30.0, 1000.0):
+                A, b, length = fit_svm_on_similarities(K[np.ix_(known, known)], y[known], w[known], L, C, balanced)
+                V, b2, length2, _ = support_vector_machines_on_vectors(X[known], y[known], w[known], L, C, balanced)
+                close(K[np.ix_(asked, known)] @ A + b, X[asked] @ V + b2, 1e-6)
+                np.testing.assert_allclose(length[:-1], length2[:-1], rtol=1e-6)
+                V, b2, _, begun = support_vector_machines_on_vectors(X[known], y[known], w[known], L, C, balanced, start=begun)
+                close(K[np.ix_(asked, known)] @ A + b, X[asked] @ V + b2, 1e-6)
+
+
+def test_from_the_vectors_the_same_as_liblinear():
+    from sklearn.svm import LinearSVC
+    X, y, w, L, known, asked = invented(seed=7, n=700)
+    X = X[:, :60] / np.linalg.norm(X[:, :60], axis=1, keepdims=True)
+    V, b, _, _ = support_vector_machines_on_vectors(X[known], y[known], w[known], L, 10.0, False)
+    for l in range(L - 1):
+        m = LinearSVC(dual=False, tol=1e-10, C=10.0, max_iter=100000).fit(X[known], y[known] == l, sample_weight=w[known])
+        np.testing.assert_allclose(X[asked] @ V[:, l] + b[l], m.decision_function(X[asked]), atol=1e-4)
+    assert np.isneginf(b[L - 1])
+
+
+def test_the_search_finds_the_same_either_way():
+    import tempfile
+    from competing_exemplars_trained_together_v3 import RIDGE, SVM, Rivals
+    X, y, w, L, known, asked = invented(seed=8, n=600)
+    short = X[:, :50] / np.linalg.norm(X[:, :50], axis=1, keepdims=True)
+    K, queries = {"words": X @ X.T, "meaning": short @ short.T}, np.r_[asked, known[:30]]
+    rounds = [(np.arange(len(asked)), known), (len(asked) + np.arange(30), np.r_[known[30:], asked])]
+    with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+        a, b = (Rivals(K, y, w, L, queries, rounds, np.ones(len(asked), bool), Path(folder), "x", print, vectors=v)
+                for folder, v in ((one, None), (two, {"meaning": short})))
+        for r in (0, 1):
+            for system, x, setting in ((SVM, "meaning", (3.0, "balanced")), (SVM, "words", (3.0, "balanced")), (SVM, "meaning", (30.0, "balanced")),
+                                       (RIDGE, "meaning", (1.0, "none")), (SVM, "meaning", (1.0, "plain"))):
+                close(a.scores(system, x, setting, r), b.scores(system, x, setting, r), 1e-3)     # similarities are kept in single precision
 
 
 def test_ridge_classifiers_are_the_same():

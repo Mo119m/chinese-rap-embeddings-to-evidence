@@ -72,7 +72,7 @@ from competing_exemplars_trained_v3 import AIMS, BALANCES, MARGIN, RIDGES, by_ai
 from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, cache_key, compare, load_spaces, summary  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import FOLDS  # noqa: E402
-from trained_on_a_card import Similarities, ridge_classifiers, support_vector_machines  # noqa: E402
+from trained_on_a_card import Similarities, Vectors, ridge_classifiers, support_vector_machines, support_vector_machines_on_vectors  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -164,9 +164,11 @@ class Rivals:
 
     K: description -> similarities of all texts. `queries`: the texts to attribute. rounds: [(places in `queries`, known texts)]. The
     development texts are in the first round; `develop` marks them among its places. `name` stands for the texts and their features; the kept
-    fits are found by it and by who wrote what and who is known when. settings: what is tried, SETTINGS unless told otherwise."""
+    fits are found by it and by who wrote what and who is known when. settings: what is tried, SETTINGS unless told otherwise. vectors:
+    description -> vectors of all texts, for a description with fewer numbers per text than known texts; its support vector machines
+    are then found from these vectors, which is the same minimum (src/trained_on_a_card.py)."""
 
-    def __init__(self, K, labels, weights, label_count, queries, rounds, develop, folder, name, clock, settings=None):
+    def __init__(self, K, labels, weights, label_count, queries, rounds, develop, folder, name, clock, settings=None, vectors=None):
         self.K, self.labels, self.weights, self.label_count, self.queries, self.rounds = K, labels, weights, label_count, queries, rounds
         who = hashlib.sha256()
         for x in (labels, weights, queries, develop, *itertools.chain(*rounds)):
@@ -174,7 +176,7 @@ class Rivals:
         self.develop, self.folder, self.name, self.clock = develop, folder, f"{name}_{who.hexdigest()[:8]}", clock
         self.truth = labels[queries[rounds[0][0]]][develop]
         self.at, self.on_card, self.last = None, None, (None, None)
-        self.settings = settings or SETTINGS
+        self.settings, self.vectors = settings or SETTINGS, vectors or {}
         folder.mkdir(exist_ok=True)
 
     def blocks(self, x, r):
@@ -191,6 +193,17 @@ class Rivals:
     def scores(self, system, x, setting, r):
         """Scores of the texts of round r for all authors."""
         def fit():
+            if system == SVM and isinstance(x, str) and x in self.vectors:
+                at, known = self.rounds[r]
+                if self.at is None or self.at[0] != ("vectors", x, r):
+                    self.at, self.on_card = None, None
+                    self.at, self.on_card = (("vectors", x, r),), Vectors(self.vectors[x][known])
+                C, kind = setting
+                V, constants, _, here = support_vector_machines_on_vectors(
+                    self.on_card, self.labels[known], self.weights[known], self.label_count, C, kind == "balanced",
+                    start=self.last[1] if self.last[0] == (x, r, kind) else None)
+                self.last = (x, r, kind), here
+                return self.vectors[x][self.queries[at]].astype(np.float64) @ V + constants
             (k, new), known = self.blocks(x, r), self.rounds[r][1]
             y, w = self.labels[known], self.weights[known]
             if system == RIDGE:
