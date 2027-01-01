@@ -144,6 +144,7 @@
     "Reproducibility/src/competing_exemplars_limits.py": "src/competing_exemplars_limits.py",
     "Reproducibility/src/competing_exemplars_misattribution.py": "src/competing_exemplars_misattribution.py",
     "Reproducibility/src/competing_exemplars_models_v3.py": "src/competing_exemplars_models_v3.py",
+    "Reproducibility/src/competing_exemplars_next_poets.py": "src/competing_exemplars_next_poets.py",
     "Reproducibility/src/competing_exemplars_public.py": "src/competing_exemplars_public.py",
     "Reproducibility/src/competing_exemplars_public_trained.py": "src/competing_exemplars_public_trained.py",
     "Reproducibility/src/competing_exemplars_robustness_v3.py": "src/competing_exemplars_robustness_v3.py",
