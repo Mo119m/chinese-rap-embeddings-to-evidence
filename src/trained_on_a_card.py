@@ -15,9 +15,17 @@ from __future__ import annotations
 import numpy as np
 
 
+SHARE_OF_THE_CARD = 0.7                                                      # more is never taken
+
+
 def card():
+    """Windows lends a program main memory when the card is full, and everything becomes many times slower. With a limit PyTorch clears away
+    what it keeps for later use instead."""
     import torch
-    return "cuda" if torch.cuda.is_available() else "cpu"
+    if not torch.cuda.is_available():
+        return "cpu"
+    torch.cuda.set_per_process_memory_fraction(SHARE_OF_THE_CARD)
+    return "cuda"
 
 
 def up(x):
