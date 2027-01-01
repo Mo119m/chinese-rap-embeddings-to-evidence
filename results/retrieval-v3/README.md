@@ -2159,6 +2159,8 @@ The competition minus the trained classifier that is strongest on fold 0. Last c
 
 Reading. T1, over songs: as good as training (the interval stays above -0.01) in meaning, joined; better: nowhere. T2, over artists: as good in words, characters, meaning, joined; better: meaning. T3: a small trained reader on top of 19 summaries of the similarities changes the joined MRR by +0.0058 [0.0013, 0.0104] over songs and -0.0057 [-0.0127, 0.0015] over artists, so by the rule names are not shown to add anything on top. It weighs the size of a catalogue; for artists with fewer than 20 songs it falls from 0.5342 to 0.4869.
 
+**In the wider search of the next section the joined score is no longer as good as training over songs.** Rules J1 and J3 there take the place of T1 and T2.
+
 **The three rows of the fine-tuned encoder are not on equal terms with the rest.** Its vectors were made in September from the text as typed with the artist's name masked, which holds more clues than the lyrics as sung that every other system reads here. This was noticed when the results were read. `src/competing_exemplars_tuned_encoder_v3.py` gives the published and the fine-tuned encoder the same text.
 
 ### Training once more, with a search that leaves it every freedom (`competing_exemplars_trained_together.json`)
@@ -2487,6 +2489,51 @@ Trained classifiers on the poems, the same texts known to all (F5):
 | songshi | support vector machine | words | 0.5340 | -0.0392 [-0.0444, -0.0343] | 0.1931 | +0.0372 [0.0238, 0.0520] |
 | songshi | support vector machine | characters | 0.6375 | -0.0067 [-0.0114, -0.0026] | 0.2459 | +0.0447 [0.0308, 0.0606] |
 | songshi | support vector machine | words + characters | 0.6284 | -0.0115 [-0.0159, -0.0072] | 0.2430 | +0.0424 [0.0282, 0.0572] |
+
+### Why the median? (`competing_exemplars_limits.json`)
+
+No test: written after the even crowd had been fixed and published, and nothing was changed because of it. MRR over texts, in brackets the mean over authors; for the members in brackets the MRR of authors known from 160 posts. Poems and ci: four folds known, the fifth attributed. What the texts are worth: a text by an author with m texts counts 1 / (1 + (m - 1) r), the weight that the account suggests.
+
+| space | crowd | Tang poems | ci | Song poems | forum members |
+|---|---|---|---|---|---|
+| words | no limit | 0.2812 (0.1847) | 0.2726 (0.1999) | 0.3642 (0.2210) | 0.8182 (0.9556) |
+| words | first quartile | 0.4185 (0.1990) | 0.3782 (0.2174) | 0.4969 (0.2238) | 0.7643 (0.9677) |
+| words | median | 0.4151 (0.1999) | 0.3716 (0.2171) | 0.4948 (0.2303) | 0.7946 (0.9734) |
+| words | mean | 0.3863 (0.1960) | 0.3450 (0.2126) | 0.4650 (0.2291) | 0.8065 (0.9736) |
+| words | third quartile | 0.3865 (0.1961) | 0.3363 (0.2110) | 0.4668 (0.2294) | 0.8131 (0.9712) |
+| words | every author the same | 0.4289 (0.1967) | 0.3826 (0.2092) | 0.5107 (0.2253) | 0.7430 (0.9756) |
+| words | cut to the median at random | 0.4160 (0.1960) | 0.3729 (0.2135) | 0.4935 (0.2214) | 0.7754 (0.9673) |
+| words | own texts stand aside | 0.3188 (0.1893) | 0.2915 (0.2027) | 0.4084 (0.2261) | 0.7899 (0.9621) |
+| words | what the texts are worth | 0.3564 (0.1951) | 0.3072 (0.2078) | 0.4202 (0.2290) | 0.7915 (0.9688) |
+| characters | no limit | 0.4861 (0.2761) | 0.4285 (0.2880) | 0.5741 (0.3235) | 0.7863 (0.9371) |
+| characters | first quartile | 0.5636 (0.2543) | 0.5002 (0.2748) | 0.6217 (0.2754) | 0.7533 (0.9512) |
+| characters | median | 0.5665 (0.2607) | 0.4987 (0.2804) | 0.6308 (0.2905) | 0.7737 (0.9578) |
+| characters | mean | 0.5521 (0.2716) | 0.4805 (0.2835) | 0.6251 (0.3071) | 0.7812 (0.9580) |
+| characters | third quartile | 0.5520 (0.2714) | 0.4751 (0.2848) | 0.6254 (0.3058) | 0.7843 (0.9532) |
+| characters | every author the same | 0.5705 (0.2509) | 0.5047 (0.2692) | 0.6346 (0.2774) | 0.7341 (0.9597) |
+| characters | cut to the median at random | 0.5620 (0.2534) | 0.4967 (0.2707) | 0.6230 (0.2765) | 0.7624 (0.9515) |
+| characters | own texts stand aside | 0.5104 (0.2757) | 0.4407 (0.2860) | 0.6021 (0.3192) | 0.7573 (0.9470) |
+| characters | what the texts are worth | 0.5414 (0.2786) | 0.4608 (0.2883) | 0.6175 (0.3197) | 0.7656 (0.9514) |
+| meaning | no limit | 0.2482 (0.1698) | 0.2340 (0.1794) | 0.2723 (0.2021) | 0.6891 (0.8251) |
+| meaning | first quartile | 0.2769 (0.1714) | 0.2567 (0.1842) | 0.2969 (0.2052) | 0.6730 (0.8394) |
+| meaning | median | 0.2760 (0.1719) | 0.2540 (0.1832) | 0.2969 (0.2037) | 0.6828 (0.8471) |
+| meaning | mean | 0.2698 (0.1720) | 0.2486 (0.1827) | 0.2912 (0.2035) | 0.6863 (0.8441) |
+| meaning | third quartile | 0.2699 (0.1721) | 0.2476 (0.1825) | 0.2917 (0.2041) | 0.6877 (0.8411) |
+| meaning | every author the same | 0.2772 (0.1679) | 0.2548 (0.1813) | 0.3018 (0.1969) | 0.6650 (0.8546) |
+| meaning | cut to the median at random | 0.2726 (0.1704) | 0.2517 (0.1816) | 0.2915 (0.2020) | 0.6772 (0.8427) |
+| meaning | own texts stand aside | 0.2717 (0.1700) | 0.2452 (0.1792) | 0.2995 (0.2016) | 0.6695 (0.8529) |
+| meaning | what the texts are worth | 0.2756 (0.1731) | 0.2521 (0.1837) | 0.2934 (0.2059) | 0.6739 (0.8324) |
+| joined | no limit | 0.4776 (0.2774) | 0.4424 (0.3069) | 0.5616 (0.3285) | 0.8262 (0.9600) |
+| joined | first quartile | 0.5484 (0.2615) | 0.4973 (0.2867) | 0.6128 (0.2904) | 0.7770 (0.9636) |
+| joined | median | 0.5505 (0.2673) | 0.4982 (0.2921) | 0.6204 (0.3035) | 0.8022 (0.9701) |
+| joined | mean | 0.5389 (0.2743) | 0.4856 (0.2994) | 0.6154 (0.3162) | 0.8138 (0.9704) |
+| joined | third quartile | 0.5390 (0.2743) | 0.4816 (0.3007) | 0.6159 (0.3155) | 0.8210 (0.9703) |
+| joined | every author the same | 0.5551 (0.2563) | 0.5031 (0.2829) | 0.6262 (0.2911) | 0.7645 (0.9718) |
+| joined | cut to the median at random | 0.5473 (0.2594) | 0.4954 (0.2850) | 0.6149 (0.2937) | 0.7911 (0.9649) |
+| joined | own texts stand aside | 0.5007 (0.2760) | 0.4528 (0.3033) | 0.5905 (0.3271) | 0.7963 (0.9665) |
+| joined | what the texts are worth | 0.5277 (0.2807) | 0.4703 (0.3070) | 0.6032 (0.3264) | 0.7953 (0.9669) |
+
+What it shows, for the joined score of the three collections of poems (Tang / ci / Song; change against no limit). Every limit is a gain over poems and a loss over poets. At the median it is +0.073 / +0.056 / +0.059 over poems and -0.010 / -0.015 / -0.025 over poets. A looser one gains less and costs less (the mean: +0.061 / +0.043 / +0.054 and -0.003 / -0.008 / -0.012); a tighter one, the first quartile, gains no more and costs more (+0.071 / +0.055 / +0.051 and -0.016 / -0.020 / -0.038); every author the same gains a little more and costs more (+0.078 / +0.061 / +0.065 and -0.021 / -0.024 / -0.037). The median is thus a middle way and the best in neither mean. Leaving texts out at random is a little worse than giving them less weight. Under two rules all wrong authors should scatter alike by the account: an author's own texts stand aside (+0.023 / +0.010 / +0.029 over poems, -0.001 / -0.004 / -0.001 over poets), and every text counts for what it is worth (+0.050 / +0.028 / +0.042 and +0.003 / +0.000 / -0.002). They give back a part of what the median gives and take less from poets with few poems (five to nine poems: no limit 0.174 / 0.189 / 0.144, own texts aside 0.166 / 0.178 / 0.141, worth 0.163 / 0.176 / 0.137, median 0.136 / 0.139 / 0.111). The competition of an author's own texts is thus one reason why prolific poets lose with the crowd as it is, but not the only thing that the limit at the median changes. For the forum members every rule costs something, and the limits cost the more the tighter they are.
 
 ### Everyday remedies, and whether settings travel (`competing_exemplars_simple_rules.json`)
 

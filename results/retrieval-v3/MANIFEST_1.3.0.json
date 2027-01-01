@@ -581,6 +581,14 @@
       "reading": "J1 to J3 in the docstring of src/competing_exemplars_trained_together_v3.py: over songs the strongest trained classifier is ahead by 0.009 and the competition is not as good; over artists it is as good as the strongest trained classifier",
       "sha256": "f2931b80fbdb1605cdbc578826d72c5319d9920dc1cb6a4a2e45728feff28be9",
       "written": "2026-12-31T18:15"
+    },
+    "competing_exemplars_limits.json": {
+      "arm": "other limits",
+      "completed_in_pipeline": true,
+      "run": "second run; the crowd holds known texts only",
+      "reading": "no rule: made after the even crowd had been fixed",
+      "sha256": "79da11f15c0601c91b759cf303b3450a2d46f168c83d5cd383e756c4e845a22d",
+      "written": "2026-12-31T18:51"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

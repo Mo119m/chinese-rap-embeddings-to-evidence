@@ -1,0 +1,3787 @@
+{
+  "arm": "competing exemplars: other limits for the weight of prolific authors in the crowd",
+  "design": {
+    "status": "made after the even crowd had been fixed and published; an answer to questions, not a test",
+    "known": "four folds, the fifth attributed (poems, ci, songshi); 5 to 160 posts (members)",
+    "limit": "a text by an author with m known texts counts min(1, limit / m) in the crowd",
+    "every author the same": "median / m, also above one",
+    "cut to the median at random": "the crowd holds at most the median number of texts of every author, one draw; all known texts speak",
+    "own texts stand aside": "every author is scored with a crowd of the known texts by all others",
+    "what the texts are worth": "1 / (1 + (m - 1) r), so that an author's texts count together for the number of independent texts they are worth"
+  },
+  "collections": {
+    "members": {
+      "attributed": 960,
+      "times": 6,
+      "authors": 120,
+      "limits": {
+        "first quartile": 10.0,
+        "median": 30.0,
+        "mean": 52.5,
+        "third quartile": 80.0
+      },
+      "how_alike_two_texts_by_one_author_are": {
+        "words": 0.03618,
+        "characters": 0.0552,
+        "meaning": 0.13129
+      },
+      "systems": {
+        "words/no limit": {
+          "mrr": 0.8182,
+          "known_posts": {
+            "5": 0.5775,
+            "10": 0.7189,
+            "20": 0.8269,
+            "40": 0.8876,
+            "80": 0.9427,
+            "160": 0.9556
+          }
+        },
+        "words/first quartile": {
+          "mrr": 0.7643,
+          "known_posts": {
+            "5": 0.428,
+            "10": 0.5852,
+            "20": 0.778,
+            "40": 0.8775,
+            "80": 0.9494,
+            "160": 0.9677
+          }
+        },
+        "words/median": {
+          "mrr": 0.7946,
+          "known_posts": {
+            "5": 0.5141,
+            "10": 0.6715,
+            "20": 0.7849,
+            "40": 0.871,
+            "80": 0.9526,
+            "160": 0.9734
+          }
+        },
+        "words/mean": {
+          "mrr": 0.8065,
+          "known_posts": {
+            "5": 0.5422,
+            "10": 0.6986,
+            "20": 0.8076,
+            "40": 0.8737,
+            "80": 0.9433,
+            "160": 0.9736
+          }
+        },
+        "words/third quartile": {
+          "mrr": 0.8131,
+          "known_posts": {
+            "5": 0.5596,
+            "10": 0.7129,
+            "20": 0.8181,
+            "40": 0.8829,
+            "80": 0.9336,
+            "160": 0.9712
+          }
+        },
+        "words/every author the same": {
+          "mrr": 0.743,
+          "known_posts": {
+            "5": 0.3155,
+            "10": 0.5585,
+            "20": 0.7688,
+            "40": 0.8822,
+            "80": 0.9572,
+            "160": 0.9756
+          }
+        },
+        "words/cut to the median at random": {
+          "mrr": 0.7754,
+          "known_posts": {
+            "5": 0.4808,
+            "10": 0.6338,
+            "20": 0.7628,
+            "40": 0.8624,
+            "80": 0.9452,
+            "160": 0.9673
+          }
+        },
+        "words/own texts stand aside": {
+          "mrr": 0.7899,
+          "known_posts": {
+            "5": 0.5169,
+            "10": 0.6718,
+            "20": 0.7878,
+            "40": 0.8633,
+            "80": 0.9374,
+            "160": 0.9621
+          }
+        },
+        "words/what the texts are worth": {
+          "mrr": 0.7915,
+          "known_posts": {
+            "5": 0.4919,
+            "10": 0.6576,
+            "20": 0.7975,
+            "40": 0.8819,
+            "80": 0.9516,
+            "160": 0.9688
+          }
+        },
+        "characters/no limit": {
+          "mrr": 0.7863,
+          "known_posts": {
+            "5": 0.5377,
+            "10": 0.6802,
+            "20": 0.7731,
+            "40": 0.8671,
+            "80": 0.9223,
+            "160": 0.9371
+          }
+        },
+        "characters/first quartile": {
+          "mrr": 0.7533,
+          "known_posts": {
+            "5": 0.4443,
+            "10": 0.5876,
+            "20": 0.7485,
+            "40": 0.8593,
+            "80": 0.9291,
+            "160": 0.9512
+          }
+        },
+        "characters/median": {
+          "mrr": 0.7737,
+          "known_posts": {
+            "5": 0.4986,
+            "10": 0.6474,
+            "20": 0.7526,
+            "40": 0.8571,
+            "80": 0.9288,
+            "160": 0.9578
+          }
+        },
+        "characters/mean": {
+          "mrr": 0.7812,
+          "known_posts": {
+            "5": 0.515,
+            "10": 0.6675,
+            "20": 0.7657,
+            "40": 0.8568,
+            "80": 0.924,
+            "160": 0.958
+          }
+        },
+        "characters/third quartile": {
+          "mrr": 0.7843,
+          "known_posts": {
+            "5": 0.5259,
+            "10": 0.6744,
+            "20": 0.7729,
+            "40": 0.8622,
+            "80": 0.9173,
+            "160": 0.9532
+          }
+        },
+        "characters/every author the same": {
+          "mrr": 0.7341,
+          "known_posts": {
+            "5": 0.3459,
+            "10": 0.558,
+            "20": 0.7349,
+            "40": 0.87,
+            "80": 0.9359,
+            "160": 0.9597
+          }
+        },
+        "characters/cut to the median at random": {
+          "mrr": 0.7624,
+          "known_posts": {
+            "5": 0.4829,
+            "10": 0.6303,
+            "20": 0.7356,
+            "40": 0.8491,
+            "80": 0.925,
+            "160": 0.9515
+          }
+        },
+        "characters/own texts stand aside": {
+          "mrr": 0.7573,
+          "known_posts": {
+            "5": 0.4801,
+            "10": 0.6232,
+            "20": 0.7373,
+            "40": 0.8429,
+            "80": 0.9136,
+            "160": 0.947
+          }
+        },
+        "characters/what the texts are worth": {
+          "mrr": 0.7656,
+          "known_posts": {
+            "5": 0.4678,
+            "10": 0.6316,
+            "20": 0.7569,
+            "40": 0.8595,
+            "80": 0.9265,
+            "160": 0.9514
+          }
+        },
+        "meaning/no limit": {
+          "mrr": 0.6891,
+          "known_posts": {
+            "5": 0.4558,
+            "10": 0.5825,
+            "20": 0.6955,
+            "40": 0.7609,
+            "80": 0.8148,
+            "160": 0.8251
+          }
+        },
+        "meaning/first quartile": {
+          "mrr": 0.673,
+          "known_posts": {
+            "5": 0.4279,
+            "10": 0.5435,
+            "20": 0.6672,
+            "40": 0.7526,
+            "80": 0.8076,
+            "160": 0.8394
+          }
+        },
+        "meaning/median": {
+          "mrr": 0.6828,
+          "known_posts": {
+            "5": 0.4497,
+            "10": 0.5667,
+            "20": 0.6701,
+            "40": 0.7485,
+            "80": 0.8144,
+            "160": 0.8471
+          }
+        },
+        "meaning/mean": {
+          "mrr": 0.6863,
+          "known_posts": {
+            "5": 0.4584,
+            "10": 0.5738,
+            "20": 0.6815,
+            "40": 0.7495,
+            "80": 0.8103,
+            "160": 0.8441
+          }
+        },
+        "meaning/third quartile": {
+          "mrr": 0.6877,
+          "known_posts": {
+            "5": 0.4598,
+            "10": 0.5786,
+            "20": 0.6912,
+            "40": 0.7529,
+            "80": 0.8025,
+            "160": 0.8411
+          }
+        },
+        "meaning/every author the same": {
+          "mrr": 0.665,
+          "known_posts": {
+            "5": 0.3668,
+            "10": 0.5269,
+            "20": 0.6638,
+            "40": 0.7549,
+            "80": 0.8229,
+            "160": 0.8546
+          }
+        },
+        "meaning/cut to the median at random": {
+          "mrr": 0.6772,
+          "known_posts": {
+            "5": 0.4429,
+            "10": 0.5573,
+            "20": 0.6659,
+            "40": 0.7419,
+            "80": 0.8128,
+            "160": 0.8427
+          }
+        },
+        "meaning/own texts stand aside": {
+          "mrr": 0.6695,
+          "known_posts": {
+            "5": 0.4158,
+            "10": 0.5365,
+            "20": 0.6619,
+            "40": 0.7398,
+            "80": 0.8102,
+            "160": 0.8529
+          }
+        },
+        "meaning/what the texts are worth": {
+          "mrr": 0.6739,
+          "known_posts": {
+            "5": 0.4231,
+            "10": 0.5608,
+            "20": 0.6778,
+            "40": 0.7494,
+            "80": 0.7998,
+            "160": 0.8324
+          }
+        },
+        "joined/no limit": {
+          "mrr": 0.8262,
+          "known_posts": {
+            "5": 0.5923,
+            "10": 0.7297,
+            "20": 0.8334,
+            "40": 0.8976,
+            "80": 0.9442,
+            "160": 0.96
+          }
+        },
+        "joined/first quartile": {
+          "mrr": 0.777,
+          "known_posts": {
+            "5": 0.4702,
+            "10": 0.6219,
+            "20": 0.7852,
+            "40": 0.8785,
+            "80": 0.9428,
+            "160": 0.9636
+          }
+        },
+        "joined/median": {
+          "mrr": 0.8022,
+          "known_posts": {
+            "5": 0.5376,
+            "10": 0.6871,
+            "20": 0.7939,
+            "40": 0.8792,
+            "80": 0.9452,
+            "160": 0.9701
+          }
+        },
+        "joined/mean": {
+          "mrr": 0.8138,
+          "known_posts": {
+            "5": 0.5633,
+            "10": 0.7117,
+            "20": 0.8161,
+            "40": 0.8762,
+            "80": 0.945,
+            "160": 0.9704
+          }
+        },
+        "joined/third quartile": {
+          "mrr": 0.821,
+          "known_posts": {
+            "5": 0.5822,
+            "10": 0.723,
+            "20": 0.8247,
+            "40": 0.8891,
+            "80": 0.937,
+            "160": 0.9703
+          }
+        },
+        "joined/every author the same": {
+          "mrr": 0.7645,
+          "known_posts": {
+            "5": 0.3842,
+            "10": 0.6024,
+            "20": 0.7882,
+            "40": 0.8874,
+            "80": 0.9532,
+            "160": 0.9718
+          }
+        },
+        "joined/cut to the median at random": {
+          "mrr": 0.7911,
+          "known_posts": {
+            "5": 0.519,
+            "10": 0.6654,
+            "20": 0.7847,
+            "40": 0.8685,
+            "80": 0.9444,
+            "160": 0.9649
+          }
+        },
+        "joined/own texts stand aside": {
+          "mrr": 0.7963,
+          "known_posts": {
+            "5": 0.5305,
+            "10": 0.6741,
+            "20": 0.7954,
+            "40": 0.8727,
+            "80": 0.9384,
+            "160": 0.9665
+          }
+        },
+        "joined/what the texts are worth": {
+          "mrr": 0.7953,
+          "known_posts": {
+            "5": 0.5054,
+            "10": 0.6752,
+            "20": 0.7982,
+            "40": 0.882,
+            "80": 0.9439,
+            "160": 0.9669
+          }
+        }
+      },
+      "median_minus": [
+        {
+          "system": "words/median",
+          "minus": "words/no limit",
+          "mrr_difference": -0.0236,
+          "ci95": [
+            -0.0275,
+            -0.0196
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0236,
+          "artist_mean_ci95": [
+            -0.0279,
+            -0.0195
+          ],
+          "artists_better": 13,
+          "artists_worse": 97
+        },
+        {
+          "system": "words/median",
+          "minus": "words/first quartile",
+          "mrr_difference": 0.0303,
+          "ci95": [
+            0.0266,
+            0.0341
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0303,
+          "artist_mean_ci95": [
+            0.0259,
+            0.0347
+          ],
+          "artists_better": 107,
+          "artists_worse": 9
+        },
+        {
+          "system": "words/median",
+          "minus": "words/mean",
+          "mrr_difference": -0.0119,
+          "ci95": [
+            -0.0145,
+            -0.0095
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0119,
+          "artist_mean_ci95": [
+            -0.0143,
+            -0.0096
+          ],
+          "artists_better": 17,
+          "artists_worse": 90
+        },
+        {
+          "system": "words/median",
+          "minus": "words/third quartile",
+          "mrr_difference": -0.0185,
+          "ci95": [
+            -0.0216,
+            -0.0153
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0185,
+          "artist_mean_ci95": [
+            -0.0219,
+            -0.0149
+          ],
+          "artists_better": 19,
+          "artists_worse": 91
+        },
+        {
+          "system": "words/median",
+          "minus": "words/every author the same",
+          "mrr_difference": 0.0516,
+          "ci95": [
+            0.0474,
+            0.0558
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0516,
+          "artist_mean_ci95": [
+            0.0454,
+            0.0578
+          ],
+          "artists_better": 112,
+          "artists_worse": 6
+        },
+        {
+          "system": "words/median",
+          "minus": "words/cut to the median at random",
+          "mrr_difference": 0.0192,
+          "ci95": [
+            0.0162,
+            0.0224
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0192,
+          "artist_mean_ci95": [
+            0.016,
+            0.0224
+          ],
+          "artists_better": 102,
+          "artists_worse": 10
+        },
+        {
+          "system": "words/median",
+          "minus": "words/own texts stand aside",
+          "mrr_difference": 0.0047,
+          "ci95": [
+            0.0014,
+            0.0079
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0047,
+          "artist_mean_ci95": [
+            0.0009,
+            0.0085
+          ],
+          "artists_better": 71,
+          "artists_worse": 41
+        },
+        {
+          "system": "words/median",
+          "minus": "words/what the texts are worth",
+          "mrr_difference": 0.003,
+          "ci95": [
+            0.0012,
+            0.0049
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.003,
+          "artist_mean_ci95": [
+            0.001,
+            0.0051
+          ],
+          "artists_better": 61,
+          "artists_worse": 46
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/no limit",
+          "mrr_difference": -0.0125,
+          "ci95": [
+            -0.0166,
+            -0.0085
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0125,
+          "artist_mean_ci95": [
+            -0.0168,
+            -0.0081
+          ],
+          "artists_better": 28,
+          "artists_worse": 83
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/first quartile",
+          "mrr_difference": 0.0204,
+          "ci95": [
+            0.0169,
+            0.0239
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0204,
+          "artist_mean_ci95": [
+            0.0164,
+            0.0242
+          ],
+          "artists_better": 95,
+          "artists_worse": 16
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/mean",
+          "mrr_difference": -0.0074,
+          "ci95": [
+            -0.01,
+            -0.005
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0074,
+          "artist_mean_ci95": [
+            -0.0099,
+            -0.005
+          ],
+          "artists_better": 33,
+          "artists_worse": 74
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/third quartile",
+          "mrr_difference": -0.0106,
+          "ci95": [
+            -0.0137,
+            -0.0074
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0106,
+          "artist_mean_ci95": [
+            -0.0139,
+            -0.0072
+          ],
+          "artists_better": 29,
+          "artists_worse": 80
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/every author the same",
+          "mrr_difference": 0.0396,
+          "ci95": [
+            0.0358,
+            0.0436
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0396,
+          "artist_mean_ci95": [
+            0.0347,
+            0.0443
+          ],
+          "artists_better": 111,
+          "artists_worse": 7
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/cut to the median at random",
+          "mrr_difference": 0.0113,
+          "ci95": [
+            0.0086,
+            0.0141
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0113,
+          "artist_mean_ci95": [
+            0.0086,
+            0.0141
+          ],
+          "artists_better": 89,
+          "artists_worse": 23
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/own texts stand aside",
+          "mrr_difference": 0.0164,
+          "ci95": [
+            0.0128,
+            0.0202
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0164,
+          "artist_mean_ci95": [
+            0.012,
+            0.0212
+          ],
+          "artists_better": 91,
+          "artists_worse": 23
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/what the texts are worth",
+          "mrr_difference": 0.0081,
+          "ci95": [
+            0.0055,
+            0.0108
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0081,
+          "artist_mean_ci95": [
+            0.0051,
+            0.0111
+          ],
+          "artists_better": 75,
+          "artists_worse": 32
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/no limit",
+          "mrr_difference": -0.0063,
+          "ci95": [
+            -0.0098,
+            -0.0028
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0063,
+          "artist_mean_ci95": [
+            -0.0108,
+            -0.0024
+          ],
+          "artists_better": 44,
+          "artists_worse": 66
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/first quartile",
+          "mrr_difference": 0.0097,
+          "ci95": [
+            0.0065,
+            0.0129
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0097,
+          "artist_mean_ci95": [
+            0.0056,
+            0.0146
+          ],
+          "artists_better": 72,
+          "artists_worse": 39
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/mean",
+          "mrr_difference": -0.0035,
+          "ci95": [
+            -0.0056,
+            -0.0015
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0035,
+          "artist_mean_ci95": [
+            -0.0056,
+            -0.0015
+          ],
+          "artists_better": 40,
+          "artists_worse": 68
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/third quartile",
+          "mrr_difference": -0.0049,
+          "ci95": [
+            -0.0079,
+            -0.002
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0049,
+          "artist_mean_ci95": [
+            -0.0083,
+            -0.0018
+          ],
+          "artists_better": 40,
+          "artists_worse": 69
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/every author the same",
+          "mrr_difference": 0.0178,
+          "ci95": [
+            0.0144,
+            0.0212
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0178,
+          "artist_mean_ci95": [
+            0.014,
+            0.0215
+          ],
+          "artists_better": 91,
+          "artists_worse": 24
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/cut to the median at random",
+          "mrr_difference": 0.0055,
+          "ci95": [
+            0.0028,
+            0.0084
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0055,
+          "artist_mean_ci95": [
+            0.0027,
+            0.0085
+          ],
+          "artists_better": 65,
+          "artists_worse": 45
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/own texts stand aside",
+          "mrr_difference": 0.0133,
+          "ci95": [
+            0.0097,
+            0.0167
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0133,
+          "artist_mean_ci95": [
+            0.0086,
+            0.018
+          ],
+          "artists_better": 82,
+          "artists_worse": 31
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/what the texts are worth",
+          "mrr_difference": 0.0089,
+          "ci95": [
+            0.0046,
+            0.0132
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0089,
+          "artist_mean_ci95": [
+            0.0028,
+            0.0153
+          ],
+          "artists_better": 65,
+          "artists_worse": 44
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/no limit",
+          "mrr_difference": -0.024,
+          "ci95": [
+            -0.0278,
+            -0.0204
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.024,
+          "artist_mean_ci95": [
+            -0.0284,
+            -0.0198
+          ],
+          "artists_better": 12,
+          "artists_worse": 97
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/first quartile",
+          "mrr_difference": 0.0251,
+          "ci95": [
+            0.0219,
+            0.0285
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0251,
+          "artist_mean_ci95": [
+            0.0214,
+            0.029
+          ],
+          "artists_better": 104,
+          "artists_worse": 9
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/mean",
+          "mrr_difference": -0.0116,
+          "ci95": [
+            -0.0137,
+            -0.0095
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0116,
+          "artist_mean_ci95": [
+            -0.0141,
+            -0.0092
+          ],
+          "artists_better": 17,
+          "artists_worse": 87
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/third quartile",
+          "mrr_difference": -0.0189,
+          "ci95": [
+            -0.022,
+            -0.0158
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0189,
+          "artist_mean_ci95": [
+            -0.0223,
+            -0.0153
+          ],
+          "artists_better": 9,
+          "artists_worse": 98
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/every author the same",
+          "mrr_difference": 0.0376,
+          "ci95": [
+            0.034,
+            0.0412
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0376,
+          "artist_mean_ci95": [
+            0.0328,
+            0.0429
+          ],
+          "artists_better": 109,
+          "artists_worse": 7
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/cut to the median at random",
+          "mrr_difference": 0.011,
+          "ci95": [
+            0.0088,
+            0.0135
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.011,
+          "artist_mean_ci95": [
+            0.0086,
+            0.0136
+          ],
+          "artists_better": 88,
+          "artists_worse": 18
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/own texts stand aside",
+          "mrr_difference": 0.0059,
+          "ci95": [
+            0.0032,
+            0.0086
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0059,
+          "artist_mean_ci95": [
+            0.0028,
+            0.0091
+          ],
+          "artists_better": 69,
+          "artists_worse": 39
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/what the texts are worth",
+          "mrr_difference": 0.0069,
+          "ci95": [
+            0.0047,
+            0.0092
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0069,
+          "artist_mean_ci95": [
+            0.0045,
+            0.0092
+          ],
+          "artists_better": 75,
+          "artists_worse": 32
+        }
+      ]
+    },
+    "poems": {
+      "attributed": 13156,
+      "authors": 299,
+      "limits_when_fold_1_is_attributed": {
+        "first quartile": 6.0,
+        "median": 13.0,
+        "mean": 44.1,
+        "third quartile": 45.0
+      },
+      "how_alike_two_texts_by_one_author_are": {
+        "words": 0.00582,
+        "characters": 0.00677,
+        "meaning": 0.0628
+      },
+      "systems": {
+        "words/no limit": {
+          "mrr": 0.2812,
+          "recall_at_1": 0.176,
+          "author_mean_mrr": 0.1847
+        },
+        "words/first quartile": {
+          "mrr": 0.4185,
+          "recall_at_1": 0.3208,
+          "author_mean_mrr": 0.199
+        },
+        "words/median": {
+          "mrr": 0.4151,
+          "recall_at_1": 0.3185,
+          "author_mean_mrr": 0.1999
+        },
+        "words/mean": {
+          "mrr": 0.3863,
+          "recall_at_1": 0.2916,
+          "author_mean_mrr": 0.196
+        },
+        "words/third quartile": {
+          "mrr": 0.3865,
+          "recall_at_1": 0.2917,
+          "author_mean_mrr": 0.1961
+        },
+        "words/every author the same": {
+          "mrr": 0.4289,
+          "recall_at_1": 0.3348,
+          "author_mean_mrr": 0.1967
+        },
+        "words/cut to the median at random": {
+          "mrr": 0.416,
+          "recall_at_1": 0.3194,
+          "author_mean_mrr": 0.196
+        },
+        "words/own texts stand aside": {
+          "mrr": 0.3188,
+          "recall_at_1": 0.2182,
+          "author_mean_mrr": 0.1893
+        },
+        "words/what the texts are worth": {
+          "mrr": 0.3564,
+          "recall_at_1": 0.2593,
+          "author_mean_mrr": 0.1951
+        },
+        "characters/no limit": {
+          "mrr": 0.4861,
+          "recall_at_1": 0.3763,
+          "author_mean_mrr": 0.2761
+        },
+        "characters/first quartile": {
+          "mrr": 0.5636,
+          "recall_at_1": 0.465,
+          "author_mean_mrr": 0.2543
+        },
+        "characters/median": {
+          "mrr": 0.5665,
+          "recall_at_1": 0.4701,
+          "author_mean_mrr": 0.2607
+        },
+        "characters/mean": {
+          "mrr": 0.5521,
+          "recall_at_1": 0.4559,
+          "author_mean_mrr": 0.2716
+        },
+        "characters/third quartile": {
+          "mrr": 0.552,
+          "recall_at_1": 0.4558,
+          "author_mean_mrr": 0.2714
+        },
+        "characters/every author the same": {
+          "mrr": 0.5705,
+          "recall_at_1": 0.4754,
+          "author_mean_mrr": 0.2509
+        },
+        "characters/cut to the median at random": {
+          "mrr": 0.562,
+          "recall_at_1": 0.4634,
+          "author_mean_mrr": 0.2534
+        },
+        "characters/own texts stand aside": {
+          "mrr": 0.5104,
+          "recall_at_1": 0.4085,
+          "author_mean_mrr": 0.2757
+        },
+        "characters/what the texts are worth": {
+          "mrr": 0.5414,
+          "recall_at_1": 0.4434,
+          "author_mean_mrr": 0.2786
+        },
+        "meaning/no limit": {
+          "mrr": 0.2482,
+          "recall_at_1": 0.1564,
+          "author_mean_mrr": 0.1698
+        },
+        "meaning/first quartile": {
+          "mrr": 0.2769,
+          "recall_at_1": 0.1779,
+          "author_mean_mrr": 0.1714
+        },
+        "meaning/median": {
+          "mrr": 0.276,
+          "recall_at_1": 0.1795,
+          "author_mean_mrr": 0.1719
+        },
+        "meaning/mean": {
+          "mrr": 0.2698,
+          "recall_at_1": 0.1756,
+          "author_mean_mrr": 0.172
+        },
+        "meaning/third quartile": {
+          "mrr": 0.2699,
+          "recall_at_1": 0.1757,
+          "author_mean_mrr": 0.1721
+        },
+        "meaning/every author the same": {
+          "mrr": 0.2772,
+          "recall_at_1": 0.1811,
+          "author_mean_mrr": 0.1679
+        },
+        "meaning/cut to the median at random": {
+          "mrr": 0.2726,
+          "recall_at_1": 0.1765,
+          "author_mean_mrr": 0.1704
+        },
+        "meaning/own texts stand aside": {
+          "mrr": 0.2717,
+          "recall_at_1": 0.1798,
+          "author_mean_mrr": 0.17
+        },
+        "meaning/what the texts are worth": {
+          "mrr": 0.2756,
+          "recall_at_1": 0.1793,
+          "author_mean_mrr": 0.1731
+        },
+        "joined/no limit": {
+          "mrr": 0.4776,
+          "recall_at_1": 0.3696,
+          "author_mean_mrr": 0.2774
+        },
+        "joined/first quartile": {
+          "mrr": 0.5484,
+          "recall_at_1": 0.4491,
+          "author_mean_mrr": 0.2615
+        },
+        "joined/median": {
+          "mrr": 0.5505,
+          "recall_at_1": 0.4526,
+          "author_mean_mrr": 0.2673
+        },
+        "joined/mean": {
+          "mrr": 0.5389,
+          "recall_at_1": 0.4413,
+          "author_mean_mrr": 0.2743
+        },
+        "joined/third quartile": {
+          "mrr": 0.539,
+          "recall_at_1": 0.4414,
+          "author_mean_mrr": 0.2743
+        },
+        "joined/every author the same": {
+          "mrr": 0.5551,
+          "recall_at_1": 0.4583,
+          "author_mean_mrr": 0.2563
+        },
+        "joined/cut to the median at random": {
+          "mrr": 0.5473,
+          "recall_at_1": 0.4489,
+          "author_mean_mrr": 0.2594
+        },
+        "joined/own texts stand aside": {
+          "mrr": 0.5007,
+          "recall_at_1": 0.3988,
+          "author_mean_mrr": 0.276
+        },
+        "joined/what the texts are worth": {
+          "mrr": 0.5277,
+          "recall_at_1": 0.4286,
+          "author_mean_mrr": 0.2807
+        }
+      },
+      "median_minus": [
+        {
+          "system": "words/median",
+          "minus": "words/no limit",
+          "mrr_difference": 0.1339,
+          "ci95": [
+            0.1292,
+            0.1388
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0151,
+          "artist_mean_ci95": [
+            0.0065,
+            0.024
+          ],
+          "artists_better": 145,
+          "artists_worse": 154
+        },
+        {
+          "system": "words/median",
+          "minus": "words/first quartile",
+          "mrr_difference": -0.0034,
+          "ci95": [
+            -0.0049,
+            -0.0018
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0009,
+          "artist_mean_ci95": [
+            -0.0014,
+            0.0032
+          ],
+          "artists_better": 157,
+          "artists_worse": 142
+        },
+        {
+          "system": "words/median",
+          "minus": "words/mean",
+          "mrr_difference": 0.0288,
+          "ci95": [
+            0.0266,
+            0.0311
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0038,
+          "artist_mean_ci95": [
+            -0.0003,
+            0.008
+          ],
+          "artists_better": 150,
+          "artists_worse": 149
+        },
+        {
+          "system": "words/median",
+          "minus": "words/third quartile",
+          "mrr_difference": 0.0286,
+          "ci95": [
+            0.0264,
+            0.0309
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0037,
+          "artist_mean_ci95": [
+            -0.0005,
+            0.0078
+          ],
+          "artists_better": 149,
+          "artists_worse": 150
+        },
+        {
+          "system": "words/median",
+          "minus": "words/every author the same",
+          "mrr_difference": -0.0138,
+          "ci95": [
+            -0.0154,
+            -0.0123
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0031,
+          "artist_mean_ci95": [
+            -0.0009,
+            0.0077
+          ],
+          "artists_better": 121,
+          "artists_worse": 178
+        },
+        {
+          "system": "words/median",
+          "minus": "words/cut to the median at random",
+          "mrr_difference": -0.0009,
+          "ci95": [
+            -0.0028,
+            0.0012
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0039,
+          "artist_mean_ci95": [
+            0.0018,
+            0.0062
+          ],
+          "artists_better": 190,
+          "artists_worse": 109
+        },
+        {
+          "system": "words/median",
+          "minus": "words/own texts stand aside",
+          "mrr_difference": 0.0962,
+          "ci95": [
+            0.0924,
+            0.1003
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0105,
+          "artist_mean_ci95": [
+            0.003,
+            0.0185
+          ],
+          "artists_better": 148,
+          "artists_worse": 151
+        },
+        {
+          "system": "words/median",
+          "minus": "words/what the texts are worth",
+          "mrr_difference": 0.0586,
+          "ci95": [
+            0.0556,
+            0.0618
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0048,
+          "artist_mean_ci95": [
+            -0.0006,
+            0.0105
+          ],
+          "artists_better": 143,
+          "artists_worse": 156
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/no limit",
+          "mrr_difference": 0.0804,
+          "ci95": [
+            0.0759,
+            0.0847
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0154,
+          "artist_mean_ci95": [
+            -0.0253,
+            -0.0056
+          ],
+          "artists_better": 103,
+          "artists_worse": 196
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/first quartile",
+          "mrr_difference": 0.003,
+          "ci95": [
+            0.0016,
+            0.0044
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0065,
+          "artist_mean_ci95": [
+            0.0038,
+            0.0097
+          ],
+          "artists_better": 208,
+          "artists_worse": 90
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/mean",
+          "mrr_difference": 0.0144,
+          "ci95": [
+            0.0121,
+            0.0167
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0109,
+          "artist_mean_ci95": [
+            -0.0168,
+            -0.0052
+          ],
+          "artists_better": 113,
+          "artists_worse": 186
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/third quartile",
+          "mrr_difference": 0.0145,
+          "ci95": [
+            0.0122,
+            0.0168
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0107,
+          "artist_mean_ci95": [
+            -0.0164,
+            -0.0052
+          ],
+          "artists_better": 115,
+          "artists_worse": 184
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/every author the same",
+          "mrr_difference": -0.004,
+          "ci95": [
+            -0.0051,
+            -0.0029
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0098,
+          "artist_mean_ci95": [
+            0.0052,
+            0.0147
+          ],
+          "artists_better": 142,
+          "artists_worse": 156
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/cut to the median at random",
+          "mrr_difference": 0.0046,
+          "ci95": [
+            0.0029,
+            0.0064
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0073,
+          "artist_mean_ci95": [
+            0.0052,
+            0.0097
+          ],
+          "artists_better": 236,
+          "artists_worse": 60
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/own texts stand aside",
+          "mrr_difference": 0.0561,
+          "ci95": [
+            0.0524,
+            0.06
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.015,
+          "artist_mean_ci95": [
+            -0.0236,
+            -0.0062
+          ],
+          "artists_better": 107,
+          "artists_worse": 192
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/what the texts are worth",
+          "mrr_difference": 0.0251,
+          "ci95": [
+            0.0223,
+            0.028
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0179,
+          "artist_mean_ci95": [
+            -0.0246,
+            -0.011
+          ],
+          "artists_better": 98,
+          "artists_worse": 201
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/no limit",
+          "mrr_difference": 0.0278,
+          "ci95": [
+            0.0249,
+            0.031
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0022,
+          "artist_mean_ci95": [
+            -0.0024,
+            0.0064
+          ],
+          "artists_better": 170,
+          "artists_worse": 129
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/first quartile",
+          "mrr_difference": -0.0009,
+          "ci95": [
+            -0.0023,
+            0.0006
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0005,
+          "artist_mean_ci95": [
+            -0.0013,
+            0.0025
+          ],
+          "artists_better": 145,
+          "artists_worse": 154
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/mean",
+          "mrr_difference": 0.0062,
+          "ci95": [
+            0.0044,
+            0.008
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0001,
+          "artist_mean_ci95": [
+            -0.0036,
+            0.003
+          ],
+          "artists_better": 173,
+          "artists_worse": 126
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/third quartile",
+          "mrr_difference": 0.0061,
+          "ci95": [
+            0.0043,
+            0.0079
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0002,
+          "artist_mean_ci95": [
+            -0.0034,
+            0.0031
+          ],
+          "artists_better": 172,
+          "artists_worse": 127
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/every author the same",
+          "mrr_difference": -0.0012,
+          "ci95": [
+            -0.0028,
+            0.0002
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0041,
+          "artist_mean_ci95": [
+            0.0012,
+            0.0083
+          ],
+          "artists_better": 168,
+          "artists_worse": 131
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/cut to the median at random",
+          "mrr_difference": 0.0034,
+          "ci95": [
+            0.0016,
+            0.0051
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0015,
+          "artist_mean_ci95": [
+            -0.0003,
+            0.0031
+          ],
+          "artists_better": 159,
+          "artists_worse": 139
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/own texts stand aside",
+          "mrr_difference": 0.0043,
+          "ci95": [
+            0.0016,
+            0.0069
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0019,
+          "artist_mean_ci95": [
+            -0.0023,
+            0.0059
+          ],
+          "artists_better": 174,
+          "artists_worse": 125
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/what the texts are worth",
+          "mrr_difference": 0.0004,
+          "ci95": [
+            -0.0007,
+            0.0014
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": -0.0011,
+          "artist_mean_ci95": [
+            -0.0023,
+            0.0001
+          ],
+          "artists_better": 123,
+          "artists_worse": 175
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/no limit",
+          "mrr_difference": 0.0729,
+          "ci95": [
+            0.0691,
+            0.0768
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0101,
+          "artist_mean_ci95": [
+            -0.0195,
+            -0.0008
+          ],
+          "artists_better": 114,
+          "artists_worse": 185
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/first quartile",
+          "mrr_difference": 0.0021,
+          "ci95": [
+            0.0007,
+            0.0034
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0058,
+          "artist_mean_ci95": [
+            0.0028,
+            0.0091
+          ],
+          "artists_better": 191,
+          "artists_worse": 107
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/mean",
+          "mrr_difference": 0.0115,
+          "ci95": [
+            0.0095,
+            0.0138
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.007,
+          "artist_mean_ci95": [
+            -0.0126,
+            -0.0017
+          ],
+          "artists_better": 123,
+          "artists_worse": 176
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/third quartile",
+          "mrr_difference": 0.0115,
+          "ci95": [
+            0.0095,
+            0.0137
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.007,
+          "artist_mean_ci95": [
+            -0.0122,
+            -0.002
+          ],
+          "artists_better": 123,
+          "artists_worse": 176
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/every author the same",
+          "mrr_difference": -0.0047,
+          "ci95": [
+            -0.0059,
+            -0.0033
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.011,
+          "artist_mean_ci95": [
+            0.0062,
+            0.0165
+          ],
+          "artists_better": 149,
+          "artists_worse": 150
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/cut to the median at random",
+          "mrr_difference": 0.0032,
+          "ci95": [
+            0.0015,
+            0.0048
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0079,
+          "artist_mean_ci95": [
+            0.0053,
+            0.0109
+          ],
+          "artists_better": 227,
+          "artists_worse": 70
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/own texts stand aside",
+          "mrr_difference": 0.0498,
+          "ci95": [
+            0.0465,
+            0.0533
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0087,
+          "artist_mean_ci95": [
+            -0.0167,
+            -0.0007
+          ],
+          "artists_better": 125,
+          "artists_worse": 174
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/what the texts are worth",
+          "mrr_difference": 0.0228,
+          "ci95": [
+            0.0203,
+            0.0255
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0134,
+          "artist_mean_ci95": [
+            -0.0199,
+            -0.0068
+          ],
+          "artists_better": 108,
+          "artists_worse": 191
+        }
+      ],
+      "by_number_of_texts": {
+        "5-9": {
+          "words/no limit": 0.1353,
+          "words/first quartile": 0.1018,
+          "words/median": 0.114,
+          "words/mean": 0.1231,
+          "words/third quartile": 0.1231,
+          "words/every author the same": 0.0853,
+          "words/cut to the median at random": 0.1068,
+          "words/own texts stand aside": 0.1347,
+          "words/what the texts are worth": 0.1285,
+          "characters/no limit": 0.1736,
+          "characters/first quartile": 0.1054,
+          "characters/median": 0.1264,
+          "characters/mean": 0.1532,
+          "characters/third quartile": 0.153,
+          "characters/every author the same": 0.0889,
+          "characters/cut to the median at random": 0.1162,
+          "characters/own texts stand aside": 0.1677,
+          "characters/what the texts are worth": 0.1597,
+          "meaning/no limit": 0.1108,
+          "meaning/first quartile": 0.0994,
+          "meaning/median": 0.1051,
+          "meaning/mean": 0.1129,
+          "meaning/third quartile": 0.1129,
+          "meaning/every author the same": 0.096,
+          "meaning/cut to the median at random": 0.1035,
+          "meaning/own texts stand aside": 0.1072,
+          "meaning/what the texts are worth": 0.1042,
+          "joined/no limit": 0.1742,
+          "joined/first quartile": 0.1155,
+          "joined/median": 0.1355,
+          "joined/mean": 0.1543,
+          "joined/third quartile": 0.1544,
+          "joined/every author the same": 0.0977,
+          "joined/cut to the median at random": 0.1247,
+          "joined/own texts stand aside": 0.1656,
+          "joined/what the texts are worth": 0.1628
+        },
+        "10-19": {
+          "words/no limit": 0.1645,
+          "words/first quartile": 0.1338,
+          "words/median": 0.1332,
+          "words/mean": 0.1553,
+          "words/third quartile": 0.1555,
+          "words/every author the same": 0.1312,
+          "words/cut to the median at random": 0.1257,
+          "words/own texts stand aside": 0.1628,
+          "words/what the texts are worth": 0.1634,
+          "characters/no limit": 0.2078,
+          "characters/first quartile": 0.1474,
+          "characters/median": 0.1485,
+          "characters/mean": 0.1858,
+          "characters/third quartile": 0.1851,
+          "characters/every author the same": 0.1448,
+          "characters/cut to the median at random": 0.1399,
+          "characters/own texts stand aside": 0.2032,
+          "characters/what the texts are worth": 0.1985,
+          "meaning/no limit": 0.1521,
+          "meaning/first quartile": 0.1491,
+          "meaning/median": 0.1473,
+          "meaning/mean": 0.1515,
+          "meaning/third quartile": 0.1515,
+          "meaning/every author the same": 0.1442,
+          "meaning/cut to the median at random": 0.1486,
+          "meaning/own texts stand aside": 0.1491,
+          "meaning/what the texts are worth": 0.1523,
+          "joined/no limit": 0.2138,
+          "joined/first quartile": 0.163,
+          "joined/median": 0.1637,
+          "joined/mean": 0.197,
+          "joined/third quartile": 0.1972,
+          "joined/every author the same": 0.1581,
+          "joined/cut to the median at random": 0.1529,
+          "joined/own texts stand aside": 0.2101,
+          "joined/what the texts are worth": 0.2051
+        },
+        "20-49": {
+          "words/no limit": 0.1795,
+          "words/first quartile": 0.201,
+          "words/median": 0.1893,
+          "words/mean": 0.1726,
+          "words/third quartile": 0.1728,
+          "words/every author the same": 0.2023,
+          "words/cut to the median at random": 0.1897,
+          "words/own texts stand aside": 0.18,
+          "words/what the texts are worth": 0.1802,
+          "characters/no limit": 0.2758,
+          "characters/first quartile": 0.2487,
+          "characters/median": 0.2443,
+          "characters/mean": 0.2445,
+          "characters/third quartile": 0.2443,
+          "characters/every author the same": 0.2514,
+          "characters/cut to the median at random": 0.2393,
+          "characters/own texts stand aside": 0.2736,
+          "characters/what the texts are worth": 0.268,
+          "meaning/no limit": 0.1728,
+          "meaning/first quartile": 0.1814,
+          "meaning/median": 0.1798,
+          "meaning/mean": 0.1736,
+          "meaning/third quartile": 0.1736,
+          "meaning/every author the same": 0.1795,
+          "meaning/cut to the median at random": 0.18,
+          "meaning/own texts stand aside": 0.1711,
+          "meaning/what the texts are worth": 0.1818,
+          "joined/no limit": 0.2791,
+          "joined/first quartile": 0.2684,
+          "joined/median": 0.2607,
+          "joined/mean": 0.2549,
+          "joined/third quartile": 0.2543,
+          "joined/every author the same": 0.2662,
+          "joined/cut to the median at random": 0.2583,
+          "joined/own texts stand aside": 0.274,
+          "joined/what the texts are worth": 0.2755
+        },
+        "50-99": {
+          "words/no limit": 0.2091,
+          "words/first quartile": 0.2651,
+          "words/median": 0.2604,
+          "words/mean": 0.2208,
+          "words/third quartile": 0.2205,
+          "words/every author the same": 0.2762,
+          "words/cut to the median at random": 0.2625,
+          "words/own texts stand aside": 0.2135,
+          "words/what the texts are worth": 0.2262,
+          "characters/no limit": 0.345,
+          "characters/first quartile": 0.3769,
+          "characters/median": 0.3801,
+          "characters/mean": 0.3358,
+          "characters/third quartile": 0.3354,
+          "characters/every author the same": 0.3868,
+          "characters/cut to the median at random": 0.3744,
+          "characters/own texts stand aside": 0.3419,
+          "characters/what the texts are worth": 0.3524,
+          "meaning/no limit": 0.2063,
+          "meaning/first quartile": 0.218,
+          "meaning/median": 0.2159,
+          "meaning/mean": 0.2053,
+          "meaning/third quartile": 0.2056,
+          "meaning/every author the same": 0.2178,
+          "meaning/cut to the median at random": 0.2111,
+          "meaning/own texts stand aside": 0.2062,
+          "meaning/what the texts are worth": 0.216,
+          "joined/no limit": 0.3421,
+          "joined/first quartile": 0.3777,
+          "joined/median": 0.3764,
+          "joined/mean": 0.3409,
+          "joined/third quartile": 0.3407,
+          "joined/every author the same": 0.3854,
+          "joined/cut to the median at random": 0.3735,
+          "joined/own texts stand aside": 0.3404,
+          "joined/what the texts are worth": 0.3538
+        },
+        "100 or more": {
+          "words/no limit": 0.3291,
+          "words/first quartile": 0.5246,
+          "words/median": 0.5216,
+          "words/mean": 0.4863,
+          "words/third quartile": 0.4865,
+          "words/every author the same": 0.5389,
+          "words/cut to the median at random": 0.5236,
+          "words/own texts stand aside": 0.3846,
+          "words/what the texts are worth": 0.4384,
+          "characters/no limit": 0.588,
+          "characters/first quartile": 0.7106,
+          "characters/median": 0.7138,
+          "characters/mean": 0.696,
+          "characters/third quartile": 0.6961,
+          "characters/every author the same": 0.7198,
+          "characters/cut to the median at random": 0.7102,
+          "characters/own texts stand aside": 0.6259,
+          "characters/what the texts are worth": 0.6718,
+          "meaning/no limit": 0.284,
+          "meaning/first quartile": 0.3241,
+          "meaning/median": 0.3233,
+          "meaning/mean": 0.3162,
+          "meaning/third quartile": 0.3163,
+          "meaning/every author the same": 0.3256,
+          "meaning/cut to the median at random": 0.3191,
+          "meaning/own texts stand aside": 0.3198,
+          "meaning/what the texts are worth": 0.322,
+          "joined/no limit": 0.5747,
+          "joined/first quartile": 0.6829,
+          "joined/median": 0.6862,
+          "joined/mean": 0.6727,
+          "joined/third quartile": 0.6729,
+          "joined/every author the same": 0.6932,
+          "joined/cut to the median at random": 0.6841,
+          "joined/own texts stand aside": 0.6111,
+          "joined/what the texts are worth": 0.6491
+        }
+      }
+    },
+    "ci": {
+      "attributed": 9572,
+      "authors": 295,
+      "limits_when_fold_1_is_attributed": {
+        "first quartile": 6.0,
+        "median": 11.0,
+        "mean": 32.5,
+        "third quartile": 38.0
+      },
+      "how_alike_two_texts_by_one_author_are": {
+        "words": 0.00475,
+        "characters": 0.00582,
+        "meaning": 0.05154
+      },
+      "systems": {
+        "words/no limit": {
+          "mrr": 0.2726,
+          "recall_at_1": 0.1734,
+          "author_mean_mrr": 0.1999
+        },
+        "words/first quartile": {
+          "mrr": 0.3782,
+          "recall_at_1": 0.2832,
+          "author_mean_mrr": 0.2174
+        },
+        "words/median": {
+          "mrr": 0.3716,
+          "recall_at_1": 0.2777,
+          "author_mean_mrr": 0.2171
+        },
+        "words/mean": {
+          "mrr": 0.345,
+          "recall_at_1": 0.2506,
+          "author_mean_mrr": 0.2126
+        },
+        "words/third quartile": {
+          "mrr": 0.3363,
+          "recall_at_1": 0.2409,
+          "author_mean_mrr": 0.211
+        },
+        "words/every author the same": {
+          "mrr": 0.3826,
+          "recall_at_1": 0.2883,
+          "author_mean_mrr": 0.2092
+        },
+        "words/cut to the median at random": {
+          "mrr": 0.3729,
+          "recall_at_1": 0.2796,
+          "author_mean_mrr": 0.2135
+        },
+        "words/own texts stand aside": {
+          "mrr": 0.2915,
+          "recall_at_1": 0.1946,
+          "author_mean_mrr": 0.2027
+        },
+        "words/what the texts are worth": {
+          "mrr": 0.3072,
+          "recall_at_1": 0.2097,
+          "author_mean_mrr": 0.2078
+        },
+        "characters/no limit": {
+          "mrr": 0.4285,
+          "recall_at_1": 0.3187,
+          "author_mean_mrr": 0.288
+        },
+        "characters/first quartile": {
+          "mrr": 0.5002,
+          "recall_at_1": 0.3989,
+          "author_mean_mrr": 0.2748
+        },
+        "characters/median": {
+          "mrr": 0.4987,
+          "recall_at_1": 0.3979,
+          "author_mean_mrr": 0.2804
+        },
+        "characters/mean": {
+          "mrr": 0.4805,
+          "recall_at_1": 0.3779,
+          "author_mean_mrr": 0.2835
+        },
+        "characters/third quartile": {
+          "mrr": 0.4751,
+          "recall_at_1": 0.3722,
+          "author_mean_mrr": 0.2848
+        },
+        "characters/every author the same": {
+          "mrr": 0.5047,
+          "recall_at_1": 0.406,
+          "author_mean_mrr": 0.2692
+        },
+        "characters/cut to the median at random": {
+          "mrr": 0.4967,
+          "recall_at_1": 0.3942,
+          "author_mean_mrr": 0.2707
+        },
+        "characters/own texts stand aside": {
+          "mrr": 0.4407,
+          "recall_at_1": 0.3344,
+          "author_mean_mrr": 0.286
+        },
+        "characters/what the texts are worth": {
+          "mrr": 0.4608,
+          "recall_at_1": 0.3553,
+          "author_mean_mrr": 0.2883
+        },
+        "meaning/no limit": {
+          "mrr": 0.234,
+          "recall_at_1": 0.1459,
+          "author_mean_mrr": 0.1794
+        },
+        "meaning/first quartile": {
+          "mrr": 0.2567,
+          "recall_at_1": 0.1629,
+          "author_mean_mrr": 0.1842
+        },
+        "meaning/median": {
+          "mrr": 0.254,
+          "recall_at_1": 0.1623,
+          "author_mean_mrr": 0.1832
+        },
+        "meaning/mean": {
+          "mrr": 0.2486,
+          "recall_at_1": 0.1595,
+          "author_mean_mrr": 0.1827
+        },
+        "meaning/third quartile": {
+          "mrr": 0.2476,
+          "recall_at_1": 0.159,
+          "author_mean_mrr": 0.1825
+        },
+        "meaning/every author the same": {
+          "mrr": 0.2548,
+          "recall_at_1": 0.1626,
+          "author_mean_mrr": 0.1813
+        },
+        "meaning/cut to the median at random": {
+          "mrr": 0.2517,
+          "recall_at_1": 0.1607,
+          "author_mean_mrr": 0.1816
+        },
+        "meaning/own texts stand aside": {
+          "mrr": 0.2452,
+          "recall_at_1": 0.1578,
+          "author_mean_mrr": 0.1792
+        },
+        "meaning/what the texts are worth": {
+          "mrr": 0.2521,
+          "recall_at_1": 0.1605,
+          "author_mean_mrr": 0.1837
+        },
+        "joined/no limit": {
+          "mrr": 0.4424,
+          "recall_at_1": 0.3333,
+          "author_mean_mrr": 0.3069
+        },
+        "joined/first quartile": {
+          "mrr": 0.4973,
+          "recall_at_1": 0.3962,
+          "author_mean_mrr": 0.2867
+        },
+        "joined/median": {
+          "mrr": 0.4982,
+          "recall_at_1": 0.3976,
+          "author_mean_mrr": 0.2921
+        },
+        "joined/mean": {
+          "mrr": 0.4856,
+          "recall_at_1": 0.3842,
+          "author_mean_mrr": 0.2994
+        },
+        "joined/third quartile": {
+          "mrr": 0.4816,
+          "recall_at_1": 0.3803,
+          "author_mean_mrr": 0.3007
+        },
+        "joined/every author the same": {
+          "mrr": 0.5031,
+          "recall_at_1": 0.4026,
+          "author_mean_mrr": 0.2829
+        },
+        "joined/cut to the median at random": {
+          "mrr": 0.4954,
+          "recall_at_1": 0.3949,
+          "author_mean_mrr": 0.285
+        },
+        "joined/own texts stand aside": {
+          "mrr": 0.4528,
+          "recall_at_1": 0.3462,
+          "author_mean_mrr": 0.3033
+        },
+        "joined/what the texts are worth": {
+          "mrr": 0.4703,
+          "recall_at_1": 0.3649,
+          "author_mean_mrr": 0.307
+        }
+      },
+      "median_minus": [
+        {
+          "system": "words/median",
+          "minus": "words/no limit",
+          "mrr_difference": 0.0991,
+          "ci95": [
+            0.0944,
+            0.1038
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0172,
+          "artist_mean_ci95": [
+            0.0087,
+            0.0263
+          ],
+          "artists_better": 156,
+          "artists_worse": 137
+        },
+        {
+          "system": "words/median",
+          "minus": "words/first quartile",
+          "mrr_difference": -0.0066,
+          "ci95": [
+            -0.0084,
+            -0.0048
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0003,
+          "artist_mean_ci95": [
+            -0.0033,
+            0.0029
+          ],
+          "artists_better": 147,
+          "artists_worse": 144
+        },
+        {
+          "system": "words/median",
+          "minus": "words/mean",
+          "mrr_difference": 0.0266,
+          "ci95": [
+            0.0242,
+            0.0292
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0044,
+          "artist_mean_ci95": [
+            -0.0005,
+            0.0092
+          ],
+          "artists_better": 155,
+          "artists_worse": 138
+        },
+        {
+          "system": "words/median",
+          "minus": "words/third quartile",
+          "mrr_difference": 0.0353,
+          "ci95": [
+            0.0325,
+            0.038
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.006,
+          "artist_mean_ci95": [
+            0.0004,
+            0.0112
+          ],
+          "artists_better": 152,
+          "artists_worse": 141
+        },
+        {
+          "system": "words/median",
+          "minus": "words/every author the same",
+          "mrr_difference": -0.011,
+          "ci95": [
+            -0.0126,
+            -0.0094
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0078,
+          "artist_mean_ci95": [
+            0.0021,
+            0.0143
+          ],
+          "artists_better": 134,
+          "artists_worse": 159
+        },
+        {
+          "system": "words/median",
+          "minus": "words/cut to the median at random",
+          "mrr_difference": -0.0013,
+          "ci95": [
+            -0.0037,
+            0.0012
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0035,
+          "artist_mean_ci95": [
+            0.0007,
+            0.0068
+          ],
+          "artists_better": 177,
+          "artists_worse": 115
+        },
+        {
+          "system": "words/median",
+          "minus": "words/own texts stand aside",
+          "mrr_difference": 0.0801,
+          "ci95": [
+            0.0759,
+            0.0845
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0143,
+          "artist_mean_ci95": [
+            0.0058,
+            0.0226
+          ],
+          "artists_better": 155,
+          "artists_worse": 138
+        },
+        {
+          "system": "words/median",
+          "minus": "words/what the texts are worth",
+          "mrr_difference": 0.0645,
+          "ci95": [
+            0.0608,
+            0.0682
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0093,
+          "artist_mean_ci95": [
+            0.0027,
+            0.0162
+          ],
+          "artists_better": 144,
+          "artists_worse": 149
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/no limit",
+          "mrr_difference": 0.0701,
+          "ci95": [
+            0.0658,
+            0.0745
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0076,
+          "artist_mean_ci95": [
+            -0.0176,
+            0.0021
+          ],
+          "artists_better": 106,
+          "artists_worse": 187
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/first quartile",
+          "mrr_difference": -0.0015,
+          "ci95": [
+            -0.0032,
+            0.0003
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0056,
+          "artist_mean_ci95": [
+            0.0025,
+            0.0088
+          ],
+          "artists_better": 183,
+          "artists_worse": 110
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/mean",
+          "mrr_difference": 0.0182,
+          "ci95": [
+            0.016,
+            0.0205
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0031,
+          "artist_mean_ci95": [
+            -0.0078,
+            0.0011
+          ],
+          "artists_better": 124,
+          "artists_worse": 167
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/third quartile",
+          "mrr_difference": 0.0236,
+          "ci95": [
+            0.021,
+            0.0262
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0044,
+          "artist_mean_ci95": [
+            -0.01,
+            0.0012
+          ],
+          "artists_better": 123,
+          "artists_worse": 169
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/every author the same",
+          "mrr_difference": -0.0061,
+          "ci95": [
+            -0.0076,
+            -0.0046
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0112,
+          "artist_mean_ci95": [
+            0.0061,
+            0.0168
+          ],
+          "artists_better": 135,
+          "artists_worse": 158
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/cut to the median at random",
+          "mrr_difference": 0.002,
+          "ci95": [
+            -0.0001,
+            0.0041
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0097,
+          "artist_mean_ci95": [
+            0.0067,
+            0.013
+          ],
+          "artists_better": 200,
+          "artists_worse": 91
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/own texts stand aside",
+          "mrr_difference": 0.0579,
+          "ci95": [
+            0.0541,
+            0.0618
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0056,
+          "artist_mean_ci95": [
+            -0.0143,
+            0.0027
+          ],
+          "artists_better": 117,
+          "artists_worse": 176
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/what the texts are worth",
+          "mrr_difference": 0.0379,
+          "ci95": [
+            0.0347,
+            0.0412
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0079,
+          "artist_mean_ci95": [
+            -0.0148,
+            -0.0013
+          ],
+          "artists_better": 107,
+          "artists_worse": 185
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/no limit",
+          "mrr_difference": 0.02,
+          "ci95": [
+            0.0171,
+            0.0228
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0038,
+          "artist_mean_ci95": [
+            0.0002,
+            0.0076
+          ],
+          "artists_better": 158,
+          "artists_worse": 133
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/first quartile",
+          "mrr_difference": -0.0028,
+          "ci95": [
+            -0.0044,
+            -0.0012
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0009,
+          "artist_mean_ci95": [
+            -0.0029,
+            0.0012
+          ],
+          "artists_better": 128,
+          "artists_worse": 161
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/mean",
+          "mrr_difference": 0.0053,
+          "ci95": [
+            0.0034,
+            0.0072
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0005,
+          "artist_mean_ci95": [
+            -0.0019,
+            0.0031
+          ],
+          "artists_better": 156,
+          "artists_worse": 133
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/third quartile",
+          "mrr_difference": 0.0064,
+          "ci95": [
+            0.0044,
+            0.0085
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0008,
+          "artist_mean_ci95": [
+            -0.0021,
+            0.0034
+          ],
+          "artists_better": 156,
+          "artists_worse": 133
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/every author the same",
+          "mrr_difference": -0.0008,
+          "ci95": [
+            -0.0024,
+            0.0007
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0019,
+          "artist_mean_ci95": [
+            -0.0001,
+            0.004
+          ],
+          "artists_better": 161,
+          "artists_worse": 129
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/cut to the median at random",
+          "mrr_difference": 0.0023,
+          "ci95": [
+            0.0004,
+            0.0043
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0017,
+          "artist_mean_ci95": [
+            -0.001,
+            0.0044
+          ],
+          "artists_better": 156,
+          "artists_worse": 136
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/own texts stand aside",
+          "mrr_difference": 0.0087,
+          "ci95": [
+            0.0058,
+            0.0116
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.004,
+          "artist_mean_ci95": [
+            0.0005,
+            0.0074
+          ],
+          "artists_better": 164,
+          "artists_worse": 127
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/what the texts are worth",
+          "mrr_difference": 0.0019,
+          "ci95": [
+            0.0009,
+            0.0029
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0005,
+          "artist_mean_ci95": [
+            -0.0019,
+            0.0009
+          ],
+          "artists_better": 137,
+          "artists_worse": 152
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/no limit",
+          "mrr_difference": 0.0558,
+          "ci95": [
+            0.0516,
+            0.0601
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0148,
+          "artist_mean_ci95": [
+            -0.0241,
+            -0.0059
+          ],
+          "artists_better": 115,
+          "artists_worse": 177
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/first quartile",
+          "mrr_difference": 0.0009,
+          "ci95": [
+            -0.0008,
+            0.0024
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0054,
+          "artist_mean_ci95": [
+            0.0022,
+            0.009
+          ],
+          "artists_better": 186,
+          "artists_worse": 107
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/mean",
+          "mrr_difference": 0.0126,
+          "ci95": [
+            0.0102,
+            0.0149
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0073,
+          "artist_mean_ci95": [
+            -0.0127,
+            -0.0024
+          ],
+          "artists_better": 120,
+          "artists_worse": 172
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/third quartile",
+          "mrr_difference": 0.0166,
+          "ci95": [
+            0.014,
+            0.0191
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0085,
+          "artist_mean_ci95": [
+            -0.0146,
+            -0.003
+          ],
+          "artists_better": 120,
+          "artists_worse": 172
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/every author the same",
+          "mrr_difference": -0.0049,
+          "ci95": [
+            -0.0064,
+            -0.0034
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0093,
+          "artist_mean_ci95": [
+            0.0044,
+            0.0149
+          ],
+          "artists_better": 140,
+          "artists_worse": 152
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/cut to the median at random",
+          "mrr_difference": 0.0028,
+          "ci95": [
+            0.0006,
+            0.0047
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0072,
+          "artist_mean_ci95": [
+            0.0043,
+            0.0104
+          ],
+          "artists_better": 208,
+          "artists_worse": 83
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/own texts stand aside",
+          "mrr_difference": 0.0454,
+          "ci95": [
+            0.0416,
+            0.0491
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0111,
+          "artist_mean_ci95": [
+            -0.0192,
+            -0.0034
+          ],
+          "artists_better": 117,
+          "artists_worse": 175
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/what the texts are worth",
+          "mrr_difference": 0.0279,
+          "ci95": [
+            0.0248,
+            0.0311
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0148,
+          "artist_mean_ci95": [
+            -0.0216,
+            -0.0082
+          ],
+          "artists_better": 106,
+          "artists_worse": 185
+        }
+      ],
+      "by_number_of_texts": {
+        "5-9": {
+          "words/no limit": 0.1418,
+          "words/first quartile": 0.1043,
+          "words/median": 0.1174,
+          "words/mean": 0.1338,
+          "words/third quartile": 0.1363,
+          "words/every author the same": 0.0817,
+          "words/cut to the median at random": 0.1085,
+          "words/own texts stand aside": 0.1395,
+          "words/what the texts are worth": 0.1401,
+          "characters/no limit": 0.1759,
+          "characters/first quartile": 0.1097,
+          "characters/median": 0.1283,
+          "characters/mean": 0.1536,
+          "characters/third quartile": 0.1593,
+          "characters/every author the same": 0.0889,
+          "characters/cut to the median at random": 0.1166,
+          "characters/own texts stand aside": 0.1672,
+          "characters/what the texts are worth": 0.1632,
+          "meaning/no limit": 0.1163,
+          "meaning/first quartile": 0.1118,
+          "meaning/median": 0.1153,
+          "meaning/mean": 0.1178,
+          "meaning/third quartile": 0.1181,
+          "meaning/every author the same": 0.1039,
+          "meaning/cut to the median at random": 0.1105,
+          "meaning/own texts stand aside": 0.1124,
+          "meaning/what the texts are worth": 0.1172,
+          "joined/no limit": 0.1885,
+          "joined/first quartile": 0.1225,
+          "joined/median": 0.1389,
+          "joined/mean": 0.1674,
+          "joined/third quartile": 0.1711,
+          "joined/every author the same": 0.1062,
+          "joined/cut to the median at random": 0.127,
+          "joined/own texts stand aside": 0.1779,
+          "joined/what the texts are worth": 0.1756
+        },
+        "10-19": {
+          "words/no limit": 0.1961,
+          "words/first quartile": 0.1724,
+          "words/median": 0.1688,
+          "words/mean": 0.1875,
+          "words/third quartile": 0.1885,
+          "words/every author the same": 0.1634,
+          "words/cut to the median at random": 0.1592,
+          "words/own texts stand aside": 0.1951,
+          "words/what the texts are worth": 0.1938,
+          "characters/no limit": 0.2475,
+          "characters/first quartile": 0.193,
+          "characters/median": 0.1957,
+          "characters/mean": 0.2202,
+          "characters/third quartile": 0.2226,
+          "characters/every author the same": 0.1872,
+          "characters/cut to the median at random": 0.1732,
+          "characters/own texts stand aside": 0.242,
+          "characters/what the texts are worth": 0.2361,
+          "meaning/no limit": 0.1888,
+          "meaning/first quartile": 0.1809,
+          "meaning/median": 0.18,
+          "meaning/mean": 0.1852,
+          "meaning/third quartile": 0.1859,
+          "meaning/every author the same": 0.1817,
+          "meaning/cut to the median at random": 0.1796,
+          "meaning/own texts stand aside": 0.1833,
+          "meaning/what the texts are worth": 0.1812,
+          "joined/no limit": 0.2837,
+          "joined/first quartile": 0.2264,
+          "joined/median": 0.2274,
+          "joined/mean": 0.2551,
+          "joined/third quartile": 0.2608,
+          "joined/every author the same": 0.2246,
+          "joined/cut to the median at random": 0.2185,
+          "joined/own texts stand aside": 0.2759,
+          "joined/what the texts are worth": 0.2748
+        },
+        "20-49": {
+          "words/no limit": 0.2302,
+          "words/first quartile": 0.2572,
+          "words/median": 0.2437,
+          "words/mean": 0.2169,
+          "words/third quartile": 0.2195,
+          "words/every author the same": 0.259,
+          "words/cut to the median at random": 0.2476,
+          "words/own texts stand aside": 0.2289,
+          "words/what the texts are worth": 0.2341,
+          "characters/no limit": 0.3389,
+          "characters/first quartile": 0.3417,
+          "characters/median": 0.3341,
+          "characters/mean": 0.3133,
+          "characters/third quartile": 0.3174,
+          "characters/every author the same": 0.3452,
+          "characters/cut to the median at random": 0.3291,
+          "characters/own texts stand aside": 0.3361,
+          "characters/what the texts are worth": 0.3356,
+          "meaning/no limit": 0.2044,
+          "meaning/first quartile": 0.2127,
+          "meaning/median": 0.2068,
+          "meaning/mean": 0.2029,
+          "meaning/third quartile": 0.202,
+          "meaning/every author the same": 0.2126,
+          "meaning/cut to the median at random": 0.2101,
+          "meaning/own texts stand aside": 0.2027,
+          "meaning/what the texts are worth": 0.2081,
+          "joined/no limit": 0.3571,
+          "joined/first quartile": 0.3507,
+          "joined/median": 0.3449,
+          "joined/mean": 0.3273,
+          "joined/third quartile": 0.3316,
+          "joined/every author the same": 0.3546,
+          "joined/cut to the median at random": 0.3433,
+          "joined/own texts stand aside": 0.3542,
+          "joined/what the texts are worth": 0.3551
+        },
+        "50-99": {
+          "words/no limit": 0.2342,
+          "words/first quartile": 0.3203,
+          "words/median": 0.3164,
+          "words/mean": 0.2769,
+          "words/third quartile": 0.262,
+          "words/every author the same": 0.3306,
+          "words/cut to the median at random": 0.3194,
+          "words/own texts stand aside": 0.2411,
+          "words/what the texts are worth": 0.2504,
+          "characters/no limit": 0.4036,
+          "characters/first quartile": 0.4592,
+          "characters/median": 0.4617,
+          "characters/mean": 0.4302,
+          "characters/third quartile": 0.4173,
+          "characters/every author the same": 0.4738,
+          "characters/cut to the median at random": 0.4618,
+          "characters/own texts stand aside": 0.4051,
+          "characters/what the texts are worth": 0.4218,
+          "meaning/no limit": 0.2176,
+          "meaning/first quartile": 0.2454,
+          "meaning/median": 0.2406,
+          "meaning/mean": 0.2303,
+          "meaning/third quartile": 0.2286,
+          "meaning/every author the same": 0.2422,
+          "meaning/cut to the median at random": 0.2393,
+          "meaning/own texts stand aside": 0.2212,
+          "meaning/what the texts are worth": 0.2395,
+          "joined/no limit": 0.4149,
+          "joined/first quartile": 0.4585,
+          "joined/median": 0.4606,
+          "joined/mean": 0.4318,
+          "joined/third quartile": 0.4218,
+          "joined/every author the same": 0.4691,
+          "joined/cut to the median at random": 0.4572,
+          "joined/own texts stand aside": 0.4148,
+          "joined/what the texts are worth": 0.4273
+        },
+        "100 or more": {
+          "words/no limit": 0.3291,
+          "words/first quartile": 0.5025,
+          "words/median": 0.4944,
+          "words/mean": 0.4633,
+          "words/third quartile": 0.4514,
+          "words/every author the same": 0.5096,
+          "words/cut to the median at random": 0.4965,
+          "words/own texts stand aside": 0.3655,
+          "words/what the texts are worth": 0.3913,
+          "characters/no limit": 0.5212,
+          "characters/first quartile": 0.6548,
+          "characters/median": 0.6506,
+          "characters/mean": 0.6292,
+          "characters/third quartile": 0.6221,
+          "characters/every author the same": 0.6591,
+          "characters/cut to the median at random": 0.6524,
+          "characters/own texts stand aside": 0.5481,
+          "characters/what the texts are worth": 0.5825,
+          "meaning/no limit": 0.2704,
+          "meaning/first quartile": 0.3025,
+          "meaning/median": 0.3008,
+          "meaning/mean": 0.2951,
+          "meaning/third quartile": 0.2939,
+          "meaning/every author the same": 0.3009,
+          "meaning/cut to the median at random": 0.2962,
+          "meaning/own texts stand aside": 0.2934,
+          "meaning/what the texts are worth": 0.2967,
+          "joined/no limit": 0.5323,
+          "joined/first quartile": 0.6406,
+          "joined/median": 0.6413,
+          "joined/mean": 0.6284,
+          "joined/third quartile": 0.6224,
+          "joined/every author the same": 0.648,
+          "joined/cut to the median at random": 0.6403,
+          "joined/own texts stand aside": 0.5566,
+          "joined/what the texts are worth": 0.5866
+        }
+      }
+    },
+    "songshi": {
+      "attributed": 11732,
+      "authors": 160,
+      "limits_when_fold_1_is_attributed": {
+        "first quartile": 7.0,
+        "median": 19.5,
+        "mean": 73.5,
+        "third quartile": 73.8
+      },
+      "how_alike_two_texts_by_one_author_are": {
+        "words": 0.00208,
+        "characters": 0.00344,
+        "meaning": 0.0247
+      },
+      "systems": {
+        "words/no limit": {
+          "mrr": 0.3642,
+          "recall_at_1": 0.2371,
+          "author_mean_mrr": 0.221
+        },
+        "words/first quartile": {
+          "mrr": 0.4969,
+          "recall_at_1": 0.3883,
+          "author_mean_mrr": 0.2238
+        },
+        "words/median": {
+          "mrr": 0.4948,
+          "recall_at_1": 0.3875,
+          "author_mean_mrr": 0.2303
+        },
+        "words/mean": {
+          "mrr": 0.465,
+          "recall_at_1": 0.3551,
+          "author_mean_mrr": 0.2291
+        },
+        "words/third quartile": {
+          "mrr": 0.4668,
+          "recall_at_1": 0.3574,
+          "author_mean_mrr": 0.2294
+        },
+        "words/every author the same": {
+          "mrr": 0.5107,
+          "recall_at_1": 0.4058,
+          "author_mean_mrr": 0.2253
+        },
+        "words/cut to the median at random": {
+          "mrr": 0.4935,
+          "recall_at_1": 0.3837,
+          "author_mean_mrr": 0.2214
+        },
+        "words/own texts stand aside": {
+          "mrr": 0.4084,
+          "recall_at_1": 0.2895,
+          "author_mean_mrr": 0.2261
+        },
+        "words/what the texts are worth": {
+          "mrr": 0.4202,
+          "recall_at_1": 0.3027,
+          "author_mean_mrr": 0.229
+        },
+        "characters/no limit": {
+          "mrr": 0.5741,
+          "recall_at_1": 0.4644,
+          "author_mean_mrr": 0.3235
+        },
+        "characters/first quartile": {
+          "mrr": 0.6217,
+          "recall_at_1": 0.5224,
+          "author_mean_mrr": 0.2754
+        },
+        "characters/median": {
+          "mrr": 0.6308,
+          "recall_at_1": 0.5348,
+          "author_mean_mrr": 0.2905
+        },
+        "characters/mean": {
+          "mrr": 0.6251,
+          "recall_at_1": 0.5301,
+          "author_mean_mrr": 0.3071
+        },
+        "characters/third quartile": {
+          "mrr": 0.6254,
+          "recall_at_1": 0.5303,
+          "author_mean_mrr": 0.3058
+        },
+        "characters/every author the same": {
+          "mrr": 0.6346,
+          "recall_at_1": 0.5387,
+          "author_mean_mrr": 0.2774
+        },
+        "characters/cut to the median at random": {
+          "mrr": 0.623,
+          "recall_at_1": 0.525,
+          "author_mean_mrr": 0.2765
+        },
+        "characters/own texts stand aside": {
+          "mrr": 0.6021,
+          "recall_at_1": 0.5027,
+          "author_mean_mrr": 0.3192
+        },
+        "characters/what the texts are worth": {
+          "mrr": 0.6175,
+          "recall_at_1": 0.52,
+          "author_mean_mrr": 0.3197
+        },
+        "meaning/no limit": {
+          "mrr": 0.2723,
+          "recall_at_1": 0.165,
+          "author_mean_mrr": 0.2021
+        },
+        "meaning/first quartile": {
+          "mrr": 0.2969,
+          "recall_at_1": 0.1822,
+          "author_mean_mrr": 0.2052
+        },
+        "meaning/median": {
+          "mrr": 0.2969,
+          "recall_at_1": 0.185,
+          "author_mean_mrr": 0.2037
+        },
+        "meaning/mean": {
+          "mrr": 0.2912,
+          "recall_at_1": 0.1824,
+          "author_mean_mrr": 0.2035
+        },
+        "meaning/third quartile": {
+          "mrr": 0.2917,
+          "recall_at_1": 0.1829,
+          "author_mean_mrr": 0.2041
+        },
+        "meaning/every author the same": {
+          "mrr": 0.3018,
+          "recall_at_1": 0.189,
+          "author_mean_mrr": 0.1969
+        },
+        "meaning/cut to the median at random": {
+          "mrr": 0.2915,
+          "recall_at_1": 0.18,
+          "author_mean_mrr": 0.202
+        },
+        "meaning/own texts stand aside": {
+          "mrr": 0.2995,
+          "recall_at_1": 0.1927,
+          "author_mean_mrr": 0.2016
+        },
+        "meaning/what the texts are worth": {
+          "mrr": 0.2934,
+          "recall_at_1": 0.1823,
+          "author_mean_mrr": 0.2059
+        },
+        "joined/no limit": {
+          "mrr": 0.5616,
+          "recall_at_1": 0.4465,
+          "author_mean_mrr": 0.3285
+        },
+        "joined/first quartile": {
+          "mrr": 0.6128,
+          "recall_at_1": 0.5107,
+          "author_mean_mrr": 0.2904
+        },
+        "joined/median": {
+          "mrr": 0.6204,
+          "recall_at_1": 0.521,
+          "author_mean_mrr": 0.3035
+        },
+        "joined/mean": {
+          "mrr": 0.6154,
+          "recall_at_1": 0.517,
+          "author_mean_mrr": 0.3162
+        },
+        "joined/third quartile": {
+          "mrr": 0.6159,
+          "recall_at_1": 0.5176,
+          "author_mean_mrr": 0.3155
+        },
+        "joined/every author the same": {
+          "mrr": 0.6262,
+          "recall_at_1": 0.5266,
+          "author_mean_mrr": 0.2911
+        },
+        "joined/cut to the median at random": {
+          "mrr": 0.6149,
+          "recall_at_1": 0.5136,
+          "author_mean_mrr": 0.2937
+        },
+        "joined/own texts stand aside": {
+          "mrr": 0.5905,
+          "recall_at_1": 0.485,
+          "author_mean_mrr": 0.3271
+        },
+        "joined/what the texts are worth": {
+          "mrr": 0.6032,
+          "recall_at_1": 0.4994,
+          "author_mean_mrr": 0.3264
+        }
+      },
+      "median_minus": [
+        {
+          "system": "words/median",
+          "minus": "words/no limit",
+          "mrr_difference": 0.1306,
+          "ci95": [
+            0.1258,
+            0.136
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0093,
+          "artist_mean_ci95": [
+            -0.0039,
+            0.023
+          ],
+          "artists_better": 71,
+          "artists_worse": 88
+        },
+        {
+          "system": "words/median",
+          "minus": "words/first quartile",
+          "mrr_difference": -0.0021,
+          "ci95": [
+            -0.0039,
+            -0.0002
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0065,
+          "artist_mean_ci95": [
+            0.0013,
+            0.0136
+          ],
+          "artists_better": 103,
+          "artists_worse": 56
+        },
+        {
+          "system": "words/median",
+          "minus": "words/mean",
+          "mrr_difference": 0.0298,
+          "ci95": [
+            0.0269,
+            0.0325
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0012,
+          "artist_mean_ci95": [
+            -0.0059,
+            0.0082
+          ],
+          "artists_better": 74,
+          "artists_worse": 85
+        },
+        {
+          "system": "words/median",
+          "minus": "words/third quartile",
+          "mrr_difference": 0.028,
+          "ci95": [
+            0.0251,
+            0.0306
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0009,
+          "artist_mean_ci95": [
+            -0.0063,
+            0.0076
+          ],
+          "artists_better": 74,
+          "artists_worse": 85
+        },
+        {
+          "system": "words/median",
+          "minus": "words/every author the same",
+          "mrr_difference": -0.0159,
+          "ci95": [
+            -0.0175,
+            -0.0142
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0051,
+          "artist_mean_ci95": [
+            -0.0026,
+            0.0138
+          ],
+          "artists_better": 66,
+          "artists_worse": 93
+        },
+        {
+          "system": "words/median",
+          "minus": "words/cut to the median at random",
+          "mrr_difference": 0.0013,
+          "ci95": [
+            -0.0009,
+            0.0036
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.009,
+          "artist_mean_ci95": [
+            0.0041,
+            0.0154
+          ],
+          "artists_better": 110,
+          "artists_worse": 49
+        },
+        {
+          "system": "words/median",
+          "minus": "words/own texts stand aside",
+          "mrr_difference": 0.0864,
+          "ci95": [
+            0.0822,
+            0.0906
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0042,
+          "artist_mean_ci95": [
+            -0.0068,
+            0.0154
+          ],
+          "artists_better": 71,
+          "artists_worse": 88
+        },
+        {
+          "system": "words/median",
+          "minus": "words/what the texts are worth",
+          "mrr_difference": 0.0746,
+          "ci95": [
+            0.0708,
+            0.0787
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0013,
+          "artist_mean_ci95": [
+            -0.0087,
+            0.0114
+          ],
+          "artists_better": 69,
+          "artists_worse": 90
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/no limit",
+          "mrr_difference": 0.0567,
+          "ci95": [
+            0.0523,
+            0.0613
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.033,
+          "artist_mean_ci95": [
+            -0.0466,
+            -0.0189
+          ],
+          "artists_better": 43,
+          "artists_worse": 115
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/first quartile",
+          "mrr_difference": 0.0091,
+          "ci95": [
+            0.0073,
+            0.0107
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0152,
+          "artist_mean_ci95": [
+            0.0108,
+            0.0198
+          ],
+          "artists_better": 135,
+          "artists_worse": 24
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/mean",
+          "mrr_difference": 0.0057,
+          "ci95": [
+            0.0033,
+            0.0081
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0166,
+          "artist_mean_ci95": [
+            -0.0261,
+            -0.0079
+          ],
+          "artists_better": 57,
+          "artists_worse": 100
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/third quartile",
+          "mrr_difference": 0.0054,
+          "ci95": [
+            0.003,
+            0.0077
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0152,
+          "artist_mean_ci95": [
+            -0.0237,
+            -0.0073
+          ],
+          "artists_better": 57,
+          "artists_worse": 100
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/every author the same",
+          "mrr_difference": -0.0038,
+          "ci95": [
+            -0.005,
+            -0.0026
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0131,
+          "artist_mean_ci95": [
+            0.0068,
+            0.0204
+          ],
+          "artists_better": 79,
+          "artists_worse": 80
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/cut to the median at random",
+          "mrr_difference": 0.0078,
+          "ci95": [
+            0.0059,
+            0.0096
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.014,
+          "artist_mean_ci95": [
+            0.0104,
+            0.0181
+          ],
+          "artists_better": 139,
+          "artists_worse": 20
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/own texts stand aside",
+          "mrr_difference": 0.0286,
+          "ci95": [
+            0.0248,
+            0.0322
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0287,
+          "artist_mean_ci95": [
+            -0.041,
+            -0.0179
+          ],
+          "artists_better": 49,
+          "artists_worse": 109
+        },
+        {
+          "system": "characters/median",
+          "minus": "characters/what the texts are worth",
+          "mrr_difference": 0.0133,
+          "ci95": [
+            0.0102,
+            0.0164
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0292,
+          "artist_mean_ci95": [
+            -0.0396,
+            -0.0195
+          ],
+          "artists_better": 47,
+          "artists_worse": 111
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/no limit",
+          "mrr_difference": 0.0246,
+          "ci95": [
+            0.0215,
+            0.0278
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0016,
+          "artist_mean_ci95": [
+            -0.0052,
+            0.0077
+          ],
+          "artists_better": 88,
+          "artists_worse": 70
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/first quartile",
+          "mrr_difference": 0.0001,
+          "ci95": [
+            -0.0019,
+            0.0021
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": -0.0015,
+          "artist_mean_ci95": [
+            -0.005,
+            0.0018
+          ],
+          "artists_better": 73,
+          "artists_worse": 85
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/mean",
+          "mrr_difference": 0.0057,
+          "ci95": [
+            0.0034,
+            0.008
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0002,
+          "artist_mean_ci95": [
+            -0.004,
+            0.0038
+          ],
+          "artists_better": 84,
+          "artists_worse": 74
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/third quartile",
+          "mrr_difference": 0.0052,
+          "ci95": [
+            0.0029,
+            0.0074
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0004,
+          "artist_mean_ci95": [
+            -0.0044,
+            0.0034
+          ],
+          "artists_better": 83,
+          "artists_worse": 75
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/every author the same",
+          "mrr_difference": -0.0049,
+          "ci95": [
+            -0.0068,
+            -0.0029
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0068,
+          "artist_mean_ci95": [
+            0.0019,
+            0.012
+          ],
+          "artists_better": 84,
+          "artists_worse": 74
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/cut to the median at random",
+          "mrr_difference": 0.0054,
+          "ci95": [
+            0.0034,
+            0.0074
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0016,
+          "artist_mean_ci95": [
+            -0.0032,
+            0.0059
+          ],
+          "artists_better": 98,
+          "artists_worse": 59
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/own texts stand aside",
+          "mrr_difference": -0.0026,
+          "ci95": [
+            -0.0059,
+            0.0005
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0021,
+          "artist_mean_ci95": [
+            -0.0043,
+            0.0084
+          ],
+          "artists_better": 86,
+          "artists_worse": 72
+        },
+        {
+          "system": "meaning/median",
+          "minus": "meaning/what the texts are worth",
+          "mrr_difference": 0.0036,
+          "ci95": [
+            0.0023,
+            0.0049
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0022,
+          "artist_mean_ci95": [
+            -0.0047,
+            -0.0001
+          ],
+          "artists_better": 80,
+          "artists_worse": 77
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/no limit",
+          "mrr_difference": 0.0588,
+          "ci95": [
+            0.0546,
+            0.0632
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.025,
+          "artist_mean_ci95": [
+            -0.0379,
+            -0.013
+          ],
+          "artists_better": 51,
+          "artists_worse": 107
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/first quartile",
+          "mrr_difference": 0.0077,
+          "ci95": [
+            0.0058,
+            0.0095
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0132,
+          "artist_mean_ci95": [
+            0.0083,
+            0.0186
+          ],
+          "artists_better": 128,
+          "artists_worse": 30
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/mean",
+          "mrr_difference": 0.005,
+          "ci95": [
+            0.0027,
+            0.0074
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0127,
+          "artist_mean_ci95": [
+            -0.0209,
+            -0.0058
+          ],
+          "artists_better": 58,
+          "artists_worse": 100
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/third quartile",
+          "mrr_difference": 0.0045,
+          "ci95": [
+            0.0022,
+            0.0069
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.012,
+          "artist_mean_ci95": [
+            -0.019,
+            -0.0048
+          ],
+          "artists_better": 56,
+          "artists_worse": 102
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/every author the same",
+          "mrr_difference": -0.0057,
+          "ci95": [
+            -0.0071,
+            -0.0044
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0125,
+          "artist_mean_ci95": [
+            0.0049,
+            0.0209
+          ],
+          "artists_better": 77,
+          "artists_worse": 81
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/cut to the median at random",
+          "mrr_difference": 0.0055,
+          "ci95": [
+            0.0037,
+            0.0073
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0098,
+          "artist_mean_ci95": [
+            0.0059,
+            0.0138
+          ],
+          "artists_better": 127,
+          "artists_worse": 31
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/own texts stand aside",
+          "mrr_difference": 0.0299,
+          "ci95": [
+            0.0264,
+            0.0336
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0236,
+          "artist_mean_ci95": [
+            -0.0347,
+            -0.0132
+          ],
+          "artists_better": 54,
+          "artists_worse": 104
+        },
+        {
+          "system": "joined/median",
+          "minus": "joined/what the texts are worth",
+          "mrr_difference": 0.0172,
+          "ci95": [
+            0.0141,
+            0.0203
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0229,
+          "artist_mean_ci95": [
+            -0.0325,
+            -0.0137
+          ],
+          "artists_better": 49,
+          "artists_worse": 109
+        }
+      ],
+      "by_number_of_texts": {
+        "5-9": {
+          "words/no limit": 0.116,
+          "words/first quartile": 0.0743,
+          "words/median": 0.0949,
+          "words/mean": 0.107,
+          "words/third quartile": 0.1069,
+          "words/every author the same": 0.0562,
+          "words/cut to the median at random": 0.0802,
+          "words/own texts stand aside": 0.1102,
+          "words/what the texts are worth": 0.1111,
+          "characters/no limit": 0.1401,
+          "characters/first quartile": 0.0568,
+          "characters/median": 0.0798,
+          "characters/mean": 0.1143,
+          "characters/third quartile": 0.1111,
+          "characters/every author the same": 0.0468,
+          "characters/cut to the median at random": 0.0712,
+          "characters/own texts stand aside": 0.1277,
+          "characters/what the texts are worth": 0.119,
+          "meaning/no limit": 0.1193,
+          "meaning/first quartile": 0.1077,
+          "meaning/median": 0.1121,
+          "meaning/mean": 0.119,
+          "meaning/third quartile": 0.1196,
+          "meaning/every author the same": 0.0818,
+          "meaning/cut to the median at random": 0.1113,
+          "meaning/own texts stand aside": 0.1101,
+          "meaning/what the texts are worth": 0.117,
+          "joined/no limit": 0.1437,
+          "joined/first quartile": 0.0847,
+          "joined/median": 0.1113,
+          "joined/mean": 0.134,
+          "joined/third quartile": 0.1314,
+          "joined/every author the same": 0.0637,
+          "joined/cut to the median at random": 0.0999,
+          "joined/own texts stand aside": 0.1405,
+          "joined/what the texts are worth": 0.1374
+        },
+        "10-19": {
+          "words/no limit": 0.1898,
+          "words/first quartile": 0.1203,
+          "words/median": 0.1351,
+          "words/mean": 0.1772,
+          "words/third quartile": 0.1774,
+          "words/every author the same": 0.1172,
+          "words/cut to the median at random": 0.1188,
+          "words/own texts stand aside": 0.1893,
+          "words/what the texts are worth": 0.1881,
+          "characters/no limit": 0.2468,
+          "characters/first quartile": 0.1557,
+          "characters/median": 0.1775,
+          "characters/mean": 0.2207,
+          "characters/third quartile": 0.2193,
+          "characters/every author the same": 0.1383,
+          "characters/cut to the median at random": 0.1492,
+          "characters/own texts stand aside": 0.2388,
+          "characters/what the texts are worth": 0.2362,
+          "meaning/no limit": 0.1861,
+          "meaning/first quartile": 0.1808,
+          "meaning/median": 0.1836,
+          "meaning/mean": 0.187,
+          "meaning/third quartile": 0.1875,
+          "meaning/every author the same": 0.1772,
+          "meaning/cut to the median at random": 0.1825,
+          "meaning/own texts stand aside": 0.181,
+          "meaning/what the texts are worth": 0.1898,
+          "joined/no limit": 0.2684,
+          "joined/first quartile": 0.1674,
+          "joined/median": 0.1879,
+          "joined/mean": 0.235,
+          "joined/third quartile": 0.235,
+          "joined/every author the same": 0.1639,
+          "joined/cut to the median at random": 0.1724,
+          "joined/own texts stand aside": 0.261,
+          "joined/what the texts are worth": 0.2526
+        },
+        "20-49": {
+          "words/no limit": 0.1841,
+          "words/first quartile": 0.1604,
+          "words/median": 0.1494,
+          "words/mean": 0.1655,
+          "words/third quartile": 0.1642,
+          "words/every author the same": 0.1609,
+          "words/cut to the median at random": 0.1416,
+          "words/own texts stand aside": 0.1783,
+          "words/what the texts are worth": 0.1822,
+          "characters/no limit": 0.2708,
+          "characters/first quartile": 0.1694,
+          "characters/median": 0.1758,
+          "characters/mean": 0.222,
+          "characters/third quartile": 0.2205,
+          "characters/every author the same": 0.1785,
+          "characters/cut to the median at random": 0.1577,
+          "characters/own texts stand aside": 0.2537,
+          "characters/what the texts are worth": 0.2471,
+          "meaning/no limit": 0.1519,
+          "meaning/first quartile": 0.1542,
+          "meaning/median": 0.1474,
+          "meaning/mean": 0.1518,
+          "meaning/third quartile": 0.1517,
+          "meaning/every author the same": 0.1476,
+          "meaning/cut to the median at random": 0.1445,
+          "meaning/own texts stand aside": 0.1456,
+          "meaning/what the texts are worth": 0.1528,
+          "joined/no limit": 0.2729,
+          "joined/first quartile": 0.2028,
+          "joined/median": 0.1997,
+          "joined/mean": 0.2284,
+          "joined/third quartile": 0.2279,
+          "joined/every author the same": 0.2064,
+          "joined/cut to the median at random": 0.1846,
+          "joined/own texts stand aside": 0.2548,
+          "joined/what the texts are worth": 0.2456
+        },
+        "50-99": {
+          "words/no limit": 0.2572,
+          "words/first quartile": 0.2838,
+          "words/median": 0.2776,
+          "words/mean": 0.2422,
+          "words/third quartile": 0.242,
+          "words/every author the same": 0.2964,
+          "words/cut to the median at random": 0.2775,
+          "words/own texts stand aside": 0.2594,
+          "words/what the texts are worth": 0.2615,
+          "characters/no limit": 0.4048,
+          "characters/first quartile": 0.3601,
+          "characters/median": 0.3688,
+          "characters/mean": 0.3537,
+          "characters/third quartile": 0.3512,
+          "characters/every author the same": 0.3805,
+          "characters/cut to the median at random": 0.362,
+          "characters/own texts stand aside": 0.3934,
+          "characters/what the texts are worth": 0.3931,
+          "meaning/no limit": 0.2357,
+          "meaning/first quartile": 0.264,
+          "meaning/median": 0.2496,
+          "meaning/mean": 0.2339,
+          "meaning/third quartile": 0.2351,
+          "meaning/every author the same": 0.2564,
+          "meaning/cut to the median at random": 0.2459,
+          "meaning/own texts stand aside": 0.2354,
+          "meaning/what the texts are worth": 0.2465,
+          "joined/no limit": 0.4084,
+          "joined/first quartile": 0.383,
+          "joined/median": 0.3881,
+          "joined/mean": 0.3692,
+          "joined/third quartile": 0.3688,
+          "joined/every author the same": 0.3969,
+          "joined/cut to the median at random": 0.3833,
+          "joined/own texts stand aside": 0.4012,
+          "joined/what the texts are worth": 0.4032
+        },
+        "100 or more": {
+          "words/no limit": 0.4039,
+          "words/first quartile": 0.5745,
+          "words/median": 0.5724,
+          "words/mean": 0.5374,
+          "words/third quartile": 0.5398,
+          "words/every author the same": 0.5905,
+          "words/cut to the median at random": 0.572,
+          "words/own texts stand aside": 0.4607,
+          "words/what the texts are worth": 0.4753,
+          "characters/no limit": 0.6409,
+          "characters/first quartile": 0.7202,
+          "characters/median": 0.7286,
+          "characters/mean": 0.719,
+          "characters/third quartile": 0.72,
+          "characters/every author the same": 0.7337,
+          "characters/cut to the median at random": 0.722,
+          "characters/own texts stand aside": 0.6802,
+          "characters/what the texts are worth": 0.7007,
+          "meaning/no limit": 0.2915,
+          "meaning/first quartile": 0.3186,
+          "meaning/median": 0.3213,
+          "meaning/mean": 0.3161,
+          "meaning/third quartile": 0.3165,
+          "meaning/every author the same": 0.3273,
+          "meaning/cut to the median at random": 0.3152,
+          "meaning/own texts stand aside": 0.3272,
+          "meaning/what the texts are worth": 0.3166,
+          "joined/no limit": 0.6233,
+          "joined/first quartile": 0.702,
+          "joined/median": 0.7097,
+          "joined/mean": 0.7027,
+          "joined/third quartile": 0.7035,
+          "joined/every author the same": 0.7172,
+          "joined/cut to the median at random": 0.7051,
+          "joined/own texts stand aside": 0.6628,
+          "joined/what the texts are worth": 0.6796
+        }
+      }
+    }
+  },
+  "same_as_elsewhere": {
+    "members": 0.0,
+    "poems": 0.0,
+    "ci": 0.0,
+    "songshi": 0.0
+  },
+  "privacy": "Aggregate scores of public texts; no text is repeated.",
+  "minutes": 106.39
+}
