@@ -20,7 +20,15 @@ standard deviations above the average of all poets. Written down before the othe
  X1 the credit between texts of different authors is larger in an even crowd than in the crowd as it is, and the subtraction lowers it
  X2 the lead of wrong authors with a hundred texts or more over those with five to nine, in their average standardised score, is larger in an
     even crowd than in the crowd as it is, and the subtraction lowers it
-Read for poems, ci, songshi and songshi_next and for every description, X2 also for the joined score. Whatever comes out is reported.
+ X3 the account gives the size of the rest. It knows a part c shared by all texts, a part a shared by the texts of an author, and a private part
+    e, measured on the cosines of the first fold. For a text by A, a known text by B then earns, before the scaling,
+        1 / (1/c + H)  *  (lam + w_A e) / (lam + w_A m_A)  *  lam / (lam + w_B m_B),    m_D = k_D a + e,    H = sum over D of w_D k_D / (lam + w_D m_D)
+    with k_D known texts of weight w_D each. If H is far larger than 1/c, this hardly depends on how strong the shared part was, and about
+    lam / (sum of all weights) is left. True for a description if the measured average credit between texts of different authors lies between
+    half and twice the expected one, in the crowd as it is and in the even one, the average left to the ridge. For the words of the one fold
+    the account had given 0.00007 and 0.00039; the crowds weighed 13,183 and 3,001.
+Read for poems, ci, songshi and songshi_next and for every description, X2 also for the joined score. Whatever comes out is reported. (X3 was
+added some hours after X1 and X2, also before the run.)
 
 Four folds known, the fifth attributed, results from folds 1 to 4.
 
@@ -44,6 +52,7 @@ from competing_exemplars import crowd_inverse, reciprocal_ranks, zscore_rows  # 
 from competing_exemplars_limits import FOLDS, counts  # noqa: E402
 from competing_exemplars_next_poets import CROWDS, EVEN, FIRST, PLAIN, as_the_crowd_sees_them  # noqa: E402
 from competing_exemplars_public import BANDS, SPACES, describe  # noqa: E402
+from competing_exemplars_size_v3 import three_numbers  # noqa: E402
 from competing_exemplars_v3 import cosines  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import collection  # noqa: E402
@@ -87,6 +96,19 @@ def credits_and_scores(A, known, labels, groups, weights, L, at):
     return out, found
 
 
+def expected_credit(c, a, e, known, asked, weight, lam=1.0):
+    """What X3 expects: the average scaled credit of a known text for a text by another author. known, asked: how many texts of every author
+    are known and are attributed; weight: how much a known text of every author counts in the crowd."""
+    k, n, w = (np.asarray(x, dtype=np.float64)[np.asarray(known) > 0] for x in (known, asked, weight))
+    m = k * a + e
+    rest, gives, takes = 1.0 / (1.0 / c + (w * k / (lam + w * m)).sum()), lam / (lam + w * m), (lam + w * e) / (lam + w * m)
+    new = e + a * takes + rest * takes ** 2                                  # what is left of a new text's similarity with itself, and of a known one's
+    old = lam * (m / (k * (lam + w * m)) + (1.0 - 1.0 / k) * e / (lam + w * e)) + rest * gives ** 2
+    credit, pairs = rest * np.outer(takes / np.sqrt(new), gives / np.sqrt(old)), np.outer(n, k)
+    np.fill_diagonal(pairs, 0.0)
+    return float((credit * pairs).sum() / pairs.sum())
+
+
 def wrong_authors(z, truth, sizes):
     """{band: average and standard deviation of the standardised scores of the authors who did not write the text, and their number}."""
     wrong = np.isfinite(z)
@@ -103,17 +125,26 @@ def wrong_authors(z, truth, sizes):
 def study(get, d, clock, name):
     labels, groups, weights, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     sizes, test = np.bincount(labels, minlength=L), np.isin(fold, FOLDS)
-    scores, credit = {}, {}
+    scores, credit, account, crowd_weight = {}, {}, {}, {}
+    develop = np.flatnonzero(fold == 0)
     for s in SPACES:
         K = get(s).astype(np.float32)
+        account[s] = three_numbers(K[np.ix_(develop, develop)], labels[develop], groups[develop])
         for w in WAYS:
             out, found = np.zeros((len(labels), L)), []
             for k in FOLDS:
                 at, known, count = np.flatnonzero(fold == k), np.flatnonzero(fold != k), np.ones(len(labels))
                 count[known] = counts(CROWDS[w.removesuffix(FIRST)], labels[known], 0.0)
                 out[at], one = credits_and_scores(as_the_crowd_sees_them(K, known, count, w.endswith(FIRST)), known, labels, groups, weights, L, at)
+                if not w.endswith(FIRST):
+                    size = np.bincount(labels[known], minlength=L)
+                    each = np.bincount(labels[known], weights=count[known], minlength=L) / np.maximum(size, 1)
+                    one |= {"expected": expected_credit(*account[s], size, np.bincount(labels[at], minlength=L), each), "weight": float(count[known].sum())}
                 found.append(one)
             scores[s, w] = out[test]
+            if not w.endswith(FIRST):
+                credit[s, w, "expected"] = float(np.average([one["expected"] for one in found], weights=[one["between"][1] for one in found]))
+                crowd_weight[w] = round(float(np.mean([one["weight"] for one in found])), 1)
             credit[s, w] = {kind: sum(one[kind][0] for one in found) / sum(one[kind][1] for one in found) for kind in ("between", "within")}
             clock(f"{name}, {s}: {w}")
         del K
@@ -122,20 +153,26 @@ def study(get, d, clock, name):
         scores["joined", w] = sum(zscore_rows(scores[s, w]) for s in SPACES)
     for (s, w), x in scores.items():
         systems[f"{s}/{w}"] = {"mrr": round(float(reciprocal_ranks(x, truth).mean()), 4), "wrong_authors_standardised_scores": wrong_authors(zscore_rows(x), truth, sizes)} | (
-            {"average_credit_between_texts_of_different_authors": round(credit[s, w]["between"], 7), "average_credit_between_texts_of_one_author": round(credit[s, w]["within"], 7)} if s in SPACES else {})
-    return {"attributed": int(test.sum()), "authors": int(L), "systems": systems}
+            {"average_credit_between_texts_of_different_authors": round(credit[s, w]["between"], 7), "average_credit_between_texts_of_one_author": round(credit[s, w]["within"], 7)} if s in SPACES else {}) | (
+            {"expected_by_the_account": round(credit[s, w, "expected"], 7)} if (s, w, "expected") in credit else {})
+    return {"attributed": int(test.sum()), "authors": int(L), "weight_of_the_crowd": crowd_weight,
+            "account": {s: dict(zip(("c_shared", "a_author", "e_private"), (round(x, 5) for x in v))) for s, v in account.items()}, "systems": systems}
 
 
 def reading(b):
-    """X1 for the three descriptions, X2 also for the joined score."""
+    """X1 and X3 for the three descriptions, X2 also for the joined score."""
     def rest(s, w):
         return b["systems"][f"{s}/{w}"]["average_credit_between_texts_of_different_authors"]
 
     def lead(s, w):
         x = b["systems"][f"{s}/{w}"]["wrong_authors_standardised_scores"]
         return x[MANY]["average"] - x[FEW]["average"]
+
+    def as_expected(s, w):
+        return 0.5 <= rest(s, w) / b["systems"][f"{s}/{w}"]["expected_by_the_account"] <= 2.0
     return {"X1_an_even_crowd_leaves_more_and_the_subtraction_less": {s: bool(rest(s, EVEN) > rest(s, PLAIN) and rest(s, EVEN) > rest(s, EVEN + FIRST)) for s in SPACES},
-            "X2_so_do_the_leads_of_wrong_authors_with_many_texts": {s: bool(lead(s, EVEN) > lead(s, PLAIN) and lead(s, EVEN) > lead(s, EVEN + FIRST)) for s in (*SPACES, "joined")}}
+            "X2_so_do_the_leads_of_wrong_authors_with_many_texts": {s: bool(lead(s, EVEN) > lead(s, PLAIN) and lead(s, EVEN) > lead(s, EVEN + FIRST)) for s in (*SPACES, "joined")},
+            "X3_about_as_much_as_the_account_expects": {s: bool(as_expected(s, PLAIN) and as_expected(s, EVEN)) for s in SPACES}}
 
 
 def same_as_elsewhere(blocks):
@@ -163,16 +200,17 @@ def main() -> int:
         blocks[name] = study(lambda s: cosines(X[s]), c, clock, name)
         del c, X
         payload = {"arm": "competing exemplars: what is left of the average text after the competition",
-                   "status": "explains, tests no method; X1 and X2 were written down after the words of one fold of the Tang poems had been seen",
+                   "status": "explains, tests no method; X1 to X3 were written down after the words of one fold of the Tang poems had been seen",
                    "design": {"known": "four folds, the fifth attributed; results from folds 1 to 4", "credit": "scaled to one for a text and itself; pairs from one duplicate group left out",
-                              "standardised": "over all authors of a text, as for the joined score"},
+                              "standardised": "over all authors of a text, as for the joined score", "weight_of_the_crowd": "sum of the weights of the known texts, average over the folds",
+                              "account": "shared, author's and private part of a similarity, measured on the cosines of the first fold"},
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "collections": blocks, "verdict": {n: reading(b) for n, b in blocks.items()},
                    "largest_difference_to_the_program_on_the_next_poets": same_as_elsewhere(blocks),
                    "privacy": "Aggregate scores only: no text, per-author value, vector or similarity.", "minutes": round((time.time() - started) / 60, 2)}
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         for k, x in blocks[name]["systems"].items():
             z = x["wrong_authors_standardised_scores"]
-            print(f"{name}, {k}: credit between {x.get('average_credit_between_texts_of_different_authors')} within {x.get('average_credit_between_texts_of_one_author')}; "
+            print(f"{name}, {k}: credit between {x.get('average_credit_between_texts_of_different_authors')} expected {x.get('expected_by_the_account')} within {x.get('average_credit_between_texts_of_one_author')}; "
                   + "  ".join(f"{band} {v['average']:+.3f} ({v['standard_deviation']:.2f})" for band, v in z.items()))
         print(json.dumps(payload["verdict"][name], indent=1), flush=True)
     print("largest difference to the program on the next poets:", payload["largest_difference_to_the_program_on_the_next_poets"])
