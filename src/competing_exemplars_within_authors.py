@@ -228,7 +228,7 @@ def same_as_elsewhere(blocks, earlier):
             there = {s: trained["same_information"][s]["settings chosen for the mean over songs"]["systems"][OURS] for s in (*SPACES, JOINED)}
             gaps = [abs(there[s][a] - mine[f"{s}/{OURS}"][b_]) for s in there for a, b_ in (("mrr", "mrr"), ("recall_at_1", "recall_at_1"), ("artist_mean_mrr", "author_mean_mrr"))]
             for s in SPACES:
-                old = trained["settings"][s]["within-artist whitening"]["development_mrr"]
+                old = trained["settings"][f"{s}/within-artist whitening"]["development_mrr"]
                 new = b["settings"][s]["development_mrr"]
                 gaps += [abs(old[lam][aim] - new[str((float(lam), COUNTS[0], False))][aim]) for lam in old if str((float(lam), COUNTS[0], False)) in new for aim in AIMS]
         else:

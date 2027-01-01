@@ -153,10 +153,23 @@ class ReadingTests(unittest.TestCase):
                  "settings": {s: {"development_mrr": {str((1.0, "every text", False)): {"songs": 0.2, "artists": 0.1}}} for s in study.SPACES}}
         lyrics = {"mrr": 0.5, "recall_at_1": 0.4, "artist_mean_mrr": 0.3}
         trained = {"same_information": {s: {"settings chosen for the mean over songs": {"systems": {study.OURS: lyrics}}} for s in (*study.SPACES, "joined")},
-                   "settings": {s: {"within-artist whitening": {"development_mrr": {"0.3": {"songs": 9, "artists": 9}, "1.0": {"songs": 0.2, "artists": 0.1}}}} for s in study.SPACES}}
+                   "settings": {f"{s}/within-artist whitening": {"development_mrr": {"0.3": {"songs": 9, "artists": 9}, "1.0": {"songs": 0.2, "artists": 0.1}}} for s in study.SPACES}}
         public = {"part_1": {"poems": {"same_texts_known": {f"{s}/{r}": three | {"mrr": 0.502} for s in study.SPACES for r in (study.OURS, study.EVEN)}}}}
         got = study.same_as_elsewhere({"lyrics": block, "poems": block}, (trained, public, None))
         self.assertEqual(got, {"lyrics": {"figures_compared": 18, "largest_difference": 0.0}, "poems": {"figures_compared": 18, "largest_difference": 0.002}})
+
+    def test_the_published_files_are_read_rightly(self):
+        """A run that gave exactly the published figures would show no difference, for any collection."""
+        trained, public, fresh = earlier = study.earlier_results()
+        for name in (*public["part_1"], "songshi"):
+            there = (fresh["part_1_song_poems"] if name == "songshi" else public["part_1"][name])["same_texts_known"]
+            got = study.same_as_elsewhere({name: {"same_texts_known": {"settings chosen for the mean over texts": {"systems": there}}}}, earlier)
+            self.assertEqual(got, {name: {"figures_compared": 18, "largest_difference": 0.0}})
+        systems = {f"{s}/{study.OURS}": x | {"author_mean_mrr": x["artist_mean_mrr"]} for s in (*study.SPACES, "joined")
+                   for x in [trained["same_information"][s]["settings chosen for the mean over songs"]["systems"][study.OURS]]}
+        settings = {s: {"development_mrr": {str((float(lam), "every text", False)): x for lam, x in trained["settings"][f"{s}/within-artist whitening"]["development_mrr"].items()}} for s in study.SPACES}
+        block = {"same_texts_known": {"settings chosen for the mean over texts": {"systems": systems}}, "settings": settings}
+        self.assertEqual(study.same_as_elsewhere({"lyrics": block}, earlier), {"lyrics": {"figures_compared": 12 + 3 * 7 * 2, "largest_difference": 0.0}})
 
 
 if __name__ == "__main__":
