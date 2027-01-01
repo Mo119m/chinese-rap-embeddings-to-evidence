@@ -1,0 +1,6121 @@
+{
+  "arm": "competing exemplars: who is named for texts by others",
+  "status": "index of Alipoormolabashi et al. (2025), added on 31 December 2026 after all other results had been read; rules published before the run",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4"
+  },
+  "read_at_k": 10,
+  "collections": {
+    "lyrics": {
+      "texts_attributed": 5815,
+      "authors": 226,
+      "random_order": {
+        "1": 0.0789,
+        "5": 0.0356,
+        "10": 0.0254,
+        "15": 0.021,
+        "20": 0.0184
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.5499,
+            "5": 0.5278,
+            "10": 0.5201,
+            "15": 0.5106,
+            "20": 0.5042
+          },
+          "highest_risk_times_expected": 6.11,
+          "authors_above_twice_the_expected_count": 0.1726,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7744,
+              "ci95": [
+                0.7036,
+                0.8264
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7983,
+              "ci95": [
+                0.7391,
+                0.8433
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.4834,
+            "5": 0.4377,
+            "10": 0.3907,
+            "15": 0.3542,
+            "20": 0.3176
+          },
+          "highest_risk_times_expected": 4.84,
+          "authors_above_twice_the_expected_count": 0.1372,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.2933,
+              "ci95": [
+                0.1713,
+                0.4104
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.1217,
+              "ci95": [
+                -0.0089,
+                0.2566
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.3912,
+            "5": 0.3626,
+            "10": 0.352,
+            "15": 0.3437,
+            "20": 0.3393
+          },
+          "highest_risk_times_expected": 3.48,
+          "authors_above_twice_the_expected_count": 0.1549,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3811,
+              "ci95": [
+                0.2482,
+                0.4977
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5702,
+              "ci95": [
+                0.4716,
+                0.6532
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.1929,
+            "5": 0.1306,
+            "10": 0.1087,
+            "15": 0.097,
+            "20": 0.0916
+          },
+          "highest_risk_times_expected": 1.68,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3318,
+              "ci95": [
+                0.1931,
+                0.4567
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4213,
+              "ci95": [
+                0.3009,
+                0.5268
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.2118,
+            "5": 0.1497,
+            "10": 0.1237,
+            "15": 0.1111,
+            "20": 0.1032
+          },
+          "highest_risk_times_expected": 1.9,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5733,
+              "ci95": [
+                0.4563,
+                0.671
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5708,
+              "ci95": [
+                0.47,
+                0.6558
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.6433,
+            "5": 0.6095,
+            "10": 0.5738,
+            "15": 0.5644,
+            "20": 0.5586
+          },
+          "highest_risk_times_expected": 7.73,
+          "authors_above_twice_the_expected_count": 0.1726,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7578,
+              "ci95": [
+                0.681,
+                0.8147
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.6472,
+              "ci95": [
+                0.5623,
+                0.7154
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.6558,
+            "5": 0.6189,
+            "10": 0.5916,
+            "15": 0.5721,
+            "20": 0.5457
+          },
+          "highest_risk_times_expected": 9.07,
+          "authors_above_twice_the_expected_count": 0.1549,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3611,
+              "ci95": [
+                0.2439,
+                0.472
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.1195,
+              "ci95": [
+                -0.0154,
+                0.2564
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.465,
+            "5": 0.4432,
+            "10": 0.43,
+            "15": 0.4203,
+            "20": 0.4135
+          },
+          "highest_risk_times_expected": 4.95,
+          "authors_above_twice_the_expected_count": 0.1593,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5349,
+              "ci95": [
+                0.4152,
+                0.6342
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5334,
+              "ci95": [
+                0.4189,
+                0.6299
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.2832,
+            "5": 0.2139,
+            "10": 0.1713,
+            "15": 0.1492,
+            "20": 0.1348
+          },
+          "highest_risk_times_expected": 2.2,
+          "authors_above_twice_the_expected_count": 0.0177,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.4558,
+              "ci95": [
+                0.333,
+                0.5726
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.437,
+              "ci95": [
+                0.3239,
+                0.5372
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.3086,
+            "5": 0.2366,
+            "10": 0.1956,
+            "15": 0.1722,
+            "20": 0.156
+          },
+          "highest_risk_times_expected": 2.48,
+          "authors_above_twice_the_expected_count": 0.0177,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.608,
+              "ci95": [
+                0.503,
+                0.6972
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5143,
+              "ci95": [
+                0.4112,
+                0.6054
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.342,
+            "5": 0.2887,
+            "10": 0.2664,
+            "15": 0.255,
+            "20": 0.249
+          },
+          "highest_risk_times_expected": 3.2,
+          "authors_above_twice_the_expected_count": 0.0841,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5852,
+              "ci95": [
+                0.4744,
+                0.6731
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.3162,
+              "ci95": [
+                0.1815,
+                0.4297
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.3321,
+            "5": 0.2908,
+            "10": 0.2598,
+            "15": 0.2397,
+            "20": 0.2252
+          },
+          "highest_risk_times_expected": 3.41,
+          "authors_above_twice_the_expected_count": 0.1018,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.2638,
+              "ci95": [
+                0.1329,
+                0.3826
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": -0.2564,
+              "ci95": [
+                -0.3764,
+                -0.1311
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.4024,
+            "5": 0.2817,
+            "10": 0.2296,
+            "15": 0.2084,
+            "20": 0.1941
+          },
+          "highest_risk_times_expected": 3.99,
+          "authors_above_twice_the_expected_count": 0.0664,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.2933,
+              "ci95": [
+                -0.4125,
+                -0.1684
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": -0.3339,
+              "ci95": [
+                -0.4524,
+                -0.2056
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.1443,
+            "5": 0.0848,
+            "10": 0.0709,
+            "15": 0.0658,
+            "20": 0.0633
+          },
+          "highest_risk_times_expected": 1.66,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.4799,
+              "ci95": [
+                0.3463,
+                0.5843
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.3994,
+              "ci95": [
+                0.2741,
+                0.505
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.15,
+            "5": 0.0888,
+            "10": 0.0762,
+            "15": 0.0701,
+            "20": 0.0671
+          },
+          "highest_risk_times_expected": 1.67,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5679,
+              "ci95": [
+                0.4511,
+                0.6594
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4222,
+              "ci95": [
+                0.3023,
+                0.5228
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.5423,
+            "5": 0.504,
+            "10": 0.4787,
+            "15": 0.4663,
+            "20": 0.4619
+          },
+          "highest_risk_times_expected": 4.51,
+          "authors_above_twice_the_expected_count": 0.1681,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7822,
+              "ci95": [
+                0.7095,
+                0.8365
+              ]
+            }
+          }
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.5218,
+            "5": 0.4639,
+            "10": 0.4122,
+            "15": 0.3739,
+            "20": 0.3376
+          },
+          "highest_risk_times_expected": 4.84,
+          "authors_above_twice_the_expected_count": 0.1637,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3158,
+              "ci95": [
+                0.1941,
+                0.4312
+              ]
+            }
+          }
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.3889,
+            "5": 0.3681,
+            "10": 0.3535,
+            "15": 0.3388,
+            "20": 0.3311
+          },
+          "highest_risk_times_expected": 3.42,
+          "authors_above_twice_the_expected_count": 0.1283,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.4784,
+              "ci95": [
+                0.3581,
+                0.5812
+              ]
+            }
+          }
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.24,
+            "5": 0.1722,
+            "10": 0.1396,
+            "15": 0.1221,
+            "20": 0.1108
+          },
+          "highest_risk_times_expected": 1.94,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5578,
+              "ci95": [
+                0.4426,
+                0.6604
+              ]
+            }
+          }
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.256,
+            "5": 0.1942,
+            "10": 0.1591,
+            "15": 0.1404,
+            "20": 0.1277
+          },
+          "highest_risk_times_expected": 2.0,
+          "authors_above_twice_the_expected_count": 0.0044,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6815,
+              "ci95": [
+                0.5892,
+                0.7591
+              ]
+            }
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.4114,
+          "ci95": [
+            -0.4128,
+            -0.402
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.282,
+          "ci95": [
+            -0.2851,
+            -0.2712
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2433,
+          "ci95": [
+            -0.2461,
+            -0.2339
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.3964,
+          "ci95": [
+            -0.3984,
+            -0.3875
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.267,
+          "ci95": [
+            -0.2703,
+            -0.2568
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2283,
+          "ci95": [
+            -0.2314,
+            -0.2195
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.015,
+          "ci95": [
+            0.0117,
+            0.0175
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.4025,
+          "ci95": [
+            -0.4079,
+            -0.3938
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.4203,
+          "ci95": [
+            -0.4272,
+            -0.4099
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2587,
+          "ci95": [
+            -0.2634,
+            -0.2506
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.3782,
+          "ci95": [
+            -0.3843,
+            -0.3697
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.396,
+          "ci95": [
+            -0.4032,
+            -0.3861
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2344,
+          "ci95": [
+            -0.2397,
+            -0.2265
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.0243,
+          "ci95": [
+            0.0215,
+            0.0263
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1955,
+          "ci95": [
+            -0.1979,
+            -0.1846
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1889,
+          "ci95": [
+            -0.1927,
+            -0.177
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1587,
+          "ci95": [
+            -0.1626,
+            -0.148
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1902,
+          "ci95": [
+            -0.1934,
+            -0.1803
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1836,
+          "ci95": [
+            -0.1882,
+            -0.1728
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1534,
+          "ci95": [
+            -0.1579,
+            -0.1434
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0053,
+          "ci95": [
+            0.0027,
+            0.0064
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.3391,
+          "ci95": [
+            -0.3427,
+            -0.3311
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.2726,
+          "ci95": [
+            -0.2766,
+            -0.264
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.2139,
+          "ci95": [
+            -0.2178,
+            -0.2059
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.3196,
+          "ci95": [
+            -0.3235,
+            -0.312
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.2531,
+          "ci95": [
+            -0.2575,
+            -0.2447
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1944,
+          "ci95": [
+            -0.1988,
+            -0.1866
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.0195,
+          "ci95": [
+            0.0169,
+            0.0214
+          ]
+        }
+      ]
+    },
+    "news": {
+      "texts_attributed": 3993,
+      "authors": 50,
+      "random_order": {
+        "1": 0.0451,
+        "5": 0.0211,
+        "10": 0.0158,
+        "15": 0.0138,
+        "20": 0.013
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.2705,
+            "5": 0.3451,
+            "10": 0.3812,
+            "15": 0.4388,
+            "20": 0.4938
+          },
+          "highest_risk_times_expected": 2.77,
+          "authors_above_twice_the_expected_count": 0.12,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.9181,
+              "ci95": [
+                0.8184,
+                0.9631
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.1678,
+            "5": 0.1569,
+            "10": 0.1324,
+            "15": 0.099,
+            "20": 0.0924
+          },
+          "highest_risk_times_expected": 1.46,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.5522,
+              "ci95": [
+                0.3201,
+                0.7227
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.2781,
+            "5": 0.353,
+            "10": 0.3855,
+            "15": 0.4438,
+            "20": 0.4956
+          },
+          "highest_risk_times_expected": 2.85,
+          "authors_above_twice_the_expected_count": 0.12,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.9209,
+              "ci95": [
+                0.8264,
+                0.9658
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.1524,
+            "5": 0.1587,
+            "10": 0.1221,
+            "15": 0.0934,
+            "20": 0.0658
+          },
+          "highest_risk_times_expected": 1.52,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.8562,
+              "ci95": [
+                0.7238,
+                0.9257
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.1524,
+            "5": 0.1587,
+            "10": 0.1221,
+            "15": 0.0934,
+            "20": 0.0658
+          },
+          "highest_risk_times_expected": 1.52,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.8562,
+              "ci95": [
+                0.7238,
+                0.9257
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.2835,
+            "5": 0.3813,
+            "10": 0.4089,
+            "15": 0.4564,
+            "20": 0.4985
+          },
+          "highest_risk_times_expected": 3.59,
+          "authors_above_twice_the_expected_count": 0.12,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.9268,
+              "ci95": [
+                0.851,
+                0.9634
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.1803,
+            "5": 0.17,
+            "10": 0.1405,
+            "15": 0.0916,
+            "20": 0.0852
+          },
+          "highest_risk_times_expected": 1.5,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.4938,
+              "ci95": [
+                0.234,
+                0.6942
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.2827,
+            "5": 0.3809,
+            "10": 0.4081,
+            "15": 0.4546,
+            "20": 0.4959
+          },
+          "highest_risk_times_expected": 3.59,
+          "authors_above_twice_the_expected_count": 0.12,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.9271,
+              "ci95": [
+                0.8513,
+                0.9638
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.1553,
+            "5": 0.1599,
+            "10": 0.1272,
+            "15": 0.0989,
+            "20": 0.0717
+          },
+          "highest_risk_times_expected": 1.47,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.8266,
+              "ci95": [
+                0.6639,
+                0.9087
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.1553,
+            "5": 0.1599,
+            "10": 0.1272,
+            "15": 0.0989,
+            "20": 0.0717
+          },
+          "highest_risk_times_expected": 1.47,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.8266,
+              "ci95": [
+                0.6639,
+                0.9087
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.2153,
+            "5": 0.2693,
+            "10": 0.2911,
+            "15": 0.3412,
+            "20": 0.3867
+          },
+          "highest_risk_times_expected": 2.33,
+          "authors_above_twice_the_expected_count": 0.06,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.8401,
+              "ci95": [
+                0.6851,
+                0.9288
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.1734,
+            "5": 0.1623,
+            "10": 0.1389,
+            "15": 0.0815,
+            "20": 0.0853
+          },
+          "highest_risk_times_expected": 1.48,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.4459,
+              "ci95": [
+                0.1605,
+                0.6519
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.2164,
+            "5": 0.2703,
+            "10": 0.2913,
+            "15": 0.3413,
+            "20": 0.3862
+          },
+          "highest_risk_times_expected": 2.34,
+          "authors_above_twice_the_expected_count": 0.06,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.8393,
+              "ci95": [
+                0.6838,
+                0.9278
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.1649,
+            "5": 0.1625,
+            "10": 0.1307,
+            "15": 0.1016,
+            "20": 0.0728
+          },
+          "highest_risk_times_expected": 1.38,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.6922,
+              "ci95": [
+                0.4642,
+                0.8316
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.1649,
+            "5": 0.1625,
+            "10": 0.1307,
+            "15": 0.1016,
+            "20": 0.0728
+          },
+          "highest_risk_times_expected": 1.38,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.6922,
+              "ci95": [
+                0.4642,
+                0.8316
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.2708,
+            "5": 0.3417,
+            "10": 0.3628,
+            "15": 0.4221,
+            "20": 0.4639
+          },
+          "highest_risk_times_expected": 2.91,
+          "authors_above_twice_the_expected_count": 0.08,
+          "risk_goes_with": {}
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.179,
+            "5": 0.1627,
+            "10": 0.1386,
+            "15": 0.0942,
+            "20": 0.0914
+          },
+          "highest_risk_times_expected": 1.48,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {}
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.2728,
+            "5": 0.3452,
+            "10": 0.3658,
+            "15": 0.4232,
+            "20": 0.465
+          },
+          "highest_risk_times_expected": 2.96,
+          "authors_above_twice_the_expected_count": 0.1,
+          "risk_goes_with": {}
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.1554,
+            "5": 0.1666,
+            "10": 0.1372,
+            "15": 0.1067,
+            "20": 0.0783
+          },
+          "highest_risk_times_expected": 1.48,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {}
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.1554,
+            "5": 0.1666,
+            "10": 0.1372,
+            "15": 0.1067,
+            "20": 0.0783
+          },
+          "highest_risk_times_expected": 1.48,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {}
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.2591,
+          "ci95": [
+            -0.2658,
+            -0.251
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.0103,
+          "ci95": [
+            -0.0181,
+            -0.0037
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2634,
+          "ci95": [
+            -0.2701,
+            -0.2552
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.2591,
+          "ci95": [
+            -0.2658,
+            -0.251
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.0103,
+          "ci95": [
+            -0.0181,
+            -0.0037
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2634,
+          "ci95": [
+            -0.2701,
+            -0.2552
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.2817,
+          "ci95": [
+            -0.2883,
+            -0.2736
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.0133,
+          "ci95": [
+            -0.0215,
+            -0.0058
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2809,
+          "ci95": [
+            -0.2877,
+            -0.2729
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.2817,
+          "ci95": [
+            -0.2883,
+            -0.2736
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.0133,
+          "ci95": [
+            -0.0215,
+            -0.0058
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2809,
+          "ci95": [
+            -0.2877,
+            -0.2729
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1604,
+          "ci95": [
+            -0.1677,
+            -0.1527
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.0082,
+          "ci95": [
+            -0.0164,
+            0.0002
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1606,
+          "ci95": [
+            -0.168,
+            -0.1529
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1604,
+          "ci95": [
+            -0.1677,
+            -0.1527
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.0082,
+          "ci95": [
+            -0.0164,
+            0.0002
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1606,
+          "ci95": [
+            -0.168,
+            -0.1529
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.2256,
+          "ci95": [
+            -0.2339,
+            -0.218
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.0014,
+          "ci95": [
+            -0.0101,
+            0.0059
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.2286,
+          "ci95": [
+            -0.2369,
+            -0.2209
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.2256,
+          "ci95": [
+            -0.2339,
+            -0.218
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.0014,
+          "ci95": [
+            -0.0101,
+            0.0059
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.2286,
+          "ci95": [
+            -0.2369,
+            -0.2209
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "forum, same topic": {
+      "texts_attributed": 3200,
+      "authors": 400,
+      "random_order": {
+        "1": 0.1398,
+        "5": 0.0633,
+        "10": 0.0451,
+        "15": 0.0371,
+        "20": 0.0323
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.4066,
+            "5": 0.3669,
+            "10": 0.3732,
+            "15": 0.3779,
+            "20": 0.384
+          },
+          "highest_risk_times_expected": 8.0,
+          "authors_above_twice_the_expected_count": 0.1225,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.0319,
+              "ci95": [
+                -0.0595,
+                0.1172
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.4586,
+            "5": 0.3908,
+            "10": 0.3765,
+            "15": 0.3645,
+            "20": 0.3571
+          },
+          "highest_risk_times_expected": 4.29,
+          "authors_above_twice_the_expected_count": 0.1325,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.6816,
+              "ci95": [
+                -0.7219,
+                -0.6298
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.4066,
+            "5": 0.3669,
+            "10": 0.3732,
+            "15": 0.3779,
+            "20": 0.384
+          },
+          "highest_risk_times_expected": 8.0,
+          "authors_above_twice_the_expected_count": 0.1225,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.0319,
+              "ci95": [
+                -0.0595,
+                0.1172
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.3405,
+            "5": 0.2287,
+            "10": 0.1841,
+            "15": 0.1622,
+            "20": 0.1452
+          },
+          "highest_risk_times_expected": 2.33,
+          "authors_above_twice_the_expected_count": 0.0175,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.4582,
+              "ci95": [
+                -0.5249,
+                -0.3886
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.3405,
+            "5": 0.2287,
+            "10": 0.1841,
+            "15": 0.1622,
+            "20": 0.1452
+          },
+          "highest_risk_times_expected": 2.33,
+          "authors_above_twice_the_expected_count": 0.0175,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.4582,
+              "ci95": [
+                -0.5249,
+                -0.3886
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.4527,
+            "5": 0.4312,
+            "10": 0.4412,
+            "15": 0.4453,
+            "20": 0.45
+          },
+          "highest_risk_times_expected": 7.44,
+          "authors_above_twice_the_expected_count": 0.1475,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.2433,
+              "ci95": [
+                0.1589,
+                0.3224
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.4612,
+            "5": 0.392,
+            "10": 0.369,
+            "15": 0.353,
+            "20": 0.3419
+          },
+          "highest_risk_times_expected": 5.3,
+          "authors_above_twice_the_expected_count": 0.1475,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.5842,
+              "ci95": [
+                -0.6423,
+                -0.5231
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.4467,
+            "5": 0.4324,
+            "10": 0.4404,
+            "15": 0.4466,
+            "20": 0.4519
+          },
+          "highest_risk_times_expected": 10.38,
+          "authors_above_twice_the_expected_count": 0.1375,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.1579,
+              "ci95": [
+                0.0697,
+                0.2406
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.3142,
+            "5": 0.2096,
+            "10": 0.1685,
+            "15": 0.1465,
+            "20": 0.129
+          },
+          "highest_risk_times_expected": 1.93,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.3031,
+              "ci95": [
+                -0.386,
+                -0.2208
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.3142,
+            "5": 0.2096,
+            "10": 0.1685,
+            "15": 0.1465,
+            "20": 0.129
+          },
+          "highest_risk_times_expected": 1.93,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.3031,
+              "ci95": [
+                -0.386,
+                -0.2208
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.4232,
+            "5": 0.3732,
+            "10": 0.3578,
+            "15": 0.3455,
+            "20": 0.3363
+          },
+          "highest_risk_times_expected": 3.89,
+          "authors_above_twice_the_expected_count": 0.1325,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.4048,
+              "ci95": [
+                -0.4728,
+                -0.3336
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.4414,
+            "5": 0.3909,
+            "10": 0.3703,
+            "15": 0.3596,
+            "20": 0.3531
+          },
+          "highest_risk_times_expected": 3.75,
+          "authors_above_twice_the_expected_count": 0.1425,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.7105,
+              "ci95": [
+                -0.7466,
+                -0.669
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.4198,
+            "5": 0.3768,
+            "10": 0.3627,
+            "15": 0.3522,
+            "20": 0.3436
+          },
+          "highest_risk_times_expected": 4.05,
+          "authors_above_twice_the_expected_count": 0.1325,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.3914,
+              "ci95": [
+                -0.4602,
+                -0.3203
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.3308,
+            "5": 0.2307,
+            "10": 0.1832,
+            "15": 0.162,
+            "20": 0.1455
+          },
+          "highest_risk_times_expected": 2.25,
+          "authors_above_twice_the_expected_count": 0.005,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.6046,
+              "ci95": [
+                -0.6528,
+                -0.5477
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.3308,
+            "5": 0.2307,
+            "10": 0.1832,
+            "15": 0.162,
+            "20": 0.1455
+          },
+          "highest_risk_times_expected": 2.25,
+          "authors_above_twice_the_expected_count": 0.005,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.6046,
+              "ci95": [
+                -0.6528,
+                -0.5477
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.4311,
+            "5": 0.3874,
+            "10": 0.3839,
+            "15": 0.385,
+            "20": 0.3848
+          },
+          "highest_risk_times_expected": 7.12,
+          "authors_above_twice_the_expected_count": 0.1425,
+          "risk_goes_with": {}
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.459,
+            "5": 0.4,
+            "10": 0.3832,
+            "15": 0.3723,
+            "20": 0.3639
+          },
+          "highest_risk_times_expected": 3.73,
+          "authors_above_twice_the_expected_count": 0.1525,
+          "risk_goes_with": {}
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.4273,
+            "5": 0.3886,
+            "10": 0.3872,
+            "15": 0.3885,
+            "20": 0.3884
+          },
+          "highest_risk_times_expected": 7.03,
+          "authors_above_twice_the_expected_count": 0.1375,
+          "risk_goes_with": {}
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.3575,
+            "5": 0.2596,
+            "10": 0.2209,
+            "15": 0.1939,
+            "20": 0.1746
+          },
+          "highest_risk_times_expected": 2.38,
+          "authors_above_twice_the_expected_count": 0.015,
+          "risk_goes_with": {}
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.3575,
+            "5": 0.2596,
+            "10": 0.2209,
+            "15": 0.1939,
+            "20": 0.1746
+          },
+          "highest_risk_times_expected": 2.38,
+          "authors_above_twice_the_expected_count": 0.015,
+          "risk_goes_with": {}
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.1891,
+          "ci95": [
+            -0.1949,
+            -0.1806
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.1924,
+          "ci95": [
+            -0.1968,
+            -0.1822
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.1891,
+          "ci95": [
+            -0.1949,
+            -0.1806
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.1891,
+          "ci95": [
+            -0.1949,
+            -0.1806
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.1924,
+          "ci95": [
+            -0.1968,
+            -0.1822
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.1891,
+          "ci95": [
+            -0.1949,
+            -0.1806
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.2727,
+          "ci95": [
+            -0.2771,
+            -0.262
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.2005,
+          "ci95": [
+            -0.2046,
+            -0.19
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2719,
+          "ci95": [
+            -0.2763,
+            -0.2615
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.2727,
+          "ci95": [
+            -0.2771,
+            -0.262
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.2005,
+          "ci95": [
+            -0.2046,
+            -0.19
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2719,
+          "ci95": [
+            -0.2763,
+            -0.2615
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1746,
+          "ci95": [
+            -0.1784,
+            -0.1654
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1871,
+          "ci95": [
+            -0.191,
+            -0.1772
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1795,
+          "ci95": [
+            -0.1834,
+            -0.1705
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1746,
+          "ci95": [
+            -0.1784,
+            -0.1654
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1871,
+          "ci95": [
+            -0.191,
+            -0.1772
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1795,
+          "ci95": [
+            -0.1834,
+            -0.1705
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.163,
+          "ci95": [
+            -0.1683,
+            -0.1553
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.1623,
+          "ci95": [
+            -0.1667,
+            -0.1545
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1663,
+          "ci95": [
+            -0.1715,
+            -0.1586
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.163,
+          "ci95": [
+            -0.1683,
+            -0.1553
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.1623,
+          "ci95": [
+            -0.1667,
+            -0.1545
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1663,
+          "ci95": [
+            -0.1715,
+            -0.1586
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "forum, other topic": {
+      "texts_attributed": 3200,
+      "authors": 400,
+      "random_order": {
+        "1": 0.1398,
+        "5": 0.0633,
+        "10": 0.0451,
+        "15": 0.0371,
+        "20": 0.0323
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.4092,
+            "5": 0.3418,
+            "10": 0.3476,
+            "15": 0.3553,
+            "20": 0.3639
+          },
+          "highest_risk_times_expected": 6.6,
+          "authors_above_twice_the_expected_count": 0.12,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.4418,
+              "ci95": [
+                0.3576,
+                0.5214
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.4026,
+            "5": 0.2886,
+            "10": 0.2544,
+            "15": 0.2424,
+            "20": 0.2359
+          },
+          "highest_risk_times_expected": 3.81,
+          "authors_above_twice_the_expected_count": 0.07,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.4273,
+              "ci95": [
+                -0.5089,
+                -0.342
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.4035,
+            "5": 0.3584,
+            "10": 0.3742,
+            "15": 0.3856,
+            "20": 0.3948
+          },
+          "highest_risk_times_expected": 5.99,
+          "authors_above_twice_the_expected_count": 0.1425,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.3571,
+              "ci95": [
+                0.2722,
+                0.4356
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.313,
+            "5": 0.188,
+            "10": 0.1478,
+            "15": 0.1294,
+            "20": 0.1201
+          },
+          "highest_risk_times_expected": 2.39,
+          "authors_above_twice_the_expected_count": 0.0075,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.0384,
+              "ci95": [
+                -0.141,
+                0.0633
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.313,
+            "5": 0.188,
+            "10": 0.1478,
+            "15": 0.1294,
+            "20": 0.1201
+          },
+          "highest_risk_times_expected": 2.39,
+          "authors_above_twice_the_expected_count": 0.0075,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.0384,
+              "ci95": [
+                -0.141,
+                0.0633
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.4138,
+            "5": 0.3857,
+            "10": 0.3948,
+            "15": 0.402,
+            "20": 0.4071
+          },
+          "highest_risk_times_expected": 6.94,
+          "authors_above_twice_the_expected_count": 0.1275,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.6279,
+              "ci95": [
+                0.5605,
+                0.6854
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.3932,
+            "5": 0.2887,
+            "10": 0.2599,
+            "15": 0.2471,
+            "20": 0.236
+          },
+          "highest_risk_times_expected": 4.25,
+          "authors_above_twice_the_expected_count": 0.075,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.3646,
+              "ci95": [
+                -0.4543,
+                -0.2683
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.4082,
+            "5": 0.3826,
+            "10": 0.3923,
+            "15": 0.4004,
+            "20": 0.4093
+          },
+          "highest_risk_times_expected": 6.75,
+          "authors_above_twice_the_expected_count": 0.135,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.5968,
+              "ci95": [
+                0.5262,
+                0.6613
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.3102,
+            "5": 0.1758,
+            "10": 0.136,
+            "15": 0.1198,
+            "20": 0.1121
+          },
+          "highest_risk_times_expected": 2.14,
+          "authors_above_twice_the_expected_count": 0.01,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.0966,
+              "ci95": [
+                -0.0098,
+                0.2004
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.3102,
+            "5": 0.1758,
+            "10": 0.136,
+            "15": 0.1198,
+            "20": 0.1121
+          },
+          "highest_risk_times_expected": 2.14,
+          "authors_above_twice_the_expected_count": 0.01,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.0966,
+              "ci95": [
+                -0.0098,
+                0.2004
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.3669,
+            "5": 0.2841,
+            "10": 0.2661,
+            "15": 0.263,
+            "20": 0.2642
+          },
+          "highest_risk_times_expected": 3.42,
+          "authors_above_twice_the_expected_count": 0.0925,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.1344,
+              "ci95": [
+                0.0432,
+                0.2225
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.3784,
+            "5": 0.2799,
+            "10": 0.2524,
+            "15": 0.2387,
+            "20": 0.229
+          },
+          "highest_risk_times_expected": 2.83,
+          "authors_above_twice_the_expected_count": 0.0625,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.4348,
+              "ci95": [
+                -0.5069,
+                -0.3571
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.3653,
+            "5": 0.2874,
+            "10": 0.2727,
+            "15": 0.2705,
+            "20": 0.2716
+          },
+          "highest_risk_times_expected": 3.4,
+          "authors_above_twice_the_expected_count": 0.0875,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": 0.155,
+              "ci95": [
+                0.065,
+                0.241
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.3167,
+            "5": 0.1863,
+            "10": 0.134,
+            "15": 0.1153,
+            "20": 0.1031
+          },
+          "highest_risk_times_expected": 2.16,
+          "authors_above_twice_the_expected_count": 0.0075,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.2119,
+              "ci95": [
+                -0.3003,
+                -0.1191
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.3167,
+            "5": 0.1863,
+            "10": 0.134,
+            "15": 0.1153,
+            "20": 0.1031
+          },
+          "highest_risk_times_expected": 2.16,
+          "authors_above_twice_the_expected_count": 0.0075,
+          "risk_goes_with": {
+            "closeness to the centre": {
+              "rank_correlation": -0.2119,
+              "ci95": [
+                -0.3003,
+                -0.1191
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.4057,
+            "5": 0.3259,
+            "10": 0.3201,
+            "15": 0.3254,
+            "20": 0.3331
+          },
+          "highest_risk_times_expected": 5.28,
+          "authors_above_twice_the_expected_count": 0.1125,
+          "risk_goes_with": {}
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.407,
+            "5": 0.2867,
+            "10": 0.2577,
+            "15": 0.246,
+            "20": 0.2397
+          },
+          "highest_risk_times_expected": 3.66,
+          "authors_above_twice_the_expected_count": 0.06,
+          "risk_goes_with": {}
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.4123,
+            "5": 0.3479,
+            "10": 0.3479,
+            "15": 0.3547,
+            "20": 0.3623
+          },
+          "highest_risk_times_expected": 4.96,
+          "authors_above_twice_the_expected_count": 0.1325,
+          "risk_goes_with": {}
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.3393,
+            "5": 0.2119,
+            "10": 0.1574,
+            "15": 0.1359,
+            "20": 0.1243
+          },
+          "highest_risk_times_expected": 2.25,
+          "authors_above_twice_the_expected_count": 0.015,
+          "risk_goes_with": {}
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.3393,
+            "5": 0.2119,
+            "10": 0.1574,
+            "15": 0.1359,
+            "20": 0.1243
+          },
+          "highest_risk_times_expected": 2.25,
+          "authors_above_twice_the_expected_count": 0.015,
+          "risk_goes_with": {}
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.1998,
+          "ci95": [
+            -0.2031,
+            -0.1885
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.1066,
+          "ci95": [
+            -0.1108,
+            -0.0966
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2264,
+          "ci95": [
+            -0.2301,
+            -0.2156
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.1998,
+          "ci95": [
+            -0.2031,
+            -0.1885
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.1066,
+          "ci95": [
+            -0.1108,
+            -0.0966
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2264,
+          "ci95": [
+            -0.2301,
+            -0.2156
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.2588,
+          "ci95": [
+            -0.2618,
+            -0.2472
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.1239,
+          "ci95": [
+            -0.1291,
+            -0.1135
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2563,
+          "ci95": [
+            -0.2595,
+            -0.2452
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.2588,
+          "ci95": [
+            -0.2618,
+            -0.2472
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.1239,
+          "ci95": [
+            -0.1291,
+            -0.1135
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2563,
+          "ci95": [
+            -0.2595,
+            -0.2452
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1321,
+          "ci95": [
+            -0.1348,
+            -0.1215
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1184,
+          "ci95": [
+            -0.1224,
+            -0.1074
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1387,
+          "ci95": [
+            -0.1414,
+            -0.1275
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1321,
+          "ci95": [
+            -0.1348,
+            -0.1215
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1184,
+          "ci95": [
+            -0.1224,
+            -0.1074
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1387,
+          "ci95": [
+            -0.1414,
+            -0.1275
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.1627,
+          "ci95": [
+            -0.1663,
+            -0.1523
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.1003,
+          "ci95": [
+            -0.104,
+            -0.0909
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1905,
+          "ci95": [
+            -0.194,
+            -0.1805
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.1627,
+          "ci95": [
+            -0.1663,
+            -0.1523
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.1003,
+          "ci95": [
+            -0.104,
+            -0.0909
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1905,
+          "ci95": [
+            -0.194,
+            -0.1805
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "members": {
+      "texts_attributed": 960,
+      "authors": 120,
+      "random_order": {
+        "1": 0.1402,
+        "5": 0.0643,
+        "10": 0.0466,
+        "15": 0.0389,
+        "20": 0.0346
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.5986,
+            "5": 0.5738,
+            "10": 0.5694,
+            "15": 0.5765,
+            "20": 0.5969
+          },
+          "highest_risk_times_expected": 7.41,
+          "authors_above_twice_the_expected_count": 0.1597,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8593,
+              "ci95": [
+                0.8323,
+                0.8843
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8669,
+              "ci95": [
+                0.8286,
+                0.901
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.4398,
+            "5": 0.3167,
+            "10": 0.2492,
+            "15": 0.1974,
+            "20": 0.1595
+          },
+          "highest_risk_times_expected": 2.68,
+          "authors_above_twice_the_expected_count": 0.0472,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6076,
+              "ci95": [
+                0.5633,
+                0.6563
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5159,
+              "ci95": [
+                0.4281,
+                0.6044
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.3964,
+            "5": 0.3359,
+            "10": 0.335,
+            "15": 0.3305,
+            "20": 0.3457
+          },
+          "highest_risk_times_expected": 4.02,
+          "authors_above_twice_the_expected_count": 0.0986,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.0788,
+              "ci95": [
+                -0.1431,
+                -0.0212
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.2291,
+              "ci95": [
+                0.1298,
+                0.3163
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.2364,
+            "5": 0.1468,
+            "10": 0.1271,
+            "15": 0.1147,
+            "20": 0.1074
+          },
+          "highest_risk_times_expected": 1.83,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.1145,
+              "ci95": [
+                0.0368,
+                0.1905
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4315,
+              "ci95": [
+                0.3463,
+                0.5061
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.365,
+            "5": 0.2501,
+            "10": 0.206,
+            "15": 0.1803,
+            "20": 0.1614
+          },
+          "highest_risk_times_expected": 2.49,
+          "authors_above_twice_the_expected_count": 0.0444,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7209,
+              "ci95": [
+                0.66,
+                0.7794
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7935,
+              "ci95": [
+                0.7486,
+                0.8308
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.562,
+            "5": 0.5518,
+            "10": 0.5517,
+            "15": 0.5631,
+            "20": 0.5841
+          },
+          "highest_risk_times_expected": 6.35,
+          "authors_above_twice_the_expected_count": 0.1708,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8481,
+              "ci95": [
+                0.8187,
+                0.8776
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.87,
+              "ci95": [
+                0.8268,
+                0.9071
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.4072,
+            "5": 0.2954,
+            "10": 0.2332,
+            "15": 0.1895,
+            "20": 0.1543
+          },
+          "highest_risk_times_expected": 2.26,
+          "authors_above_twice_the_expected_count": 0.0333,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5795,
+              "ci95": [
+                0.5358,
+                0.6286
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4392,
+              "ci95": [
+                0.3361,
+                0.5415
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.4305,
+            "5": 0.3572,
+            "10": 0.3424,
+            "15": 0.3382,
+            "20": 0.351
+          },
+          "highest_risk_times_expected": 4.88,
+          "authors_above_twice_the_expected_count": 0.1,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.2229,
+              "ci95": [
+                -0.2888,
+                -0.1636
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.1469,
+              "ci95": [
+                0.0345,
+                0.2525
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.2164,
+            "5": 0.1421,
+            "10": 0.1218,
+            "15": 0.1107,
+            "20": 0.1012
+          },
+          "highest_risk_times_expected": 1.67,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.0213,
+              "ci95": [
+                -0.0606,
+                0.0993
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.3894,
+              "ci95": [
+                0.2928,
+                0.4735
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.3129,
+            "5": 0.2098,
+            "10": 0.1665,
+            "15": 0.1444,
+            "20": 0.1305
+          },
+          "highest_risk_times_expected": 2.13,
+          "authors_above_twice_the_expected_count": 0.0181,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.625,
+              "ci95": [
+                0.5532,
+                0.6987
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7382,
+              "ci95": [
+                0.6786,
+                0.7891
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.3959,
+            "5": 0.3125,
+            "10": 0.3026,
+            "15": 0.3026,
+            "20": 0.3065
+          },
+          "highest_risk_times_expected": 2.72,
+          "authors_above_twice_the_expected_count": 0.0889,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6938,
+              "ci95": [
+                0.6529,
+                0.7391
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7304,
+              "ci95": [
+                0.6757,
+                0.7837
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.3773,
+            "5": 0.2431,
+            "10": 0.1983,
+            "15": 0.1711,
+            "20": 0.1479
+          },
+          "highest_risk_times_expected": 2.23,
+          "authors_above_twice_the_expected_count": 0.0194,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3733,
+              "ci95": [
+                0.3276,
+                0.4268
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.0691,
+              "ci95": [
+                -0.0363,
+                0.1905
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.3283,
+            "5": 0.2307,
+            "10": 0.2244,
+            "15": 0.227,
+            "20": 0.2326
+          },
+          "highest_risk_times_expected": 2.35,
+          "authors_above_twice_the_expected_count": 0.0292,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.079,
+              "ci95": [
+                0.0264,
+                0.1315
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4359,
+              "ci95": [
+                0.3309,
+                0.5281
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.228,
+            "5": 0.1158,
+            "10": 0.1009,
+            "15": 0.0913,
+            "20": 0.0836
+          },
+          "highest_risk_times_expected": 1.57,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.0883,
+              "ci95": [
+                -0.1753,
+                -0.0044
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.3186,
+              "ci95": [
+                0.206,
+                0.4156
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.253,
+            "5": 0.1349,
+            "10": 0.1073,
+            "15": 0.0941,
+            "20": 0.0852
+          },
+          "highest_risk_times_expected": 1.74,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3332,
+              "ci95": [
+                0.2566,
+                0.4149
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5322,
+              "ci95": [
+                0.4329,
+                0.6206
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.5447,
+            "5": 0.4992,
+            "10": 0.4936,
+            "15": 0.4976,
+            "20": 0.5103
+          },
+          "highest_risk_times_expected": 5.75,
+          "authors_above_twice_the_expected_count": 0.1736,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.842,
+              "ci95": [
+                0.8162,
+                0.8696
+              ]
+            }
+          }
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.4316,
+            "5": 0.2983,
+            "10": 0.2382,
+            "15": 0.1925,
+            "20": 0.1569
+          },
+          "highest_risk_times_expected": 2.47,
+          "authors_above_twice_the_expected_count": 0.0444,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5391,
+              "ci95": [
+                0.4929,
+                0.5933
+              ]
+            }
+          }
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.3591,
+            "5": 0.3015,
+            "10": 0.2999,
+            "15": 0.2951,
+            "20": 0.3089
+          },
+          "highest_risk_times_expected": 3.11,
+          "authors_above_twice_the_expected_count": 0.0806,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.0179,
+              "ci95": [
+                -0.0722,
+                0.0338
+              ]
+            }
+          }
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.2684,
+            "5": 0.1573,
+            "10": 0.1275,
+            "15": 0.1146,
+            "20": 0.104
+          },
+          "highest_risk_times_expected": 1.86,
+          "authors_above_twice_the_expected_count": 0.0014,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3164,
+              "ci95": [
+                0.2346,
+                0.3973
+              ]
+            }
+          }
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.354,
+            "5": 0.2348,
+            "10": 0.1882,
+            "15": 0.1611,
+            "20": 0.1426
+          },
+          "highest_risk_times_expected": 2.3,
+          "authors_above_twice_the_expected_count": 0.0264,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7092,
+              "ci95": [
+                0.6518,
+                0.7656
+              ]
+            }
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.4423,
+          "ci95": [
+            -0.4421,
+            -0.4278
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.1221,
+          "ci95": [
+            -0.1288,
+            -0.1072
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.2079,
+          "ci95": [
+            -0.2095,
+            -0.1946
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.3634,
+          "ci95": [
+            -0.3663,
+            -0.3546
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.0432,
+          "ci95": [
+            -0.0535,
+            -0.0333
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.129,
+          "ci95": [
+            -0.1347,
+            -0.1207
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.0789,
+          "ci95": [
+            0.0696,
+            0.0795
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.4299,
+          "ci95": [
+            -0.43,
+            -0.4155
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.1114,
+          "ci95": [
+            -0.1168,
+            -0.0973
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2206,
+          "ci95": [
+            -0.2228,
+            -0.2074
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.3852,
+          "ci95": [
+            -0.3874,
+            -0.3737
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.0667,
+          "ci95": [
+            -0.0746,
+            -0.0558
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.1759,
+          "ci95": [
+            -0.1803,
+            -0.1652
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.0447,
+          "ci95": [
+            0.0378,
+            0.0465
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.2017,
+          "ci95": [
+            -0.2012,
+            -0.1877
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.0974,
+          "ci95": [
+            -0.1046,
+            -0.0816
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1235,
+          "ci95": [
+            -0.1255,
+            -0.1108
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.1953,
+          "ci95": [
+            -0.196,
+            -0.1818
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.091,
+          "ci95": [
+            -0.0989,
+            -0.0757
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1171,
+          "ci95": [
+            -0.1197,
+            -0.1049
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0064,
+          "ci95": [
+            0.0024,
+            0.0091
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.3661,
+          "ci95": [
+            -0.366,
+            -0.3518
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.1107,
+          "ci95": [
+            -0.1154,
+            -0.0965
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1724,
+          "ci95": [
+            -0.1739,
+            -0.1594
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.3054,
+          "ci95": [
+            -0.3084,
+            -0.2962
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.05,
+          "ci95": [
+            -0.0586,
+            -0.0401
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.1117,
+          "ci95": [
+            -0.1171,
+            -0.1032
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.0607,
+          "ci95": [
+            0.0527,
+            0.0605
+          ]
+        }
+      ]
+    },
+    "ci": {
+      "texts_attributed": 9572,
+      "authors": 295,
+      "random_order": {
+        "1": 0.0702,
+        "5": 0.0316,
+        "10": 0.0225,
+        "15": 0.0186,
+        "20": 0.0162
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.691,
+            "5": 0.6942,
+            "10": 0.6913,
+            "15": 0.6902,
+            "20": 0.6898
+          },
+          "highest_risk_times_expected": 19.82,
+          "authors_above_twice_the_expected_count": 0.1356,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8853,
+              "ci95": [
+                0.8473,
+                0.9165
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8902,
+              "ci95": [
+                0.8501,
+                0.9216
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.2416,
+            "5": 0.1787,
+            "10": 0.1466,
+            "15": 0.1273,
+            "20": 0.1115
+          },
+          "highest_risk_times_expected": 2.82,
+          "authors_above_twice_the_expected_count": 0.0305,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3738,
+              "ci95": [
+                0.2638,
+                0.4799
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4202,
+              "ci95": [
+                0.3136,
+                0.5226
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.6788,
+            "5": 0.6849,
+            "10": 0.686,
+            "15": 0.6864,
+            "20": 0.6866
+          },
+          "highest_risk_times_expected": 14.48,
+          "authors_above_twice_the_expected_count": 0.1356,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8886,
+              "ci95": [
+                0.8514,
+                0.9189
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8947,
+              "ci95": [
+                0.8554,
+                0.9248
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.1931,
+            "5": 0.1014,
+            "10": 0.0682,
+            "15": 0.0653,
+            "20": 0.0703
+          },
+          "highest_risk_times_expected": 1.5,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.1229,
+              "ci95": [
+                -0.2339,
+                -0.01
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.03,
+              "ci95": [
+                -0.0875,
+                0.1466
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.3074,
+            "5": 0.2852,
+            "10": 0.2679,
+            "15": 0.2551,
+            "20": 0.2448
+          },
+          "highest_risk_times_expected": 4.71,
+          "authors_above_twice_the_expected_count": 0.1017,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.782,
+              "ci95": [
+                0.7134,
+                0.8386
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8557,
+              "ci95": [
+                0.806,
+                0.8948
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.8423,
+            "5": 0.8293,
+            "10": 0.8208,
+            "15": 0.8128,
+            "20": 0.8086
+          },
+          "highest_risk_times_expected": 22.3,
+          "authors_above_twice_the_expected_count": 0.1254,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8292,
+              "ci95": [
+                0.7737,
+                0.8744
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7655,
+              "ci95": [
+                0.6923,
+                0.8264
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.4301,
+            "5": 0.3582,
+            "10": 0.3053,
+            "15": 0.2691,
+            "20": 0.2403
+          },
+          "highest_risk_times_expected": 5.15,
+          "authors_above_twice_the_expected_count": 0.1051,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6235,
+              "ci95": [
+                0.5436,
+                0.6914
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.5579,
+              "ci95": [
+                0.4703,
+                0.6341
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.6398,
+            "5": 0.6606,
+            "10": 0.6755,
+            "15": 0.686,
+            "20": 0.6955
+          },
+          "highest_risk_times_expected": 6.46,
+          "authors_above_twice_the_expected_count": 0.2271,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9005,
+              "ci95": [
+                0.8725,
+                0.9219
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8576,
+              "ci95": [
+                0.8121,
+                0.8925
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.1391,
+            "5": 0.0938,
+            "10": 0.108,
+            "15": 0.1188,
+            "20": 0.1245
+          },
+          "highest_risk_times_expected": 2.36,
+          "authors_above_twice_the_expected_count": 0.0102,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8028,
+              "ci95": [
+                0.7459,
+                0.8528
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8135,
+              "ci95": [
+                0.7598,
+                0.8596
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.4873,
+            "5": 0.4503,
+            "10": 0.4224,
+            "15": 0.3978,
+            "20": 0.3777
+          },
+          "highest_risk_times_expected": 7.13,
+          "authors_above_twice_the_expected_count": 0.1661,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8689,
+              "ci95": [
+                0.8189,
+                0.9099
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8488,
+              "ci95": [
+                0.795,
+                0.8913
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.4336,
+            "5": 0.4282,
+            "10": 0.4289,
+            "15": 0.4312,
+            "20": 0.4343
+          },
+          "highest_risk_times_expected": 4.87,
+          "authors_above_twice_the_expected_count": 0.1763,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9209,
+              "ci95": [
+                0.9025,
+                0.9345
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7677,
+              "ci95": [
+                0.7337,
+                0.7942
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.372,
+            "5": 0.3106,
+            "10": 0.2698,
+            "15": 0.2447,
+            "20": 0.2272
+          },
+          "highest_risk_times_expected": 3.88,
+          "authors_above_twice_the_expected_count": 0.0847,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5067,
+              "ci95": [
+                0.4101,
+                0.5887
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.1411,
+              "ci95": [
+                0.0308,
+                0.2378
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.5626,
+            "5": 0.4566,
+            "10": 0.3846,
+            "15": 0.3375,
+            "20": 0.3005
+          },
+          "highest_risk_times_expected": 6.36,
+          "authors_above_twice_the_expected_count": 0.1288,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.8244,
+              "ci95": [
+                -0.8628,
+                -0.774
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": -0.6939,
+              "ci95": [
+                -0.7715,
+                -0.6024
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.1216,
+            "5": 0.0902,
+            "10": 0.083,
+            "15": 0.0809,
+            "20": 0.0795
+          },
+          "highest_risk_times_expected": 1.61,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8533,
+              "ci95": [
+                0.8104,
+                0.887
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7242,
+              "ci95": [
+                0.6686,
+                0.7676
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.1979,
+            "5": 0.1643,
+            "10": 0.1527,
+            "15": 0.1441,
+            "20": 0.1386
+          },
+          "highest_risk_times_expected": 2.09,
+          "authors_above_twice_the_expected_count": 0.0068,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8687,
+              "ci95": [
+                0.8256,
+                0.9043
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7547,
+              "ci95": [
+                0.7026,
+                0.7933
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.7793,
+            "5": 0.7682,
+            "10": 0.7544,
+            "15": 0.7475,
+            "20": 0.7456
+          },
+          "highest_risk_times_expected": 19.45,
+          "authors_above_twice_the_expected_count": 0.139,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8831,
+              "ci95": [
+                0.8435,
+                0.9168
+              ]
+            }
+          }
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.3995,
+            "5": 0.3226,
+            "10": 0.2746,
+            "15": 0.2448,
+            "20": 0.222
+          },
+          "highest_risk_times_expected": 4.43,
+          "authors_above_twice_the_expected_count": 0.0881,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5968,
+              "ci95": [
+                0.514,
+                0.6665
+              ]
+            }
+          }
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.6482,
+            "5": 0.6538,
+            "10": 0.6588,
+            "15": 0.6615,
+            "20": 0.6644
+          },
+          "highest_risk_times_expected": 11.08,
+          "authors_above_twice_the_expected_count": 0.2,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8975,
+              "ci95": [
+                0.8615,
+                0.9253
+              ]
+            }
+          }
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.1445,
+            "5": 0.1166,
+            "10": 0.1206,
+            "15": 0.1256,
+            "20": 0.1285
+          },
+          "highest_risk_times_expected": 2.39,
+          "authors_above_twice_the_expected_count": 0.0203,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7611,
+              "ci95": [
+                0.6944,
+                0.8173
+              ]
+            }
+          }
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.4635,
+            "5": 0.4112,
+            "10": 0.3774,
+            "15": 0.3508,
+            "20": 0.3316
+          },
+          "highest_risk_times_expected": 6.22,
+          "authors_above_twice_the_expected_count": 0.1661,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8877,
+              "ci95": [
+                0.8458,
+                0.9214
+              ]
+            }
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.6231,
+          "ci95": [
+            -0.6233,
+            -0.6154
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.0784,
+          "ci95": [
+            -0.0805,
+            -0.0716
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.6178,
+          "ci95": [
+            -0.6178,
+            -0.6099
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.4234,
+          "ci95": [
+            -0.4267,
+            -0.4196
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": 0.1213,
+          "ci95": [
+            0.1161,
+            0.1242
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.4181,
+          "ci95": [
+            -0.4212,
+            -0.414
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.1997,
+          "ci95": [
+            0.1916,
+            0.2006
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.7128,
+          "ci95": [
+            -0.7138,
+            -0.7071
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.1973,
+          "ci95": [
+            -0.2002,
+            -0.1915
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.5675,
+          "ci95": [
+            -0.5685,
+            -0.5621
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.3984,
+          "ci95": [
+            -0.4017,
+            -0.395
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": 0.1171,
+          "ci95": [
+            0.112,
+            0.1206
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2531,
+          "ci95": [
+            -0.2562,
+            -0.2501
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.3144,
+          "ci95": [
+            0.3092,
+            0.315
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.3459,
+          "ci95": [
+            -0.3473,
+            -0.3395
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1868,
+          "ci95": [
+            -0.1899,
+            -0.1801
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.3016,
+          "ci95": [
+            -0.3039,
+            -0.2945
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.2762,
+          "ci95": [
+            -0.2786,
+            -0.2714
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.1171,
+          "ci95": [
+            -0.1215,
+            -0.1116
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.2319,
+          "ci95": [
+            -0.2359,
+            -0.2257
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0697,
+          "ci95": [
+            0.066,
+            0.071
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.6338,
+          "ci95": [
+            -0.6352,
+            -0.6282
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.154,
+          "ci95": [
+            -0.1575,
+            -0.1483
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.5382,
+          "ci95": [
+            -0.5394,
+            -0.5327
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.377,
+          "ci95": [
+            -0.3802,
+            -0.3735
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": 0.1028,
+          "ci95": [
+            0.0974,
+            0.1063
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.2814,
+          "ci95": [
+            -0.2843,
+            -0.278
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.2568,
+          "ci95": [
+            0.2521,
+            0.2581
+          ]
+        }
+      ]
+    },
+    "songshi": {
+      "texts_attributed": 11732,
+      "authors": 160,
+      "random_order": {
+        "1": 0.0467,
+        "5": 0.0212,
+        "10": 0.0152,
+        "15": 0.0126,
+        "20": 0.0111
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.6859,
+            "5": 0.7039,
+            "10": 0.7106,
+            "15": 0.7141,
+            "20": 0.7182
+          },
+          "highest_risk_times_expected": 11.91,
+          "authors_above_twice_the_expected_count": 0.1437,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9113,
+              "ci95": [
+                0.862,
+                0.9426
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.9316,
+              "ci95": [
+                0.8917,
+                0.9571
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.18,
+            "5": 0.1174,
+            "10": 0.0905,
+            "15": 0.0757,
+            "20": 0.0659
+          },
+          "highest_risk_times_expected": 2.59,
+          "authors_above_twice_the_expected_count": 0.0125,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.4086,
+              "ci95": [
+                0.2634,
+                0.5294
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4286,
+              "ci95": [
+                0.2892,
+                0.5456
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.6859,
+            "5": 0.7039,
+            "10": 0.7106,
+            "15": 0.7141,
+            "20": 0.7182
+          },
+          "highest_risk_times_expected": 11.91,
+          "authors_above_twice_the_expected_count": 0.1437,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9113,
+              "ci95": [
+                0.862,
+                0.9426
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.9316,
+              "ci95": [
+                0.8917,
+                0.9571
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.175,
+            "5": 0.0575,
+            "10": 0.0577,
+            "15": 0.0801,
+            "20": 0.0958
+          },
+          "highest_risk_times_expected": 1.52,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.5689,
+              "ci95": [
+                0.4437,
+                0.6784
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.6591,
+              "ci95": [
+                0.5418,
+                0.759
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.3828,
+            "5": 0.3661,
+            "10": 0.3452,
+            "15": 0.3299,
+            "20": 0.3162
+          },
+          "highest_risk_times_expected": 4.67,
+          "authors_above_twice_the_expected_count": 0.1313,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8125,
+              "ci95": [
+                0.7118,
+                0.8806
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8438,
+              "ci95": [
+                0.7572,
+                0.9022
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.8549,
+            "5": 0.8442,
+            "10": 0.843,
+            "15": 0.8403,
+            "20": 0.8485
+          },
+          "highest_risk_times_expected": 14.01,
+          "authors_above_twice_the_expected_count": 0.1313,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8872,
+              "ci95": [
+                0.8261,
+                0.9276
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8552,
+              "ci95": [
+                0.7815,
+                0.9086
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.382,
+            "5": 0.2779,
+            "10": 0.2207,
+            "15": 0.1815,
+            "20": 0.1515
+          },
+          "highest_risk_times_expected": 2.94,
+          "authors_above_twice_the_expected_count": 0.05,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7404,
+              "ci95": [
+                0.6617,
+                0.8014
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.6967,
+              "ci95": [
+                0.6082,
+                0.7671
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.7806,
+            "5": 0.787,
+            "10": 0.7987,
+            "15": 0.8157,
+            "20": 0.8322
+          },
+          "highest_risk_times_expected": 9.47,
+          "authors_above_twice_the_expected_count": 0.1562,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8964,
+              "ci95": [
+                0.8401,
+                0.9334
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8714,
+              "ci95": [
+                0.802,
+                0.919
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.1103,
+            "5": 0.1202,
+            "10": 0.1402,
+            "15": 0.146,
+            "20": 0.1473
+          },
+          "highest_risk_times_expected": 2.29,
+          "authors_above_twice_the_expected_count": 0.0187,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8903,
+              "ci95": [
+                0.8326,
+                0.9279
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.9008,
+              "ci95": [
+                0.8486,
+                0.9334
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.6071,
+            "5": 0.543,
+            "10": 0.5002,
+            "15": 0.4698,
+            "20": 0.4445
+          },
+          "highest_risk_times_expected": 6.42,
+          "authors_above_twice_the_expected_count": 0.1688,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9078,
+              "ci95": [
+                0.8487,
+                0.945
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8802,
+              "ci95": [
+                0.8115,
+                0.9239
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.4179,
+            "5": 0.4152,
+            "10": 0.4294,
+            "15": 0.4473,
+            "20": 0.4639
+          },
+          "highest_risk_times_expected": 3.54,
+          "authors_above_twice_the_expected_count": 0.175,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9471,
+              "ci95": [
+                0.9268,
+                0.9589
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.9065,
+              "ci95": [
+                0.8757,
+                0.9267
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.3152,
+            "5": 0.236,
+            "10": 0.1892,
+            "15": 0.1595,
+            "20": 0.1373
+          },
+          "highest_risk_times_expected": 2.66,
+          "authors_above_twice_the_expected_count": 0.025,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6366,
+              "ci95": [
+                0.545,
+                0.7096
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.406,
+              "ci95": [
+                0.2833,
+                0.518
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.5317,
+            "5": 0.4176,
+            "10": 0.3365,
+            "15": 0.2821,
+            "20": 0.2446
+          },
+          "highest_risk_times_expected": 4.89,
+          "authors_above_twice_the_expected_count": 0.1125,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.7204,
+              "ci95": [
+                -0.7992,
+                -0.6215
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": -0.6041,
+              "ci95": [
+                -0.7279,
+                -0.4577
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.1043,
+            "5": 0.0917,
+            "10": 0.0906,
+            "15": 0.0898,
+            "20": 0.0892
+          },
+          "highest_risk_times_expected": 1.45,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8848,
+              "ci95": [
+                0.8265,
+                0.9248
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.9076,
+              "ci95": [
+                0.8714,
+                0.9304
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.2236,
+            "5": 0.1935,
+            "10": 0.1833,
+            "15": 0.1752,
+            "20": 0.1689
+          },
+          "highest_risk_times_expected": 2.03,
+          "authors_above_twice_the_expected_count": 0.0187,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9211,
+              "ci95": [
+                0.8798,
+                0.9442
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.9111,
+              "ci95": [
+                0.8799,
+                0.9302
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.78,
+            "5": 0.7738,
+            "10": 0.7713,
+            "15": 0.7763,
+            "20": 0.7822
+          },
+          "highest_risk_times_expected": 12.1,
+          "authors_above_twice_the_expected_count": 0.1437,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9554,
+              "ci95": [
+                0.9296,
+                0.9703
+              ]
+            }
+          }
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.3163,
+            "5": 0.2389,
+            "10": 0.1948,
+            "15": 0.1616,
+            "20": 0.1372
+          },
+          "highest_risk_times_expected": 2.68,
+          "authors_above_twice_the_expected_count": 0.0375,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7052,
+              "ci95": [
+                0.6155,
+                0.7754
+              ]
+            }
+          }
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.7078,
+            "5": 0.7096,
+            "10": 0.7174,
+            "15": 0.7246,
+            "20": 0.7305
+          },
+          "highest_risk_times_expected": 9.56,
+          "authors_above_twice_the_expected_count": 0.1437,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9157,
+              "ci95": [
+                0.8671,
+                0.9455
+              ]
+            }
+          }
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.1105,
+            "5": 0.1273,
+            "10": 0.1458,
+            "15": 0.1565,
+            "20": 0.158
+          },
+          "highest_risk_times_expected": 2.29,
+          "authors_above_twice_the_expected_count": 0.0187,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9004,
+              "ci95": [
+                0.8419,
+                0.9356
+              ]
+            }
+          }
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.5429,
+            "5": 0.476,
+            "10": 0.4413,
+            "15": 0.4159,
+            "20": 0.3945
+          },
+          "highest_risk_times_expected": 5.56,
+          "authors_above_twice_the_expected_count": 0.1625,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9207,
+              "ci95": [
+                0.8682,
+                0.9521
+              ]
+            }
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.6529,
+          "ci95": [
+            -0.6539,
+            -0.6462
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.0328,
+          "ci95": [
+            -0.0347,
+            -0.0279
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.6529,
+          "ci95": [
+            -0.6539,
+            -0.6462
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.3654,
+          "ci95": [
+            -0.3686,
+            -0.3616
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": 0.2547,
+          "ci95": [
+            0.2496,
+            0.2577
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.3654,
+          "ci95": [
+            -0.3686,
+            -0.3616
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.2875,
+          "ci95": [
+            0.2813,
+            0.2887
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.7028,
+          "ci95": [
+            -0.7055,
+            -0.6989
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.0805,
+          "ci95": [
+            -0.0838,
+            -0.0769
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.6585,
+          "ci95": [
+            -0.6614,
+            -0.6549
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.3428,
+          "ci95": [
+            -0.3458,
+            -0.3391
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": 0.2795,
+          "ci95": [
+            0.2752,
+            0.2831
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.2985,
+          "ci95": [
+            -0.3016,
+            -0.2951
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.36,
+          "ci95": [
+            0.3566,
+            0.3626
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.3388,
+          "ci95": [
+            -0.3419,
+            -0.3342
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.0986,
+          "ci95": [
+            -0.1031,
+            -0.0933
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.2459,
+          "ci95": [
+            -0.2495,
+            -0.2409
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.2461,
+          "ci95": [
+            -0.2497,
+            -0.2428
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.0059,
+          "ci95": [
+            -0.0117,
+            -0.0014
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1532,
+          "ci95": [
+            -0.1583,
+            -0.1486
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0927,
+          "ci95": [
+            0.089,
+            0.0947
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.6255,
+          "ci95": [
+            -0.6284,
+            -0.6215
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.049,
+          "ci95": [
+            -0.0524,
+            -0.0453
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.5716,
+          "ci95": [
+            -0.5745,
+            -0.5676
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.33,
+          "ci95": [
+            -0.3332,
+            -0.3265
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": 0.2465,
+          "ci95": [
+            0.2422,
+            0.2502
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.2761,
+          "ci95": [
+            -0.2789,
+            -0.2729
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.2955,
+          "ci95": [
+            0.2921,
+            0.298
+          ]
+        }
+      ]
+    },
+    "poems": {
+      "texts_attributed": 13156,
+      "authors": 299,
+      "random_order": {
+        "1": 0.0602,
+        "5": 0.0271,
+        "10": 0.0193,
+        "15": 0.0159,
+        "20": 0.0139
+      },
+      "systems": {
+        "words/cosine": {
+          "index": {
+            "1": 0.6702,
+            "5": 0.6826,
+            "10": 0.6848,
+            "15": 0.6866,
+            "20": 0.6874
+          },
+          "highest_risk_times_expected": 21.1,
+          "authors_above_twice_the_expected_count": 0.1204,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8327,
+              "ci95": [
+                0.7786,
+                0.875
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8774,
+              "ci95": [
+                0.8343,
+                0.9089
+              ]
+            }
+          }
+        },
+        "words/average text subtracted": {
+          "index": {
+            "1": 0.2316,
+            "5": 0.169,
+            "10": 0.1384,
+            "15": 0.1208,
+            "20": 0.1089
+          },
+          "highest_risk_times_expected": 4.19,
+          "authors_above_twice_the_expected_count": 0.0368,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.3661,
+              "ci95": [
+                0.2475,
+                0.4698
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.4385,
+              "ci95": [
+                0.323,
+                0.5309
+              ]
+            }
+          }
+        },
+        "words/noise-corrected average": {
+          "index": {
+            "1": 0.6686,
+            "5": 0.6819,
+            "10": 0.6843,
+            "15": 0.6864,
+            "20": 0.6873
+          },
+          "highest_risk_times_expected": 20.5,
+          "authors_above_twice_the_expected_count": 0.1204,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.833,
+              "ci95": [
+                0.779,
+                0.8754
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8774,
+              "ci95": [
+                0.8341,
+                0.9087
+              ]
+            }
+          }
+        },
+        "words/competition": {
+          "index": {
+            "1": 0.1999,
+            "5": 0.0962,
+            "10": 0.0627,
+            "15": 0.0609,
+            "20": 0.0705
+          },
+          "highest_risk_times_expected": 1.36,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.041,
+              "ci95": [
+                -0.157,
+                0.0739
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.0647,
+              "ci95": [
+                -0.0582,
+                0.1798
+              ]
+            }
+          }
+        },
+        "words/competition, even crowd": {
+          "index": {
+            "1": 0.3617,
+            "5": 0.3338,
+            "10": 0.3154,
+            "15": 0.3021,
+            "20": 0.2917
+          },
+          "highest_risk_times_expected": 7.51,
+          "authors_above_twice_the_expected_count": 0.1237,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7358,
+              "ci95": [
+                0.6532,
+                0.8009
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7864,
+              "ci95": [
+                0.7175,
+                0.8436
+              ]
+            }
+          }
+        },
+        "characters/cosine": {
+          "index": {
+            "1": 0.8412,
+            "5": 0.8377,
+            "10": 0.8328,
+            "15": 0.8335,
+            "20": 0.8355
+          },
+          "highest_risk_times_expected": 24.11,
+          "authors_above_twice_the_expected_count": 0.1204,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7766,
+              "ci95": [
+                0.7106,
+                0.8329
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7823,
+              "ci95": [
+                0.7173,
+                0.8343
+              ]
+            }
+          }
+        },
+        "characters/average text subtracted": {
+          "index": {
+            "1": 0.4798,
+            "5": 0.4013,
+            "10": 0.341,
+            "15": 0.2992,
+            "20": 0.2647
+          },
+          "highest_risk_times_expected": 5.32,
+          "authors_above_twice_the_expected_count": 0.1304,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6779,
+              "ci95": [
+                0.6029,
+                0.7357
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7006,
+              "ci95": [
+                0.6362,
+                0.7519
+              ]
+            }
+          }
+        },
+        "characters/noise-corrected average": {
+          "index": {
+            "1": 0.6884,
+            "5": 0.7025,
+            "10": 0.7151,
+            "15": 0.7268,
+            "20": 0.7384
+          },
+          "highest_risk_times_expected": 7.66,
+          "authors_above_twice_the_expected_count": 0.2241,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8649,
+              "ci95": [
+                0.8255,
+                0.8952
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8821,
+              "ci95": [
+                0.846,
+                0.9077
+              ]
+            }
+          }
+        },
+        "characters/competition": {
+          "index": {
+            "1": 0.1596,
+            "5": 0.137,
+            "10": 0.1386,
+            "15": 0.1404,
+            "20": 0.1422
+          },
+          "highest_risk_times_expected": 2.99,
+          "authors_above_twice_the_expected_count": 0.0234,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6413,
+              "ci95": [
+                0.5488,
+                0.7178
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7035,
+              "ci95": [
+                0.6275,
+                0.7708
+              ]
+            }
+          }
+        },
+        "characters/competition, even crowd": {
+          "index": {
+            "1": 0.604,
+            "5": 0.5588,
+            "10": 0.5165,
+            "15": 0.4854,
+            "20": 0.4589
+          },
+          "highest_risk_times_expected": 10.63,
+          "authors_above_twice_the_expected_count": 0.1605,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7886,
+              "ci95": [
+                0.7175,
+                0.8445
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8214,
+              "ci95": [
+                0.7607,
+                0.8689
+              ]
+            }
+          }
+        },
+        "meaning/cosine": {
+          "index": {
+            "1": 0.4244,
+            "5": 0.4118,
+            "10": 0.4153,
+            "15": 0.4213,
+            "20": 0.4274
+          },
+          "highest_risk_times_expected": 4.31,
+          "authors_above_twice_the_expected_count": 0.1873,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.9354,
+              "ci95": [
+                0.9184,
+                0.9472
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.8006,
+              "ci95": [
+                0.7589,
+                0.8324
+              ]
+            }
+          }
+        },
+        "meaning/average text subtracted": {
+          "index": {
+            "1": 0.3606,
+            "5": 0.2933,
+            "10": 0.2506,
+            "15": 0.2208,
+            "20": 0.1985
+          },
+          "highest_risk_times_expected": 3.07,
+          "authors_above_twice_the_expected_count": 0.0669,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.525,
+              "ci95": [
+                0.4377,
+                0.6035
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.1924,
+              "ci95": [
+                0.0754,
+                0.2992
+              ]
+            }
+          }
+        },
+        "meaning/noise-corrected average": {
+          "index": {
+            "1": 0.5397,
+            "5": 0.4278,
+            "10": 0.3632,
+            "15": 0.3173,
+            "20": 0.2834
+          },
+          "highest_risk_times_expected": 4.53,
+          "authors_above_twice_the_expected_count": 0.1271,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": -0.811,
+              "ci95": [
+                -0.8439,
+                -0.7677
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": -0.723,
+              "ci95": [
+                -0.785,
+                -0.6475
+              ]
+            }
+          }
+        },
+        "meaning/competition": {
+          "index": {
+            "1": 0.1267,
+            "5": 0.0954,
+            "10": 0.0846,
+            "15": 0.0799,
+            "20": 0.0784
+          },
+          "highest_risk_times_expected": 1.53,
+          "authors_above_twice_the_expected_count": 0.0,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8889,
+              "ci95": [
+                0.8545,
+                0.9159
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7243,
+              "ci95": [
+                0.6632,
+                0.7737
+              ]
+            }
+          }
+        },
+        "meaning/competition, even crowd": {
+          "index": {
+            "1": 0.2283,
+            "5": 0.1879,
+            "10": 0.1697,
+            "15": 0.1584,
+            "20": 0.15
+          },
+          "highest_risk_times_expected": 2.53,
+          "authors_above_twice_the_expected_count": 0.0167,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.903,
+              "ci95": [
+                0.8709,
+                0.9249
+              ]
+            },
+            "closeness to the centre": {
+              "rank_correlation": 0.7679,
+              "ci95": [
+                0.7146,
+                0.8105
+              ]
+            }
+          }
+        },
+        "joined/cosine": {
+          "index": {
+            "1": 0.7779,
+            "5": 0.7706,
+            "10": 0.7667,
+            "15": 0.7672,
+            "20": 0.7684
+          },
+          "highest_risk_times_expected": 20.17,
+          "authors_above_twice_the_expected_count": 0.1304,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8833,
+              "ci95": [
+                0.845,
+                0.9139
+              ]
+            }
+          }
+        },
+        "joined/average text subtracted": {
+          "index": {
+            "1": 0.4026,
+            "5": 0.3295,
+            "10": 0.2819,
+            "15": 0.2482,
+            "20": 0.2209
+          },
+          "highest_risk_times_expected": 4.79,
+          "authors_above_twice_the_expected_count": 0.1003,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.6562,
+              "ci95": [
+                0.5793,
+                0.7198
+              ]
+            }
+          }
+        },
+        "joined/noise-corrected average": {
+          "index": {
+            "1": 0.6587,
+            "5": 0.6661,
+            "10": 0.6722,
+            "15": 0.6756,
+            "20": 0.6805
+          },
+          "highest_risk_times_expected": 12.14,
+          "authors_above_twice_the_expected_count": 0.1873,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8486,
+              "ci95": [
+                0.8005,
+                0.8863
+              ]
+            }
+          }
+        },
+        "joined/competition": {
+          "index": {
+            "1": 0.1509,
+            "5": 0.1293,
+            "10": 0.1334,
+            "15": 0.1405,
+            "20": 0.1424
+          },
+          "highest_risk_times_expected": 2.56,
+          "authors_above_twice_the_expected_count": 0.0268,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.7286,
+              "ci95": [
+                0.6526,
+                0.7904
+              ]
+            }
+          }
+        },
+        "joined/competition, even crowd": {
+          "index": {
+            "1": 0.5381,
+            "5": 0.4796,
+            "10": 0.4397,
+            "15": 0.4127,
+            "20": 0.3904
+          },
+          "highest_risk_times_expected": 8.9,
+          "authors_above_twice_the_expected_count": 0.1472,
+          "risk_goes_with": {
+            "number of known texts": {
+              "rank_correlation": 0.8399,
+              "ci95": [
+                0.7816,
+                0.8835
+              ]
+            }
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "words/competition",
+          "minus": "words/cosine",
+          "index_difference": -0.6221,
+          "ci95": [
+            -0.6234,
+            -0.615
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/average text subtracted",
+          "index_difference": -0.0757,
+          "ci95": [
+            -0.0788,
+            -0.0702
+          ]
+        },
+        {
+          "system": "words/competition",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.6216,
+          "ci95": [
+            -0.6229,
+            -0.6145
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/cosine",
+          "index_difference": -0.3694,
+          "ci95": [
+            -0.3725,
+            -0.3658
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/average text subtracted",
+          "index_difference": 0.177,
+          "ci95": [
+            0.1717,
+            0.179
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/noise-corrected average",
+          "index_difference": -0.3689,
+          "ci95": [
+            -0.372,
+            -0.3654
+          ]
+        },
+        {
+          "system": "words/competition, even crowd",
+          "minus": "words/competition",
+          "index_difference": 0.2527,
+          "ci95": [
+            0.2456,
+            0.2544
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/cosine",
+          "index_difference": -0.6942,
+          "ci95": [
+            -0.696,
+            -0.6895
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/average text subtracted",
+          "index_difference": -0.2024,
+          "ci95": [
+            -0.2048,
+            -0.1975
+          ]
+        },
+        {
+          "system": "characters/competition",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.5765,
+          "ci95": [
+            -0.5781,
+            -0.5718
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/cosine",
+          "index_difference": -0.3163,
+          "ci95": [
+            -0.3191,
+            -0.3131
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/average text subtracted",
+          "index_difference": 0.1755,
+          "ci95": [
+            0.1716,
+            0.1796
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/noise-corrected average",
+          "index_difference": -0.1986,
+          "ci95": [
+            -0.2012,
+            -0.1957
+          ]
+        },
+        {
+          "system": "characters/competition, even crowd",
+          "minus": "characters/competition",
+          "index_difference": 0.3779,
+          "ci95": [
+            0.3733,
+            0.3797
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/cosine",
+          "index_difference": -0.3307,
+          "ci95": [
+            -0.3328,
+            -0.3254
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.166,
+          "ci95": [
+            -0.1688,
+            -0.1606
+          ]
+        },
+        {
+          "system": "meaning/competition",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.2786,
+          "ci95": [
+            -0.2813,
+            -0.2736
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/cosine",
+          "index_difference": -0.2456,
+          "ci95": [
+            -0.2487,
+            -0.2416
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/average text subtracted",
+          "index_difference": -0.0809,
+          "ci95": [
+            -0.0852,
+            -0.0763
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/noise-corrected average",
+          "index_difference": -0.1935,
+          "ci95": [
+            -0.1979,
+            -0.1891
+          ]
+        },
+        {
+          "system": "meaning/competition, even crowd",
+          "minus": "meaning/competition",
+          "index_difference": 0.0851,
+          "ci95": [
+            0.0813,
+            0.0866
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/cosine",
+          "index_difference": -0.6333,
+          "ci95": [
+            -0.6353,
+            -0.6285
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/average text subtracted",
+          "index_difference": -0.1485,
+          "ci95": [
+            -0.1514,
+            -0.144
+          ]
+        },
+        {
+          "system": "joined/competition",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.5388,
+          "ci95": [
+            -0.5411,
+            -0.5339
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/cosine",
+          "index_difference": -0.327,
+          "ci95": [
+            -0.3298,
+            -0.3237
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/average text subtracted",
+          "index_difference": 0.1578,
+          "ci95": [
+            0.1534,
+            0.1616
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/noise-corrected average",
+          "index_difference": -0.2325,
+          "ci95": [
+            -0.2352,
+            -0.2294
+          ]
+        },
+        {
+          "system": "joined/competition, even crowd",
+          "minus": "joined/competition",
+          "index_difference": 0.3063,
+          "ci95": [
+            0.3023,
+            0.3082
+          ]
+        }
+      ]
+    }
+  },
+  "mrr": {
+    "lyrics": {
+      "words/cosine": 0.4541,
+      "words/average text subtracted": 0.4724,
+      "words/noise-corrected average": 0.515,
+      "words/competition": 0.5655,
+      "words/competition, even crowd": 0.5748,
+      "characters/cosine": 0.3284,
+      "characters/average text subtracted": 0.3206,
+      "characters/noise-corrected average": 0.4155,
+      "characters/competition": 0.5506,
+      "characters/competition, even crowd": 0.555,
+      "meaning/cosine": 0.255,
+      "meaning/average text subtracted": 0.2555,
+      "meaning/noise-corrected average": 0.2264,
+      "meaning/competition": 0.3188,
+      "meaning/competition, even crowd": 0.321,
+      "joined/cosine": 0.4146,
+      "joined/average text subtracted": 0.428,
+      "joined/noise-corrected average": 0.4689,
+      "joined/competition": 0.5941,
+      "joined/competition, even crowd": 0.5979
+    },
+    "news": {
+      "words/cosine": 0.8515,
+      "words/average text subtracted": 0.8569,
+      "words/noise-corrected average": 0.8516,
+      "words/competition": 0.9086,
+      "words/competition, even crowd": 0.9086,
+      "characters/cosine": 0.8291,
+      "characters/average text subtracted": 0.8365,
+      "characters/noise-corrected average": 0.8299,
+      "characters/competition": 0.8927,
+      "characters/competition, even crowd": 0.8927,
+      "meaning/cosine": 0.7892,
+      "meaning/average text subtracted": 0.7897,
+      "meaning/noise-corrected average": 0.7898,
+      "meaning/competition": 0.8355,
+      "meaning/competition, even crowd": 0.8355,
+      "joined/cosine": 0.8406,
+      "joined/average text subtracted": 0.8451,
+      "joined/noise-corrected average": 0.8401,
+      "joined/competition": 0.9018,
+      "joined/competition, even crowd": 0.9018
+    },
+    "forum, same topic": {
+      "words/cosine": 0.579,
+      "words/average text subtracted": 0.5434,
+      "words/noise-corrected average": 0.579,
+      "words/competition": 0.588,
+      "words/competition, even crowd": 0.588,
+      "characters/cosine": 0.5318,
+      "characters/average text subtracted": 0.5127,
+      "characters/noise-corrected average": 0.5333,
+      "characters/competition": 0.5588,
+      "characters/competition, even crowd": 0.5588,
+      "meaning/cosine": 0.4519,
+      "meaning/average text subtracted": 0.4317,
+      "meaning/noise-corrected average": 0.4523,
+      "meaning/competition": 0.4711,
+      "meaning/competition, even crowd": 0.4711,
+      "joined/cosine": 0.583,
+      "joined/average text subtracted": 0.5453,
+      "joined/noise-corrected average": 0.5828,
+      "joined/competition": 0.6073,
+      "joined/competition, even crowd": 0.6073
+    },
+    "forum, other topic": {
+      "words/cosine": 0.1712,
+      "words/average text subtracted": 0.1751,
+      "words/noise-corrected average": 0.1732,
+      "words/competition": 0.2049,
+      "words/competition, even crowd": 0.2049,
+      "characters/cosine": 0.1592,
+      "characters/average text subtracted": 0.169,
+      "characters/noise-corrected average": 0.1578,
+      "characters/competition": 0.1826,
+      "characters/competition, even crowd": 0.1826,
+      "meaning/cosine": 0.1116,
+      "meaning/average text subtracted": 0.1121,
+      "meaning/noise-corrected average": 0.1113,
+      "meaning/competition": 0.1232,
+      "meaning/competition, even crowd": 0.1232,
+      "joined/cosine": 0.1622,
+      "joined/average text subtracted": 0.1672,
+      "joined/noise-corrected average": 0.1615,
+      "joined/competition": 0.1972,
+      "joined/competition, even crowd": 0.1972
+    },
+    "members": {
+      "words/cosine": 0.6364,
+      "words/average text subtracted": 0.7447,
+      "words/noise-corrected average": 0.8078,
+      "words/competition": 0.8182,
+      "words/competition, even crowd": 0.7946,
+      "characters/cosine": 0.6125,
+      "characters/average text subtracted": 0.716,
+      "characters/noise-corrected average": 0.7519,
+      "characters/competition": 0.7863,
+      "characters/competition, even crowd": 0.7737,
+      "meaning/cosine": 0.619,
+      "meaning/average text subtracted": 0.6256,
+      "meaning/noise-corrected average": 0.6427,
+      "meaning/competition": 0.6891,
+      "meaning/competition, even crowd": 0.6828,
+      "joined/cosine": 0.6566,
+      "joined/average text subtracted": 0.7413,
+      "joined/noise-corrected average": 0.8056,
+      "joined/competition": 0.8262,
+      "joined/competition, even crowd": 0.8022
+    },
+    "ci": {
+      "words/cosine": 0.3893,
+      "words/average text subtracted": 0.3437,
+      "words/noise-corrected average": 0.3922,
+      "words/competition": 0.2981,
+      "words/competition, even crowd": 0.3967,
+      "characters/cosine": 0.4253,
+      "characters/average text subtracted": 0.4715,
+      "characters/noise-corrected average": 0.4875,
+      "characters/competition": 0.4603,
+      "characters/competition, even crowd": 0.5301,
+      "meaning/cosine": 0.2265,
+      "meaning/average text subtracted": 0.2118,
+      "meaning/noise-corrected average": 0.0844,
+      "meaning/competition": 0.2491,
+      "meaning/competition, even crowd": 0.2642,
+      "joined/cosine": 0.4371,
+      "joined/average text subtracted": 0.4455,
+      "joined/noise-corrected average": 0.468,
+      "joined/competition": 0.4779,
+      "joined/competition, even crowd": 0.5258
+    },
+    "songshi": {
+      "words/cosine": 0.5,
+      "words/average text subtracted": 0.4043,
+      "words/noise-corrected average": 0.5,
+      "words/competition": 0.3884,
+      "words/competition, even crowd": 0.5265,
+      "characters/cosine": 0.5562,
+      "characters/average text subtracted": 0.5652,
+      "characters/noise-corrected average": 0.5796,
+      "characters/competition": 0.5998,
+      "characters/competition, even crowd": 0.6567,
+      "meaning/cosine": 0.2514,
+      "meaning/average text subtracted": 0.2307,
+      "meaning/noise-corrected average": 0.0868,
+      "meaning/competition": 0.2859,
+      "meaning/competition, even crowd": 0.3061,
+      "joined/cosine": 0.5603,
+      "joined/average text subtracted": 0.5365,
+      "joined/noise-corrected average": 0.5682,
+      "joined/competition": 0.5918,
+      "joined/competition, even crowd": 0.648
+    },
+    "poems": {
+      "words/cosine": 0.4333,
+      "words/average text subtracted": 0.3505,
+      "words/noise-corrected average": 0.4341,
+      "words/competition": 0.3046,
+      "words/competition, even crowd": 0.4438,
+      "characters/cosine": 0.5,
+      "characters/average text subtracted": 0.5166,
+      "characters/noise-corrected average": 0.5283,
+      "characters/competition": 0.5077,
+      "characters/competition, even crowd": 0.5908,
+      "meaning/cosine": 0.2325,
+      "meaning/average text subtracted": 0.2165,
+      "meaning/noise-corrected average": 0.0752,
+      "meaning/competition": 0.2617,
+      "meaning/competition, even crowd": 0.2891,
+      "joined/cosine": 0.4972,
+      "joined/average text subtracted": 0.4846,
+      "joined/noise-corrected average": 0.5145,
+      "joined/competition": 0.5025,
+      "joined/competition, even crowd": 0.5767
+    }
+  },
+  "same_as_elsewhere": {
+    "lyrics": {
+      "figures_compared": 8,
+      "largest_difference": 0.0
+    },
+    "news": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    },
+    "forum, same topic": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    },
+    "forum, other topic": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    },
+    "members": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    },
+    "ci": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    },
+    "songshi": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    },
+    "poems": {
+      "figures_compared": 20,
+      "largest_difference": 0.0
+    }
+  },
+  "verdict": {
+    "M1_than_the_cosine": {
+      "lyrics": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "news": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "forum, same topic": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "forum, other topic": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "members": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "ci": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "songshi": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      },
+      "poems": {
+        "words/competition": "more evenly",
+        "characters/competition": "more evenly",
+        "meaning/competition": "more evenly",
+        "joined/competition": "more evenly",
+        "words/competition, even crowd": "more evenly",
+        "characters/competition, even crowd": "more evenly",
+        "meaning/competition, even crowd": "more evenly",
+        "joined/competition, even crowd": "more evenly"
+      }
+    },
+    "M2_size_drives_the_risk": {
+      "lyrics": {
+        "words/cosine": true,
+        "characters/cosine": true,
+        "meaning/cosine": true,
+        "joined/cosine": true,
+        "words/competition": true,
+        "characters/competition": true,
+        "meaning/competition": true,
+        "joined/competition": true,
+        "words/competition, even crowd": true,
+        "characters/competition, even crowd": true,
+        "meaning/competition, even crowd": true,
+        "joined/competition, even crowd": true
+      },
+      "members": {
+        "words/cosine": true,
+        "characters/cosine": true,
+        "meaning/cosine": true,
+        "joined/cosine": true,
+        "words/competition": true,
+        "characters/competition": false,
+        "meaning/competition": false,
+        "joined/competition": true,
+        "words/competition, even crowd": true,
+        "characters/competition, even crowd": true,
+        "meaning/competition, even crowd": true,
+        "joined/competition, even crowd": true
+      },
+      "ci": {
+        "words/cosine": true,
+        "characters/cosine": true,
+        "meaning/cosine": true,
+        "joined/cosine": true,
+        "words/competition": false,
+        "characters/competition": true,
+        "meaning/competition": true,
+        "joined/competition": true,
+        "words/competition, even crowd": true,
+        "characters/competition, even crowd": true,
+        "meaning/competition, even crowd": true,
+        "joined/competition, even crowd": true
+      },
+      "songshi": {
+        "words/cosine": true,
+        "characters/cosine": true,
+        "meaning/cosine": true,
+        "joined/cosine": true,
+        "words/competition": true,
+        "characters/competition": true,
+        "meaning/competition": true,
+        "joined/competition": true,
+        "words/competition, even crowd": true,
+        "characters/competition, even crowd": true,
+        "meaning/competition, even crowd": true,
+        "joined/competition, even crowd": true
+      },
+      "poems": {
+        "words/cosine": true,
+        "characters/cosine": true,
+        "meaning/cosine": true,
+        "joined/cosine": true,
+        "words/competition": false,
+        "characters/competition": true,
+        "meaning/competition": true,
+        "joined/competition": true,
+        "words/competition, even crowd": true,
+        "characters/competition, even crowd": true,
+        "meaning/competition, even crowd": true,
+        "joined/competition, even crowd": true
+      }
+    }
+  },
+  "privacy": "Aggregate figures only: no text, song identifier, per-author value, vector or similarity.",
+  "minutes": 33.94
+}

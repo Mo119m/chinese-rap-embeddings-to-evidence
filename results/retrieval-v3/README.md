@@ -2728,6 +2728,37 @@ MRR over texts / mean over authors on the texts outside the first fifth:
 
 Reading. W2, joined score with an even crowd minus the fair average subtracted: members +0.0661 [0.0582, 0.0746] over texts and +0.0661 [0.0515, 0.0811] over authors (more); poems +0.0682 [0.0643, 0.0722] over texts and +0.0063 [-0.0016, 0.0140] over authors (not more); ci +0.0661 [0.0615, 0.0704] over texts and +0.0184 [0.0101, 0.0265] over authors (more); songshi +0.0751 [0.0707, 0.0798] over texts and +0.0071 [-0.0018, 0.0168] over authors (not more).
 
+### Who is named for texts by others? (`competing_exemplars_misattribution.json`)
+
+The index of Alipoormolabashi, Patel and Balasubramanian (ACL 2025, doi 10.18653/v1/2025.acl-short.80): how often is every author among the first k for texts by others, and how much of it goes beyond a random order? 0 is even, 1 the worst case. The right author is taken out of the rankings first. Added on 31 December 2026, after all other results had been read; rules M1 and M2 were published before the run (docstring of `src/competing_exemplars_misattribution.py`).
+
+Index at k = 10, words / characters / meaning / joined:
+
+| collection | random order | cosine | average text subtracted | noise-corrected average | competition | competition, even crowd |
+|---|---|---|---|---|---|---|
+| lyrics | 0.025 | 0.520 / 0.574 / 0.266 / 0.479 | 0.391 / 0.592 / 0.260 / 0.412 | 0.352 / 0.430 / 0.230 / 0.353 | 0.109 / 0.171 / 0.071 / 0.140 | 0.124 / 0.196 / 0.076 / 0.159 |
+| news | 0.016 | 0.381 / 0.409 / 0.291 / 0.363 | 0.132 / 0.141 / 0.139 / 0.139 | 0.386 / 0.408 / 0.291 / 0.366 | 0.122 / 0.127 / 0.131 / 0.137 | 0.122 / 0.127 / 0.131 / 0.137 |
+| forum, same topic | 0.045 | 0.373 / 0.441 / 0.358 / 0.384 | 0.377 / 0.369 / 0.370 / 0.383 | 0.373 / 0.440 / 0.363 / 0.387 | 0.184 / 0.169 / 0.183 / 0.221 | 0.184 / 0.169 / 0.183 / 0.221 |
+| forum, other topic | 0.045 | 0.348 / 0.395 / 0.266 / 0.320 | 0.254 / 0.260 / 0.252 / 0.258 | 0.374 / 0.392 / 0.273 / 0.348 | 0.148 / 0.136 / 0.134 / 0.157 | 0.148 / 0.136 / 0.134 / 0.157 |
+| members | 0.047 | 0.569 / 0.552 / 0.303 / 0.494 | 0.249 / 0.233 / 0.198 / 0.238 | 0.335 / 0.342 / 0.224 / 0.300 | 0.127 / 0.122 / 0.101 / 0.128 | 0.206 / 0.167 / 0.107 / 0.188 |
+| ci | 0.022 | 0.691 / 0.821 / 0.429 / 0.754 | 0.147 / 0.305 / 0.270 / 0.275 | 0.686 / 0.675 / 0.385 / 0.659 | 0.068 / 0.108 / 0.083 / 0.121 | 0.268 / 0.422 / 0.153 / 0.377 |
+| songshi | 0.015 | 0.711 / 0.843 / 0.429 / 0.771 | 0.090 / 0.221 / 0.189 / 0.195 | 0.711 / 0.799 / 0.337 / 0.717 | 0.058 / 0.140 / 0.091 / 0.146 | 0.345 / 0.500 / 0.183 / 0.441 |
+| poems | 0.019 | 0.685 / 0.833 / 0.415 / 0.767 | 0.138 / 0.341 / 0.251 / 0.282 | 0.684 / 0.715 / 0.363 / 0.672 | 0.063 / 0.139 / 0.085 / 0.133 | 0.315 / 0.516 / 0.170 / 0.440 |
+
+Reading. M1, against the cosine (interval over leakage groups): the competition spreads the risk more evenly in 64 of 64 comparisons.
+
+Rank correlation of an author's risk with the number of known texts, words / characters / meaning / joined:
+
+| collection | cosine | competition | even crowd |
+|---|---|---|---|
+| lyrics | +0.77 / +0.76 / +0.59 / +0.78 | +0.33 / +0.46 / +0.48 / +0.56 | +0.57 / +0.61 / +0.57 / +0.68 |
+| members | +0.86 / +0.85 / +0.69 / +0.84 | +0.11 / +0.02 / -0.09 / +0.32 | +0.72 / +0.62 / +0.33 / +0.71 |
+| ci | +0.89 / +0.83 / +0.92 / +0.88 | -0.12 / +0.80 / +0.85 / +0.76 | +0.78 / +0.87 / +0.87 / +0.89 |
+| songshi | +0.91 / +0.89 / +0.95 / +0.96 | +0.57 / +0.89 / +0.88 / +0.90 | +0.81 / +0.91 / +0.92 / +0.92 |
+| poems | +0.83 / +0.78 / +0.94 / +0.88 | -0.04 / +0.64 / +0.89 / +0.73 | +0.74 / +0.79 / +0.90 / +0.84 |
+
+Reading. M2, the number of known texts drives the risk (interval over authors above zero): lyrics: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; members: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; ci: words/cosine, characters/cosine, meaning/cosine, joined/cosine, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; songshi: words/cosine, characters/cosine, meaning/cosine, joined/cosine, words/competition, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd; poems: words/cosine, characters/cosine, meaning/cosine, joined/cosine, characters/competition, meaning/competition, joined/competition, words/competition, even crowd, characters/competition, even crowd, meaning/competition, even crowd, joined/competition, even crowd.
+
 ### A second program (`competing_exemplars_second_program.json`)
 
 The main result computed again by a program written from the description in the article, without scikit-learn and without the code of the other scripts (it takes from them the songs, their artists, duplicate groups and folds, and the BGE-M3 vectors). All 32 figures (MRR over songs, over artists and for artists with fewer than 20 songs, and right first places; words, characters, meaning and joined; cosine and competition) agree to four decimals.

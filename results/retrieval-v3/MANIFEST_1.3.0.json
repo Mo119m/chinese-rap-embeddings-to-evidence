@@ -605,6 +605,14 @@
       "reading": "W1, W2; the outcome of some choices was known beforehand (W1_known_beforehand)",
       "sha256": "991afbde48d494a6ceef9e8b89d591a70ff22d2031bcc65bf2177133f2d7125d",
       "written": "2026-12-31T19:56"
+    },
+    "competing_exemplars_misattribution.json": {
+      "arm": "misattribution",
+      "completed_in_pipeline": true,
+      "run": "only run",
+      "reading": "M1, M2",
+      "sha256": "008c02a95007ba92ac41e4299c8d98f4553f86aa9fa09d51fbfc6f9e7919ac9d",
+      "written": "2026-12-31T20:30"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
