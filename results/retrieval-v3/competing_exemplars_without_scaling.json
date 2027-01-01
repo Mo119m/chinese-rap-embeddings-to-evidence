@@ -1,0 +1,171 @@
+{
+  "arm": "competing exemplars: the credits without their scaling",
+  "status": "asked by a reader of the manuscript on 31 December 2026, after all other results on the lyrics had been read; rule published before the run",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4",
+    "songs": 7211,
+    "artists": 226
+  },
+  "queries": 5815,
+  "margin": 0.01,
+  "development_mrr": {
+    "words/competition": 0.5536,
+    "words/competition, credits not scaled": 0.5518,
+    "characters/competition": 0.5418,
+    "characters/competition, credits not scaled": 0.544,
+    "meaning/competition": 0.317,
+    "meaning/competition, credits not scaled": 0.3105,
+    "joined/competition": 0.5931,
+    "joined/competition, credits not scaled": 0.5925
+  },
+  "systems": {
+    "words/competition": {
+      "mrr": 0.5655,
+      "recall_at_1": 0.4628,
+      "recall_at_5": 0.6822,
+      "artist_mean_mrr": 0.5572,
+      "mrr_artists_with_fewer_than_20_songs": 0.5296,
+      "component_weighted_mrr": 0.5706
+    },
+    "words/competition, credits not scaled": {
+      "mrr": 0.5658,
+      "recall_at_1": 0.4638,
+      "recall_at_5": 0.6808,
+      "artist_mean_mrr": 0.5576,
+      "mrr_artists_with_fewer_than_20_songs": 0.5324,
+      "component_weighted_mrr": 0.5711
+    },
+    "characters/competition": {
+      "mrr": 0.5506,
+      "recall_at_1": 0.4428,
+      "recall_at_5": 0.6731,
+      "artist_mean_mrr": 0.538,
+      "mrr_artists_with_fewer_than_20_songs": 0.4939,
+      "component_weighted_mrr": 0.5572
+    },
+    "characters/competition, credits not scaled": {
+      "mrr": 0.5527,
+      "recall_at_1": 0.4468,
+      "recall_at_5": 0.6741,
+      "artist_mean_mrr": 0.5397,
+      "mrr_artists_with_fewer_than_20_songs": 0.4949,
+      "component_weighted_mrr": 0.5592
+    },
+    "meaning/competition": {
+      "mrr": 0.3188,
+      "recall_at_1": 0.2193,
+      "recall_at_5": 0.4179,
+      "artist_mean_mrr": 0.3178,
+      "mrr_artists_with_fewer_than_20_songs": 0.3277,
+      "component_weighted_mrr": 0.3194
+    },
+    "meaning/competition, credits not scaled": {
+      "mrr": 0.3147,
+      "recall_at_1": 0.2167,
+      "recall_at_5": 0.4101,
+      "artist_mean_mrr": 0.312,
+      "mrr_artists_with_fewer_than_20_songs": 0.3136,
+      "component_weighted_mrr": 0.3153
+    },
+    "joined/competition": {
+      "mrr": 0.5941,
+      "recall_at_1": 0.4862,
+      "recall_at_5": 0.718,
+      "artist_mean_mrr": 0.5802,
+      "mrr_artists_with_fewer_than_20_songs": 0.5342,
+      "component_weighted_mrr": 0.5985
+    },
+    "joined/competition, credits not scaled": {
+      "mrr": 0.595,
+      "recall_at_1": 0.4879,
+      "recall_at_5": 0.7183,
+      "artist_mean_mrr": 0.5817,
+      "mrr_artists_with_fewer_than_20_songs": 0.5414,
+      "component_weighted_mrr": 0.5995
+    }
+  },
+  "without_minus_with": [
+    {
+      "system": "words/competition, credits not scaled",
+      "minus": "words/competition",
+      "mrr_difference": 0.0003,
+      "ci95": [
+        -0.0014,
+        0.0021
+      ],
+      "excludes_zero": false,
+      "artist_mean_difference": 0.0004,
+      "artist_mean_ci95": [
+        -0.0022,
+        0.0029
+      ],
+      "artists_better": 111,
+      "artists_worse": 105
+    },
+    {
+      "system": "characters/competition, credits not scaled",
+      "minus": "characters/competition",
+      "mrr_difference": 0.0021,
+      "ci95": [
+        0.0004,
+        0.0038
+      ],
+      "excludes_zero": true,
+      "artist_mean_difference": 0.0017,
+      "artist_mean_ci95": [
+        -0.0004,
+        0.0039
+      ],
+      "artists_better": 106,
+      "artists_worse": 110
+    },
+    {
+      "system": "meaning/competition, credits not scaled",
+      "minus": "meaning/competition",
+      "mrr_difference": -0.0041,
+      "ci95": [
+        -0.0068,
+        -0.0012
+      ],
+      "excludes_zero": true,
+      "artist_mean_difference": -0.0058,
+      "artist_mean_ci95": [
+        -0.0091,
+        -0.0025
+      ],
+      "artists_better": 86,
+      "artists_worse": 139
+    },
+    {
+      "system": "joined/competition, credits not scaled",
+      "minus": "joined/competition",
+      "mrr_difference": 0.0009,
+      "ci95": [
+        -0.0009,
+        0.0028
+      ],
+      "excludes_zero": false,
+      "artist_mean_difference": 0.0015,
+      "artist_mean_ci95": [
+        -0.0008,
+        0.0038
+      ],
+      "artists_better": 110,
+      "artists_worse": 108
+    }
+  ],
+  "same_as_elsewhere": {
+    "figures_compared": 12,
+    "largest_difference": 0.0
+  },
+  "verdict": {
+    "U1_the_scaling_changes_little": {
+      "words": true,
+      "characters": true,
+      "meaning": true,
+      "joined": true
+    }
+  },
+  "privacy": "Aggregate scores only: no text, song identifier, per-artist value or vector.",
+  "minutes": 0.39
+}

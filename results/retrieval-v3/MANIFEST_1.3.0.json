@@ -629,6 +629,14 @@
       "reading": "D1-D4: own texts aside helps poets with 100 poems or more in 12 of 12 comparisons; the order of the favour holds in 12 and 11 of 12; the two rules are level for words only (7 and 3 of 12); counting a text for what it is worth repairs the competition in 12 of 12",
       "sha256": "afecbc9338fe5da7ec6537eb04f822a664fdc7522dc45811cfb6fbbd277a4b3e",
       "written": "2026-12-31T23:39"
+    },
+    "competing_exemplars_without_scaling.json": {
+      "arm": "competing exemplars",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_without_scaling_v3.py",
+      "reading": "U1: the scaling of the credits changes little, every interval within 0.01 of zero (joined +0.0009 over songs, +0.0015 over artists without it)",
+      "sha256": "37abddeb8ef778596ec90e6d97161bf6450250f506e6c5edf631bdb1303e5147",
+      "written": "2026-12-31T23:48"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",
