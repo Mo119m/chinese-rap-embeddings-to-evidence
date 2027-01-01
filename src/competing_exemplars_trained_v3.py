@@ -22,12 +22,16 @@ mean over songs and once by the mean over artists, so that each question is aske
   fine-tuned encoder      BGE-M3 fine-tuned (LoRA, contrastive loss, 64 anchors) to bring songs by one artist together,
                           one encoder per fold; its song vectors are read with the cosine and with the competition; meaning
                           only. It learned from less: from the text as typed, stanzas cut at 512 tokens, the artist's name
-                          masked, without 34 of the 226 artists and without collaborations
+                          masked, without 34 of the 226 artists and without collaborations. 27 of the 5,812 test songs, which a
+                          later rule moved to a lower fold, had been among the training songs of the encoder that reads them
+                          here (src/competing_exemplars_tuned_encoder_v3.py leaves them out), and the text as typed often ended
+                          with the title of another song by the same artist. Both can only favour this encoder
 The words, runs and vectors were chosen on fold 0 for the cosine and the competition, not for the classifiers. For the SVM and
 the logistic regression the JSON also records what dividing by the length of the weights does on fold 0. For every system it
 records whether size is favoured: which share of the other wrong artists a wrong artist with fewer than 20 songs is ahead of
 (one half: no favour).
-"Joined" adds the scores of words, characters and meaning after standardising them within a song.
+"Joined" adds the scores of words, characters and meaning after standardising them within a song; every description keeps the setting that is
+best for it alone (src/competing_exemplars_trained_together_v3.py chooses the three together).
 
 PART 2, IS ANYTHING LEFT ON THE TABLE. Everything else known, as in the main run. A small trained reader (one weight
 per feature, the same for all artists; conditional logit) sees 19 summaries of the similarities between a song and an
@@ -81,10 +85,11 @@ for _stream in (sys.stdout, sys.stderr):
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_trained.json"
 SVM_C = {"words": (0.01, 0.1, 1.0, 10.0, 100.0), "characters": (0.01, 0.1, 1.0, 10.0, 100.0), "meaning": (0.01, 0.1, 1.0, 10.0)}      # 100 added where 10 had been the best
-LOGISTIC_C = (10.0, 100.0, 1000.0, 10000.0, 100000.0)
+LOGISTIC_C = {"words": (10.0, 100.0, 1000.0, 10000.0, 100000.0), "characters": (10.0, 100.0, 1000.0, 10000.0, 100000.0),
+              "meaning": (0.1, 0.3, 1.0, 3.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0)}                                                     # below 10 since 1 January 2027: 10 had been the best
 RIDGES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
 BALANCES = ("none", "per artist", "against the rest")
-SHARES, SUBSETS = (0.2, 0.4, 0.6), 100
+SHARES, SUBSETS = (0.05, 0.1, 0.2, 0.4, 0.6), 100                                                 # below 0.2 since 1 January 2027: 0.2 had been the best
 MARGIN = 0.01
 
 
@@ -329,7 +334,7 @@ def logistic_stage(private_root: Path, space: str) -> int:
         print(f"  {space} fold {k} C {C:g} {'artists weighted equally' if equal else 'plain'}: {taken} steps, {time.time() - started:.0f}s", flush=True)
         return q, Ks[np.ix_(q, train)] @ A, bias, length, taken
 
-    grid = {(C, e): i for e in (False, True) for i, C in enumerate(LOGISTIC_C)}
+    grid = {(C, e): i for e in (False, True) for i, C in enumerate(LOGISTIC_C[space])}
     for setting in grid:
         q, sc, bias, length, taken = decide(DEVELOPMENT_FOLD, *setting)
         most = max(most, taken)
@@ -416,7 +421,8 @@ def feature_sampling(X, labels, weights, label_count, train, queries, share, rng
         part = Xq.copy()
         part.data = part.data * keep[part.indices]
         score = np.asarray(part @ P.T) / np.sqrt(np.maximum(square @ keep, 1e-12))
-        votes[np.arange(len(queries)), score.argmax(1)] += 1
+        found = np.flatnonzero(score.max(1) > 0)                            # a subset that leaves nothing of a song does not vote
+        votes[found, score[found].argmax(1)] += 1
     return votes + np.clip(plain, 0, 0.999)
 
 
@@ -630,7 +636,8 @@ def main() -> int:
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "queries": int(confirm.sum()), "settings": chosen, "same_information": table,
                "fine_tuned_encoder_note": "learned from stanzas of the text as typed cut at 512 tokens, the artist's name masked, without 34 of the 226 artists and "
-                                          "without collaborations; the songs of these artists are attributed all the same",
+                                          "without collaborations; the songs of these artists are attributed all the same; the text as typed often ended with the "
+                                          "title of another song by the same artist (src/competing_exemplars_tuned_encoder_v3.py)",
                "reader_on_top": {"systems": {s: summary(x[confirm], li[confirm], L, w[confirm], small[confirm]) for s, x in rr.items()},
                                  "difference": on_top,
                                  "mean_weight_over_folds": {a: round(float(b), 3) for a, b in zip(names, np.mean(weights_of, 0))}},

@@ -16,8 +16,9 @@ ENCODERS   bge-m3               general multilingual encoder (dense vectors), th
                                 author close together (Kim, Zhang and Jurgens, EMNLP 2025); window 512 tokens. Added on
                                 31 December 2026, after the results of the others had been read
 Every checkpoint is pinned by revision and by the SHA-256 of its weights. An encoder must give 256 stanzas the same
-vectors whether they are read one by one or in batches (median cosine 0.999). Where a recorded run on the published text
-exists (bge-m3, mstyledistance), 256 untouched stanzas are embedded again first and must give the recorded vectors.
+vectors whether they are read one by one or in batches (median cosine 0.999); the figure is kept with the vectors. Where a
+recorded run on the published text exists (bge-m3, mstyledistance), 256 untouched stanzas are embedded again first and must
+give the recorded vectors.
 September's style vectors were computed in the 16-bit numbers of that checkpoint, which round a vector by as much as
 0.005 in cosine; they are now computed in 32 bits (CPU and GPU then agree to six digits), so for them the worst of the
 256 may differ by 0.01, the median may not.

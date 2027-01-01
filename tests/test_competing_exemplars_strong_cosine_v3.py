@@ -1,7 +1,10 @@
 """The cosine at its best (src/competing_exemplars_strong_cosine_v3.py). Invented texts only."""
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from scipy import sparse
@@ -42,7 +45,7 @@ class StrongCosineTests(unittest.TestCase):
 
     def test_ways(self):
         made = program.ways("words", self.K["words"], self.X["words"])
-        self.assertEqual(len(made), 8)
+        self.assertEqual(len(made), 10)
         for name, other in ((program.MAIN, self.X["words"]), (program.RARE, no_floor(self.X["words"])), ("common dropped, 0.5", common_dropped(self.X["words"], 0.5))):
             np.testing.assert_allclose(made[name](), np.asarray((other @ other.T).todense()), atol=1e-9)
         centred = self.dense - self.dense.mean(0)
@@ -73,7 +76,7 @@ class StrongCosineTests(unittest.TestCase):
         systems = got["joined"]["systems"]
         self.assertAlmostEqual(systems[program.OURS]["mrr"], reciprocal_ranks(ours, self.labels)[test].mean(), places=4)
         self.assertAlmostEqual(systems[program.COSINE]["mrr"], reciprocal_ranks(plain, self.labels)[test].mean(), places=3)
-        self.assertEqual(got["joined"]["combinations_tried"], 128)
+        self.assertEqual(got["joined"]["combinations_tried"], 200)
         self.assertGreaterEqual(got["joined"]["development_mrr"]["the best"], got["joined"]["development_mrr"][program.MAIN])
         prepared = {s: program.ways(s, self.K[s], self.X.get(s))[got["joined"]["ways"][s]]() for s in program.SPACES}
         same = sum(program.standardised(self.scores(compete(A))) for A in prepared.values())
@@ -84,8 +87,37 @@ class StrongCosineTests(unittest.TestCase):
             x = program.ways(s, self.K[s], self.X.get(s))[got["alone"][s]["way"]]()
             self.assertAlmostEqual(got["alone"][s]["system"]["mrr"], reciprocal_ranks(self.scores(x), self.labels)[test].mean(), places=4)
             self.assertAlmostEqual(seen[got["alone"][s]["way"]], reciprocal_ranks(self.scores(x), self.labels)[develop].mean(), places=4)
+            other = got["alone"][s]["for_the_mean_over_artists"]
+            self.assertEqual(other["development_mrr"][other["way"]], max(other["development_mrr"].values()))
         self.assertEqual({(r["system"], r["minus"]) for r in got["joined"]["differences"]},
                          {(program.OURS, program.BEST), (program.BEST, program.COSINE), (program.SAME, program.BEST), (program.SAME, program.OURS)})
+
+        def over_authors(x, rows):                                          # mean over authors of the mean over their texts
+            return np.mean([x[rows & (self.labels == a)].mean() for a in np.unique(self.labels[rows])])
+        other = got["joined"]["for_the_mean_over_artists"]
+        made = {s: {way: program.standardised(self.scores(make())) for way, make in program.ways(s, self.K[s], self.X.get(s)).items()} for s in program.SPACES}
+        every = {(a, b, c): reciprocal_ranks(made["words"][a] + made["characters"][b] + made["meaning"][c], self.labels)
+                 for a in made["words"] for b in made["characters"] for c in made["meaning"]}
+        chosen = every[tuple(other["ways"][s] for s in program.SPACES)]
+        self.assertAlmostEqual(over_authors(chosen, develop), max(over_authors(x, develop) for x in every.values()), places=4)
+        self.assertAlmostEqual(other["systems"][program.BEST]["artist_mean_mrr"], over_authors(chosen, test), places=4)
+
+
+    def test_same_as_elsewhere(self):
+        main, rare, centred = program.MAIN, program.RARE, program.CENTRED
+        figures = {"mrr": 0.5, "recall_at_1": 0.4, "artist_mean_mrr": 0.3}
+        files = {"": {"confirmation": {"systems": {f"joined/{k}": dict(figures) for k in (program.COSINE, program.OURS)}}},
+                 "_simple_rules": {"part_1_common_words": {s: {"systems": {f"{way}/cosine": {"mrr": 0.2} for way in (main, rare)},
+                                                               "common_dropped": {"cosine": {"development_mrr": {"0.5": 0.25}}}} for s in ("words", "characters")}},
+                 "_controls": {"other_corrections": {"meaning": {"systems": {"average song subtracted": {"mrr": 0.1}}}}}}
+        got = {"joined": {"systems": {k: dict(figures) for k in (program.COSINE, program.OURS)}},
+               "alone": {s: {"mrr": {main: 0.2, rare: 0.2, centred: 0.1}, "development_mrr": {"common dropped, 0.5": 0.25}} for s in program.SPACES}}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(program, "OUT", Path(folder) / "x.json"):
+            for name, x in files.items():
+                (Path(folder) / f"competing_exemplars{name}.json").write_text(json.dumps(x), encoding="utf-8")
+            self.assertEqual(program.same_as_elsewhere(got), {"figures_compared": 13, "largest_difference": 0.0})
+            got["alone"]["characters"]["development_mrr"]["common dropped, 0.5"] = 0.27
+            self.assertEqual(program.same_as_elsewhere(got)["largest_difference"], 0.02)
 
 
 if __name__ == "__main__":

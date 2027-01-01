@@ -38,7 +38,7 @@ The MRR of every rule must be that of the other programs ("same_as_elsewhere").
 The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
 in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
 other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
-src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+src/competing_exemplars.py), and the noise correction may also take nothing off. The rules are read as they were written.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_misattribution.py --private-root <root> --root <public root>
 """

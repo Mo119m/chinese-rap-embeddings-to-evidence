@@ -39,7 +39,7 @@ file is written after every collection. With --only the collections are added to
 The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
 in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
 other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
-src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written. The average of an even
+src/competing_exemplars.py), and intervals come from 100,000 resamples. The rules are read as they were written. The average of an even
 crowd had been made with the same weights. Now the text in question counts one in it as well; for the third way, where the lengths
 of all vectors depend on it, the average is made for every fifth of the texts from the other four.
 

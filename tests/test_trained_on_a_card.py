@@ -107,7 +107,7 @@ def test_the_search_finds_the_same_either_way():
 def test_ridge_classifiers_are_the_same():
     X, y, w, L, known, asked = invented(seed=4)
     K = X @ X.T
-    for lam in (0.03, 1.0, 30.0):
+    for lam in (0.001, 0.03, 1.0, 30.0, 300.0):
         for balance in ("none", "per artist", "against the rest"):
             x, length = ridge_classifier(K, y, w, L, known, asked, lam, balance)
             x2, length2 = ridge_classifiers(K[np.ix_(known, known)], y[known], w[known], L, K[np.ix_(asked, known)], lam, balance)

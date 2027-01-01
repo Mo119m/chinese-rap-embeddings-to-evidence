@@ -3,7 +3,8 @@
 
 Runs after src/competing_exemplars_v3.py and changes nothing in the method. Every setting of another rule gets its best
 value on fold 0 (the development songs), the rule is then scored on folds 1-4; the method keeps ridge 1. Where the best
-value is the first or the last of its grid, the JSON says so.
+value is the first or the last of its grid, the JSON says so; not where the grid ends by itself (rule switched off, all patterns, all
+songs), and not for the rules with several parameters (correspondence analysis, BM25).
 
 PART 1, OTHER RULES, in words, characters and meaning. Write K = U diag(v) U' with one strength v per pattern
 shared by the corpus. Most corrections of the similarity replace v by f(v) and take the cosine:
@@ -40,11 +41,22 @@ PART 4, THE SAME CONSTANT TUNED. Added on 30 December 2026, after parts 1-3 had 
 correction of each feature on its own contain the constant of the method, and in part 1 it stays at 1 for all three. Here each
 of the three gets the value of part 3 that is best for it on fold 0.
 
-CHANGED ON 1 JANUARY 2027. CSLS, mutual proximity and Z-norm read a song's score next to what other songs score against the same artist.
-For the right artist, and for no other, those scores had been worked out with the song in question among the artist's songs, which told
-against the three rules; a reader of the manuscript found it. Now the song and its near-copies are left out there, too
-(normalised in src/text_baselines_v3.py). CSLS may also take 500, 1,000, 3,000 or all songs as neighbours, because 200, the last number tried
-before, had been the best one for two descriptions. Only these rules were calculated again (--part normalisations); everything else is as it was.
+PART 5, A SETTING FOR EITHER MEAN. Added on 1 January 2027, after parts 1-4 had been read. In part 1 the setting of a rule is the one that is best
+for the mean over songs, and the joined score adds three descriptions, each with the setting that is best for it alone. Here every rule
+with a setting gets one for the mean over artists, too, and for the joined score the settings of the three descriptions are chosen
+together, once for either mean: every combination is scored on fold 0.
+
+CHANGED ON 1 JANUARY 2027, after the results had been read; all parts were then calculated again.
+ (a) CSLS, mutual proximity and Z-norm read a song's score next to what other songs score against the same artist. For the right artist,
+     and for no other, those scores had been worked out with the song in question among the artist's songs, which told against the three
+     rules; a reader of the manuscript found it. Now the song and its near-copies are left out there, too (normalised in
+     src/text_baselines_v3.py). CSLS may also take 500, 1,000, 3,000 or all songs as neighbours, because 200, the last number tried
+     before, had been the best one for two descriptions.
+ (b) A rule may be switched off: no pattern dropped, the power 1, no noise taken off. For meaning every number of patterns dropped and every
+     share of the noise taken off had been worse than the plain cosine. A language model that read the programs independently found it.
+ (c) In this program the noise correction may take off 0.95 and 0.98 of the noise, too, because after the competition 0.9, the largest share
+     in src/text_baselines_v3.py, had been the best for two descriptions. A language model that read the programs independently found this after (a) and (b)
+     had been calculated, so the program ran once more.
 
 READING RULES, fixed before the run.
  C1 On folds 1-4 the competition is called better than a rule only where both intervals of the difference, over songs and
@@ -53,9 +65,11 @@ READING RULES, fixed before the run.
  C2 the crowd need not contain the candidates if, averaged over the five splits, the gain with the other half's
     songs is at least half of the gain with every song.
  C3 (part 4, fixed before it was run) read as C1, the method with its tuned constant against the two rules with theirs.
+ C4 (part 5, fixed before it was run) the words of C1 for one interval at a time: over songs against the rule with its settings for the
+    mean over songs, over artists against the rule with its settings for the mean over artists.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_controls_v3.py --private-root <root>
-    (--part 4 runs the last part alone and adds it to the file of the others; --part normalisations replaces the three rules there)
+    (--part 4 runs part 4 alone and adds it to the file of the others)
 """
 
 from __future__ import annotations
@@ -74,19 +88,22 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import (  # noqa: E402
     author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, unit_diagonal, zscore_rows)
-from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, above, compare, cosines, encoder_vectors, load_spaces, summary  # noqa: E402
+from competing_exemplars_trained_together_v3 import chosen_together  # noqa: E402
+from competing_exemplars_trained_v3 import AIMS  # noqa: E402
+from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, artist_means, compare, cosines, encoder_vectors, load_spaces, summary  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import SEED  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
-    bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, votes_of_songs)
+    TAKEN_OFF, bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, votes_of_songs)
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_controls.json"
-DROP, KEEP = (1, 3, 10, 30, 100, 300), (128, 256, 512, 768, 1024, 2048, 4096, 6000, None)      # None: all there are
-POWER, NEIGHBOURS, TAKEN_OFF = (0.01, 0.03, 0.1, 0.25, 0.5, 0.75), (3, 10, 30, 100, 200, 500, 1000, 3000, None), (0.25, 0.5, 0.75, 0.9)
+DROP, KEEP = (0, 1, 3, 10, 30, 100, 300), (128, 256, 512, 768, 1024, 2048, 4096, 6000, None)      # None: all there are
+POWER, NEIGHBOURS = (0.01, 0.03, 0.1, 0.25, 0.5, 0.75, 1.0), (3, 10, 30, 100, 200, 500, 1000, 3000, None)
+OFF = {"strongest patterns dropped": 0, "power": 1.0, "noise-corrected average": 0.0, "competition, then noise-corrected average": 0.0}   # a range ends here by itself
 EXPONENT, CA_KEEP = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0), (128, 512, 2048, 4096, None)
 DELTA_WORDS = (100, 300, 1000, 3000, 10000, None)
 JGAAP_RIDGE = 1e-5
@@ -185,10 +202,13 @@ def jgaap_mahalanobis(counts, labels, groups, weights, label_count, m=None, quer
     return out
 
 
+def in_a_word(low, high):
+    return "better" if low > 0 else "worse" if high < 0 else "level" if low > -MARGIN and high < MARGIN else "not separated"
+
+
 def word(row):
     """C1 in one word."""
-    low, high = min(row["ci95"][0], row["artist_mean_ci95"][0]), max(row["ci95"][1], row["artist_mean_ci95"][1])
-    return "better" if above(row) else "worse" if high < 0 else "level" if low > -MARGIN and high < MARGIN else "not separated"
+    return in_a_word(min(row["ci95"][0], row["artist_mean_ci95"][0]), max(row["ci95"][1], row["artist_mean_ci95"][1]))
 
 
 def same_constant(d, K, folder, started):
@@ -223,29 +243,28 @@ def same_constant(d, K, folder, started):
     return out, {s: {r["minus"]: word(r) for r in x["competition_minus"]} for s, x in out.items()}
 
 
-def best_setting(options, d, open_ended=True):
-    """options: setting -> function giving the scores; the best on fold 0 is kept. Returns the scores and what was seen."""
-    develop, best, seen, kept = d["fold"] == DEVELOPMENT_FOLD, -1.0, {}, None
+def best_setting(options, d, off=None, open_ended=True, keep_all=True):
+    """options: setting -> function giving the scores. The setting of a rule is the one that is best on fold 0 for the mean over songs; the one that is
+    best for the mean over artists is kept beside it. off: the setting that switches the rule off, where its range ends by itself, as it does at
+    "all". Returns {aim: scores}, what was seen, and the scores of all settings."""
+    develop, truth = d["fold"] == DEVELOPMENT_FOLD, d["labels"][d["fold"] == DEVELOPMENT_FOLD]
+    best, seen, kept, every = dict.fromkeys(AIMS, -1.0), {aim: {} for aim in AIMS}, {}, {}
     for setting, make in options.items():
         scores = make()
-        mrr = float(reciprocal_ranks(scores[develop], d["labels"][develop]).mean())
-        seen[str(setting)] = round(mrr, 4)
-        if mrr > best:
-            best, kept = mrr, (setting, scores)
-    note = {"setting": kept[0], "development_mrr": seen}
+        rr = reciprocal_ranks(scores[develop], truth)
+        for aim, mrr in (("songs", float(rr.mean())), ("artists", float(np.nanmean(artist_means(rr, truth, d["label_count"]))))):
+            seen[aim][str(setting)] = round(mrr, 4)
+            if mrr > best[aim]:
+                best[aim], kept[aim] = mrr, (setting, scores)
+        if keep_all:
+            every[setting] = scores.astype(np.float32)
+    note = {"setting": kept["songs"][0], "development_mrr": seen["songs"]}
+    ends = [x for x in (list(options)[0], list(options)[-1]) if x not in (off, "all")] if open_ended else []
     if open_ended:
-        note["first_or_last_of_its_grid"] = kept[0] in (list(options)[0], list(options)[-1])
-    return kept[1], note
-
-
-def normalisations(S, plain, d, neighbours=()):
-    """The three rules that read a song's score next to those of other songs: their scores, and the number of neighbours chosen."""
-    made = normalised(S, plain, d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"], neighbours)
-    scores, chosen = {}, {}
-    if neighbours:
-        scores["CSLS"], chosen["CSLS"] = best_setting({k or "all": (lambda k=k: made["CSLS", k]) for k in neighbours}, d)
-        scores["mutual proximity"] = made["mutual proximity"]
-    return scores | {"Z-norm": made["Z-norm"]}, chosen
+        note["first_or_last_of_its_grid"] = kept["songs"][0] in ends
+    note["for_the_mean_over_artists"] = {"setting": kept["artists"][0], "development_mrr": seen["artists"]} | (
+        {"first_or_last_of_its_grid": kept["artists"][0] in ends} if open_ended else {})
+    return {aim: x for aim, (_, x) in kept.items()}, note, every
 
 
 def figures_of(scores, d):
@@ -262,41 +281,27 @@ def words_of_c1(results):
             for name, which in (("competition_better_than", "better"), ("worse_than", "worse"), ("level_with", "level"), ("not_separated_from", "not separated"))}
 
 
-def normalisations_again(d, K, payload, started):
-    """CSLS, mutual proximity and Z-norm in the place of what the file holds for them. The cosine and the competition are calculated, too,
-    and must be those of the file."""
-    parts, results = {}, payload["other_corrections"]
-    for space in (*SPACES, "joined"):
-        if space == "joined":
-            scores, chosen = {rule: sum(p[s].astype(np.float64) for s in SPACES) for rule, p in parts.items()}, {}
-        else:
-            S = compete(K[space])
-            scores = {"cosine": author_scores(K[space], d["labels"], d["groups"], d["weights"], d["label_count"]),
-                      "competition": author_scores(S, d["labels"], d["groups"], d["weights"], d["label_count"])}
-            made, chosen = normalisations(K[space], scores["cosine"], d, NEIGHBOURS)
-            scores |= made | {"competition, then " + k: x for k, x in normalisations(S, scores["competition"], d)[0].items()}
-            del S
-            for rule, x in scores.items():
-                parts.setdefault(rule, {})[space] = zscore_rows(x).astype(np.float32)
-        now, there = figures_of(scores, d), results[space]
-        rows = {r["minus"]: r for r in now["competition_minus"]}
-        for rule in ("cosine", "competition"):
-            if now["systems"][rule] != there["systems"][rule]:
-                raise SystemExit(f"{space}, {rule}: not the numbers of the file")
-        if rows["cosine"] != next(r for r in there["competition_minus"] if r["minus"] == "cosine"):
-            raise SystemExit(f"{space}: another interval than in the file")
-        for rule in scores:
-            if there["systems"][rule] != now["systems"][rule]:
-                print(f"   {space:10s} {rule:26s} {there['systems'][rule]['mrr']:.4f} -> {now['systems'][rule]['mrr']:.4f}   artists "
-                      f"{there['systems'][rule]['artist_mean_mrr']:.4f} -> {now['systems'][rule]['artist_mean_mrr']:.4f}  {time.time() - started:.0f}s", flush=True)
-            there["systems"][rule] = now["systems"][rule]
-        there["competition_minus"] = [rows.get(r["minus"], r) for r in there["competition_minus"]]
-        if chosen:
-            there["settings_chosen_on_fold_0"] |= chosen
-    payload["verdict"] |= words_of_c1(results)
-    payload["normalisations_without_the_song_in_question"] = {"calculated_again": ["CSLS", "mutual proximity", "Z-norm", "competition, then Z-norm"],
-                                                              "why": "what other songs score against the right artist had been worked out with the song in question",
-                                                              "minutes": round((time.time() - started) / 60, 2)}
+def chosen_for_either_mean(tried, competition, d):
+    """Part 5 for the joined score. tried: rule -> description -> {setting: scores}; competition: the joined scores of the method."""
+    develop, truth = d["fold"] == DEVELOPMENT_FOLD, d["labels"][d["fold"] == DEVELOPMENT_FOLD]
+    out, scores = {aim: {"settings": {}, "development_mrr": {}, "combinations_tried": {}} for aim in AIMS}, {aim: {"competition": competition} for aim in AIMS}
+    for rule, parts in tried.items():
+        best, count = chosen_together({s: {o: zscore_rows(x[develop].astype(np.float64)).astype(np.float32) for o, x in parts[s].items()} for s in SPACES}, truth, d["label_count"])
+        for aim in AIMS:
+            some, mrr = best[aim]
+            out[aim]["settings"][rule], out[aim]["development_mrr"][rule], out[aim]["combinations_tried"][rule] = some, mrr, count
+            out[aim].setdefault("first_or_last_of_its_grid", {})[rule] = [
+                s for s in SPACES if some[s] in (list(parts[s])[0], list(parts[s])[-1]) and some[s] not in (OFF.get(rule), "all")]
+            scores[aim][rule] = sum(zscore_rows(parts[s][some[s]].astype(np.float64)) for s in SPACES)
+    return {aim: out[aim] | figures_of(scores[aim], d) for aim in AIMS}
+
+
+def words_of_c4(results, either):
+    """C4: description -> rule -> {aim: word}."""
+    def words(songs, artists):
+        over = {r["minus"]: r["ci95"] for r in songs["competition_minus"]}
+        return {r["minus"]: {"songs": in_a_word(*over[r["minus"]]), "artists": in_a_word(*r["artist_mean_ci95"])} for r in artists["competition_minus"]}
+    return {s: words(x["songs"] if "songs" in x else results[s], x["artists"]) for s, x in either.items()}
 
 
 def show(block, chosen):
@@ -310,7 +315,7 @@ def show(block, chosen):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--private-root", type=Path, required=True)
-    parser.add_argument("--part", choices=("all", "4", "normalisations"), default="all")
+    parser.add_argument("--part", choices=("all", "4"), default="all")
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     started = time.time()
@@ -320,12 +325,6 @@ def main() -> int:
         payload = json.loads(args.out.read_text(encoding="utf-8"))
         if payload["corpus"] != {"content_sha256": V3_CONTENT_SHA256, "songs": len(d["labels"]), "artists": d["label_count"]}:
             raise SystemExit(f"{args.out.name} belongs to another corpus")
-    if args.part == "normalisations":
-        normalisations_again(d, K, payload, started)
-        args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-        print(f"replaced the three normalisations in {args.out.name} in {payload['normalisations_without_the_song_in_question']['minutes']} min")
-        return 0
-    if args.part == "4":
         payload["the_same_constant_tuned"], payload["verdict"]["C3_the_same_constant_tuned_competition_is"] = same_constant(d, K, folder, started)
         payload["minutes_part_4"] = round((time.time() - started) / 60, 2)
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
@@ -339,16 +338,19 @@ def main() -> int:
     def scored(S):
         return author_scores(S, li, gi, w, L)
 
-    def tuned(options, open_ended=True):
-        return best_setting(options, d, open_ended)
-
-    # ---------------------------------------------------------------- part 1
-    results, ridge, by_rule = {}, {}, {}
+    # ---------------------------------------------------------------- part 1, and the scores that part 5 needs
+    results, ridge, by_rule, tried, either = {}, {}, {}, {}, {}
     order = np.arange(n)
     for space in SPACES:
-        chosen = {}
         S = compete(K[space])
-        scores = {"cosine": scored(K[space]), "competition": scored(S)}
+        scores, chosen, for_artists = {"cosine": scored(K[space]), "competition": scored(S)}, {}, {}
+
+        def tuned(rule, options, everywhere=True, **how):
+            """everywhere: the rule is there for all three descriptions and takes part in the joined score."""
+            kept, chosen[rule], every = best_setting(options, d, OFF.get(rule), keep_all=everywhere, **how)
+            scores[rule], for_artists[rule] = kept["songs"], kept["artists"]
+            if everywhere:
+                tried.setdefault(rule, {})[space] = every
         v, U = patterns(K[space])
         rank = int((v > 1e-6 * v[0]).sum())
         scores["average song subtracted"] = scored(unit_diagonal(
@@ -360,17 +362,18 @@ def main() -> int:
             "strongest patterns only, whitened": {k: (order < r).astype(float) for k, r in kept.items()},
             "power": {p: np.where(order < rank, np.maximum(v, 1e-12) ** p, 0.0) for p in POWER}}
         for family, options in families.items():
-            scores[family], chosen[family] = tuned({k: (lambda f=f: scored(rebuilt(v, U, f))) for k, f in options.items()})
+            tuned(family, {k: (lambda f=f: scored(rebuilt(v, U, f))) for k, f in options.items()})
         scores["each feature on its own"] = scored(each_feature_on_its_own(
             encoder_vectors(folder) if space == "meaning" else sparse.load_npz(folder / f"X_{space}.npz").astype(np.float64)))
         scores["partial correlation"] = scored(partial_correlation(K[space]))
         for name, A in (("", K[space]), ("competition, then ", S)):
-            made, setting = normalisations(A, scores["competition" if name else "cosine"], d, () if name else NEIGHBOURS)
-            scores |= {name + k: x for k, x in made.items()}
-            chosen |= setting
+            made = normalised(A, scores["competition" if name else "cosine"], li, gi, w, L, fold, () if name else NEIGHBOURS)
+            if not name:
+                tuned("CSLS", {k or "all": (lambda k=k: made["CSLS", k]) for k in NEIGHBOURS})
+                scores["mutual proximity"] = made["mutual proximity"]
+            scores[name + "Z-norm"] = made["Z-norm"]
             sums, own = author_sums(A, li, gi, w, L), own_part_of_a_song(A, li, gi, np.flatnonzero(develop))
-            scores[name + "noise-corrected average"], chosen[name + "noise-corrected average"] = tuned(
-                {t: (lambda t=t: noise_corrected(*sums, own, t)) for t in TAKEN_OFF})
+            tuned(name + "noise-corrected average", {t: (lambda t=t: noise_corrected(*sums, own, t)) for t in (*TAKEN_OFF, 0.95, 0.98)})
         ridge[space] = {}
         for lam in RIDGES:
             r = reciprocal_ranks(scored(rebuilt(v, U, v / (v + lam))), li)
@@ -381,37 +384,41 @@ def main() -> int:
             by_rule.setdefault(rule, {})[space] = zscore_rows(x).astype(np.float32)
         if space == "words":
             counts = word_counts(folder)
-            scores["Cosine Delta"], chosen["Cosine Delta"] = tuned({m or "all": (lambda m=m: scored(cosine_delta(counts, m))) for m in DELTA_WORDS})
-            scores["Cosine Delta, then competition"], chosen["Cosine Delta, then competition"] = tuned(
-                {m or "all": (lambda m=m: scored(compete(cosine_delta(counts, m)))) for m in DELTA_WORDS})
+            tuned("Cosine Delta", {m or "all": (lambda m=m: scored(cosine_delta(counts, m))) for m in DELTA_WORDS}, everywhere=False)
+            tuned("Cosine Delta, then competition", {m or "all": (lambda m=m: scored(compete(cosine_delta(counts, m)))) for m in DELTA_WORDS}, everywhere=False)
             cv, cU = correspondence(counts)
             crank = int((cv > 1e-9 * cv[0]).sum())
             grid = {f"{r or 'all'} dimensions, exponent {a:g}": np.where(order < min(r or crank, crank), np.maximum(cv, 1e-15) ** a, 0.0)
                     for r in CA_KEEP for a in EXPONENT}
-            scores["correspondence analysis"], chosen["correspondence analysis"] = tuned(
-                {k: (lambda f=f: scored(rebuilt(cv, cU, f))) for k, f in grid.items()}, open_ended=False)
+            tuned("correspondence analysis", {k: (lambda f=f: scored(rebuilt(cv, cU, f))) for k, f in grid.items()}, everywhere=False, open_ended=False)
             scores["correspondence analysis, then competition"] = scored(compete(rebuilt(cv, cU, np.where(order < crank, cv, 0.0))))
             del cU
-            scores["JGAAP Mahalanobis"], chosen["JGAAP Mahalanobis"] = tuned(
-                {m or "all": (lambda m=m: jgaap_mahalanobis(counts, li, gi, w, L, m)) for m in DELTA_WORDS})
+            tuned("JGAAP Mahalanobis", {m or "all": (lambda m=m: jgaap_mahalanobis(counts, li, gi, w, L, m)) for m in DELTA_WORDS}, everywhere=False)
             print(f"   counts up to JGAAP done, {time.time() - started:.0f}s", flush=True)
-            scores["BM25, an artist as one text"], chosen["BM25, an artist as one text"] = tuned(
-                {f"k1 {a:g}, b {b:g}, k3 {c:g}": (lambda a=a, b=b, c=c: bm25_artist(counts, li, gi, w, L, a, b, c)) for a, b, c in BM25_ARTIST}, open_ended=False)
+            tuned("BM25, an artist as one text", {f"k1 {a:g}, b {b:g}, k3 {c:g}": (lambda a=a, b=b, c=c: bm25_artist(counts, li, gi, w, L, a, b, c))
+                                                  for a, b, c in BM25_ARTIST}, everywhere=False, open_ended=False)
             grid = {}
             for a, b, c in BM25_SONG:
                 B = bm25_songs(counts, a, b, c)
                 grid |= {f"k1 {a:g}, b {b:g}, k3 {c:g}, {how}": votes_of_songs(B, li, gi, w, L, how) for how in ("sum", "mean", "best")}
-            scores["BM25, song by song"], chosen["BM25, song by song"] = tuned({k: (lambda x=x: x) for k, x in grid.items()}, open_ended=False)
+            tuned("BM25, song by song", {k: (lambda x=x: x) for k, x in grid.items()}, everywhere=False, open_ended=False)
             del grid, B
-            scores["language model"], chosen["language model"] = tuned({mu: (lambda mu=mu: language_model(counts, li, gi, w, L, mu)) for mu in MU})
+            tuned("language model", {mu: (lambda mu=mu: language_model(counts, li, gi, w, L, mu)) for mu in MU}, everywhere=False)
         results[space] = {"settings_chosen_on_fold_0": chosen, "strongest_patterns": strongest,
                           "patterns_stronger_than_one": above_one, "rank": rank} | figures_of(scores, d)
+        either[space] = {"artists": {"settings": {rule: x["for_the_mean_over_artists"]["setting"] for rule, x in chosen.items()}}
+                         | figures_of({"competition": scores["competition"]} | for_artists, d)}
         print(f"\n{space}   {time.time() - started:.0f}s", flush=True)
         show(results[space], chosen)
         print("   ridge", json.dumps(ridge[space]), flush=True)
-    results["joined"] = figures_of({rule: sum(parts[s].astype(np.float64) for s in SPACES) for rule, parts in by_rule.items()}, d)
+    joined = {rule: sum(parts[s].astype(np.float64) for s in SPACES) for rule, parts in by_rule.items()}
+    results["joined"], either["joined"] = figures_of(joined, d), chosen_for_either_mean(tried, joined["competition"], d)
     print("\njoined", flush=True)
     show(results["joined"], {})
+    for aim in AIMS:
+        print(f"\njoined, settings chosen together for the mean over {aim}", flush=True)
+        show(either["joined"][aim], {rule: {"setting": x} for rule, x in either["joined"][aim]["settings"].items()})
+    tried.clear()
 
     # ---------------------------------------------------------------- part 2
     rng = np.random.default_rng(SEED)
@@ -451,12 +458,13 @@ def main() -> int:
     payload = {"arm": "competing exemplars: other corrections, the crowd and the ridge",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "queries": {"development_fold_0": int(develop.sum()), "confirmation_folds_1_to_4": int(confirm.sum())},
-               "other_corrections": results, "ridge_curve": ridge, "crowd": crowd, "the_same_constant_tuned": tuned_block,
+               "other_corrections": results, "a_setting_for_either_mean": either, "ridge_curve": ridge, "crowd": crowd, "the_same_constant_tuned": tuned_block,
                "margin": MARGIN,
                "verdict": words_of_c1(results) | {
                    "C2_crowd_without_candidates_keeps_half_the_gain": {
                        s: crowd[s]["candidates_absent_five_splits"]["share_of_the_gain_kept"] >= 0.5 for s in crowd},
-                   "C3_the_same_constant_tuned_competition_is": tuned_words},
+                   "C3_the_same_constant_tuned_competition_is": tuned_words,
+                   "C4_a_setting_for_either_mean_competition_is": words_of_c4(results, either)},
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

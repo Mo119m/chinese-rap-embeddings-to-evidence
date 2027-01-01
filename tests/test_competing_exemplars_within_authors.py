@@ -110,11 +110,11 @@ class ExperimentTests(unittest.TestCase):
         block = study.one_collection(lambda s: X @ X.T, d, lambda what: None, "ci")["ci"]
         self.assertEqual(block["attributed"], int((fold != 0).sum()))
         for t in block["same_texts_known"].values():
-            self.assertEqual(len(t["systems"]), 4 * 3)
-            self.assertEqual(len(t["competition_minus"]), 8)
+            self.assertEqual(len(t["systems"]), 4 * 3 + 1)
+            self.assertEqual(len(t["competition_minus"]), 8 + 3)
             self.assertEqual(set(t["by_number_of_texts"]), {"5-9", "20-49", "100 or more"})
-            for r in (study.OURS, study.EVEN, study.WITHIN):                              # three times the same description joined is that description
-                self.assertAlmostEqual(t["systems"][f"joined/{r}"]["mrr"], t["systems"][f"words/{r}"]["mrr"], places=3)
+            for joined, alone in ((study.OURS, study.OURS), (study.EVEN, study.EVEN), (study.ONE_BY_ONE, study.WITHIN)):       # three times the same description joined is that description
+                self.assertAlmostEqual(t["systems"][f"joined/{joined}"]["mrr"], t["systems"][f"words/{alone}"]["mrr"], places=3)
         self.assertEqual(set(block["G2"]), {*study.SPACES, "joined"})
         # the chosen setting, done again without the program around it
         setting = block["settings"]["words"]["songs"]
@@ -127,6 +127,67 @@ class ExperimentTests(unittest.TestCase):
         self.assertAlmostEqual(block["settings"]["words"]["development_mrr"][setting]["songs"], rr[fold == 0].mean(), places=4)
         tried = {eval(x)[0] for x in block["settings"]["words"]["development_mrr"]}
         self.assertTrue({1.0, 3.0, 10.0} <= tried)
+
+    def test_settings_chosen_together(self):
+        """Every combination of the settings tried is scored; the joined scores are those of the best one, found again here without the program."""
+        labels = invented([5, 6, 7, 25, 60])[0]
+        made = {s: invented([5, 6, 7, 25, 60], seed=i, width=20 + 10 * i, own=0.5)[1] for i, s in enumerate(study.SPACES, 1)}
+        fold, one = np.concatenate([np.arange(n) % 5 for n in (5, 6, 7, 25, 60)]), np.ones(len(labels))
+        d = dict(labels=labels, groups=np.arange(len(labels)), weights=one, label_count=5, fold=fold)
+        block = study.one_collection(lambda s: made[s] @ made[s].T, d, lambda what: None, "news")["news"]
+        about, settings = block["settings_chosen_together"], block["settings"]
+
+        def scored(s, setting, k):
+            lam, count, subtracted = eval(setting)
+            return study.zscore_rows(study.within_scores(made[s] @ made[s].T, np.flatnonzero(fold != k), labels, d["groups"], one, 5, np.flatnonzero(fold == k), lam, count)[subtracted])
+        truth = labels[fold == 0]
+        names = {s: [str((lam, count, first)) for lam in about["ridges_tried"][s] for count in study.COUNTS for first in (False, True)] for s in study.SPACES}
+        for s in study.SPACES:
+            self.assertLessEqual(set(settings[s]["development_mrr"]), set(names[s]))
+        Z = {s: {o: scored(s, o, 0) for o in names[s]} for s in study.SPACES}
+        every = {(a, b, c): study.by_aim(reciprocal_ranks(x + y + z, truth), truth, 5) for a, x in Z["words"].items() for b, y in Z["characters"].items() for c, z in Z["meaning"].items()}
+        self.assertEqual(about["combinations_tried"], len(every))
+        for aim, worth in (("songs", lambda v: v["songs"]), ("artists", lambda v: v["artists"]), (study.BOTH, lambda v: v["songs"] + v["artists"])):
+            here = every[tuple(about[aim][s] for s in study.SPACES)]
+            self.assertEqual(here, about["development_mrr"][aim])
+            self.assertAlmostEqual(worth(here), max(map(worth, every.values())), places=9)
+        for aim, over in study.MEAN_OVER.items():
+            self.assertGreaterEqual(about["development_mrr"][aim][aim], every[tuple(settings[s][aim] for s in study.SPACES)][aim])
+            for system, chosen in ((study.WITHIN, about[aim]), (study.ONE_BY_ONE, {s: settings[s][aim] for s in study.SPACES})):
+                rr = np.concatenate([reciprocal_ranks(sum(scored(s, chosen[s], k) for s in study.SPACES), labels[fold == k]) for k in range(1, 5)])
+                table = block["same_texts_known"][f"settings chosen for the mean over {over}"]
+                self.assertAlmostEqual(table["systems"][f"joined/{system}"]["mrr"], rr.mean(), places=4)
+            rows = {(r["system"], r["minus"]): r for r in table["competition_minus"]}
+            for ours in (study.OURS, study.EVEN):                                         # the verdict reads the row against the settings chosen together
+                self.assertEqual(block["G1"][f"{ours}, mean over {over}"], study.reading(rows[f"joined/{ours}", f"joined/{study.WITHIN}"], study.LOW[aim]))
+
+    def test_the_search_together_goes_on(self):
+        """A combination may want a ridge that no description had tried alone."""
+        labels, truth = np.repeat(np.arange(4), 6), np.repeat(np.arange(4), 6)
+        d, asked = dict(labels=labels, groups=np.arange(24), weights=np.ones(24), label_count=4), []
+
+        class Invented(study.Search):
+            def with_ridge(self, K, s, lam):
+                asked.append((s, lam))
+                good = lam if s == "words" else 1.0 / (1.0 + abs(np.log10(lam)))           # words: the larger the ridge the better, but only together
+                x = np.random.default_rng(1).normal(size=(24, 4)).astype(np.float32)
+                x[np.arange(24), truth] += 0.5 * np.log10(1 + good)
+                found = {}
+                for o in [(lam, count, first) for count in study.COUNTS for first in (False, True)]:
+                    self.scores.setdefault(s, {})[o] = x
+                    found[o] = {"songs": 1.0 / (1.0 + abs(np.log10(lam / 3.0))), "artists": 1.0 / (1.0 + abs(np.log10(lam / 3.0)))}       # alone: 3 is the best
+                return found
+        search = Invented(d, np.arange(24), np.arange(24), np.arange(24), np.ones(24, bool))
+        for s in study.SPACES:
+            self.assertEqual({o[0] for o in search.alone(None, s)}, {1.0, 3.0, 10.0})
+        best = search.together(lambda s: None)
+        tried = {s: sorted({lam for x, lam in asked if x == s}) for s in study.SPACES}
+        self.assertGreater(max(tried["words"]), 10.0)
+        for aim, x in best.items():                                                       # it ends only where the best does not lie at an end, or the ladder does
+            for s, o in x.items():
+                self.assertTrue(tried[s][0] < o[0] < tried[s][-1] or o[0] in (study.LADDER[0], study.LADDER[-1]))
+        self.assertEqual(len(asked), len(set(asked)))                                      # nothing is calculated twice
+        self.assertEqual(search.notes(best)["ridges_tried"], tried)
 
     def test_two_tasks_with_ten_known_posts(self):
         labels, X = invented([30] * 6, own=1.0)

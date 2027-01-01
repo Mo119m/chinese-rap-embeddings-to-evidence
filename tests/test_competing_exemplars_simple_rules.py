@@ -1,7 +1,10 @@
 """Everyday remedies and simple rules (src/competing_exemplars_simple_rules.py). Invented texts only."""
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 from scipy import sparse
@@ -10,6 +13,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+import competing_exemplars_next_poets as poets  # noqa: E402
 import competing_exemplars_simple_rules as study  # noqa: E402
 from competing_exemplars import author_scores, compete, even_weights, scores_of_the_known, shortened, unit_diagonal  # noqa: E402
 
@@ -106,6 +110,27 @@ class PatternTests(unittest.TestCase):
                     inside, outside = ((V * study.strengths(study.OURS, 1.0, b)) @ V[-1])[:-1], U @ ((near @ U)[i] / (v + 1.0))
                     np.testing.assert_allclose(inside / np.linalg.norm(inside), outside / np.linalg.norm(outside), atol=1e-8)
 
+    def test_a_power_with_a_text_in_question_of_another_weight(self):
+        """Against the patterns of the crowd with the text in it, its weight being the mean of the others; the same factor for all authors."""
+        queries = np.asarray([1, 5, 8, 12, 41])
+        known = np.setdiff1d(np.arange(self.n), queries)
+        count = even_weights(self.labels[known])
+        q, root = count.mean(), np.sqrt(count)
+        self.assertLess(q, 0.6)
+        v, U = study.patterns_of(self.K[np.ix_(known, known)] * root[:, None] * root[None, :])
+        near = self.K[np.ix_(queries, known)] * root
+        for p in study.POWER[:-1]:
+            f = study.strengths(study.FLAT, p, v)
+            among = (U * f) @ U.T
+            got = study.scores_of_strangers(v, U, f, near, self.labels, np.arange(self.n), self.weights, self.L, queries, known, p, weight=q)
+            for i, t in enumerate(queries):
+                everyone, r = np.r_[known, t], np.r_[root, np.sqrt(q)]
+                b, V = study.patterns_of(self.K[np.ix_(everyone, everyone)] * r[:, None] * r[None, :])
+                credit = ((V * study.strengths(study.FLAT, p, b)) @ V[-1])[:-1]
+                for l in np.unique(self.labels[known]):
+                    w = np.where(self.labels[known] == l, self.weights[known], 0.0) / np.sqrt(np.diag(among))
+                    self.assertAlmostEqual(got[i, l] * q ** p, credit @ w / np.sqrt(w @ among @ w), places=6)
+
     def test_portions_and_products_at_hand(self):
         queries, known = np.arange(0, self.n, 4), np.setdiff1d(np.arange(self.n), np.arange(0, self.n, 4))
         v, U = study.patterns_of(self.K[np.ix_(known, known)])
@@ -139,6 +164,7 @@ class TaskTests(unittest.TestCase):
         X, c = self.made(sizes)
         everything = np.arange(len(c["labels"]))
         lyrics = {(study.OURS, s): 1.0 for s in study.SPACES} | {(study.DROPPED, s): 3 for s in study.SPACES} | {(study.FLAT, s): 0.1 for s in study.SPACES}
+        lyrics["together"] = {study.DROPPED: dict.fromkeys(study.SPACES, 3), study.FLAT: {"words": 0.1, "characters": 0.5, "meaning": 1.0}}
         return X, c, study.task(X, c, everything, np.ones(len(everything), bool), c["fold"] == 0, lyrics, lambda what: None, "toy")
 
     def test_four_folds_known_where_the_numbers_differ(self):
@@ -157,18 +183,100 @@ class TaskTests(unittest.TestCase):
         for crowd in ("as it is", "even"):
             x = sum(study.zscore_rows(parts[s, crowd]) for s in study.SPACES)
             self.assertAlmostEqual(b["systems"][f"joined/{study.OURS}/{crowd}"]["mrr"], study.reciprocal_ranks(x, labels)[fold > 0].mean(), places=3)
-        self.assertIn("competition_in_an_even_crowd_minus_simple_rule_with_the_crowd_as_it_is", b)
+        for (ours, theirs), key in study.ACROSS.items():                        # every pair of unlike crowds: the differences of the two rows
+            self.assertEqual(len(b[key]), 24)                                   # two rules, three settings, four descriptions
+            for r in b[key]:
+                self.assertTrue(r["system"].endswith(f"/{study.OURS}/{ours}") and r["minus"].endswith("/" + theirs))
+                self.assertAlmostEqual(r["mrr_difference"], b["systems"][r["system"]]["mrr"] - b["systems"][r["minus"]]["mrr"], delta=1.1e-4)
         self.assertEqual(sum(x["attributed"] for x in b["by_number_of_texts"].values()), int((fold > 0).sum()))
         got = study.reading(None, {"toy": b})                                  # a file without the lyrics
-        self.assertEqual(set(got), {"S2_setting_of_the_lyrics_travels", "S3_competition_is", "S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is",
-                                    "S4_ridge_of_an_even_crowd_makes_no_difference"})
-        self.assertEqual(len(got["S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is"]["toy"]), 16)   # two rules, two settings, four descriptions
-        self.assertTrue(all(k.startswith("even, ") for k in got["S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is"]["toy"]))
+        unlike = {"S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is": "even, ",
+                  "S3_competition_with_the_crowd_as_it_is_against_rules_in_an_even_crowd": "as it is, "}
+        self.assertEqual(set(got), {"S2_setting_of_the_lyrics_travels", "S3_competition_is", "S4_ridge_of_an_even_crowd_makes_no_difference", *unlike})
+        for key, start in unlike.items():
+            self.assertEqual(len(got[key]["toy"]), 16)                          # two rules, two settings, four descriptions
+            self.assertTrue(all(k.startswith(start) for k in got[key]["toy"]))
         there = study.json.loads(study.LIMITS.read_text(encoding="utf-8"))["collections"]["ci"]["systems"]
         fake = {"known": b["known"], "systems": {f"{s}/{study.OURS}/{crowd}": dict(there[f"{s}/{rule}"]) for s in (*study.SPACES, "joined")
                                                  for crowd, rule in (("as it is", "no limit"), ("even", "median"))}}
         fake["systems"][f"words/{study.OURS}/even"]["mrr"] += 0.002
         self.assertEqual(study.same_as_elsewhere({"ci": fake, "toy": b}), {"ci": 0.002})
+
+    def test_the_power_and_the_ridge_at_the_average_against_other_programs(self):
+        """The text in question stands in the crowd with the mean weight of the known texts, and the first fold chooses."""
+        X, c, b = self.run_it(self.SIZES)
+        labels, fold, L = c["labels"], c["fold"], c["label_count"]
+        for s in study.SPACES:
+            K = study.cosines_in_portions(X[s])
+            for crowd in ("as it is", "even"):
+                with mock.patch.object(poets, "FOLDS", range(5)):
+                    rr = {p: study.reciprocal_ranks(poets.power_of_the_patterns(K, None, labels, c["groups"], c["weights"], L, fold, p, crowd), labels) for p in study.POWER}
+                note = b["settings"][f"{s}/{study.FLAT}/{crowd}"]
+                for p in study.POWER:
+                    self.assertAlmostEqual(note["first_fold"][f"{p:g}"], rr[p][fold == 0].mean(), places=3)
+                self.assertAlmostEqual(b["systems"][f"{s}/{study.FLAT}/{crowd}"]["mrr"], rr[0.1][fold > 0].mean(), places=3)
+                self.assertAlmostEqual(b["systems"][f"{s}/{study.FLAT}{study.OWN['songs']}/{crowd}"]["mrr"], rr[note["own"]][fold > 0].mean(), places=3)
+                self.assertEqual(note["own_is_the_first_or_last_tried"], note["own"] == study.POWER[0])      # the power 1 switches the rule off
+                self.assertEqual(note["own_for_the_mean_over_authors_is_the_first_or_last_tried"], note["own_for_the_mean_over_authors"] == study.POWER[0])
+                cosine = study.figures(rr[1.0][fold > 0], labels[fold > 0], L, np.bincount(labels, minlength=L))["mrr"] if crowd == "as it is" else None
+                if cosine is not None:                                          # the largest ridge is the cosine
+                    self.assertAlmostEqual(b["settings"][f"{s}/{study.OURS}/{crowd}"]["first_fold"]["100000"], rr[1.0][fold == 0].mean(), places=3)
+                    self.assertAlmostEqual(b["systems"][f"{s}/cosine/{crowd}"]["mrr"], cosine, places=3)
+            x = np.zeros((len(labels), L))
+            for k in range(5):
+                known = np.flatnonzero(fold != k)
+                x[fold == k] = scores_of_the_known(K, known, labels, c["groups"], c["weights"], L, np.flatnonzero(fold == k), float(even_weights(labels[known]).mean()), True)
+            self.assertAlmostEqual(b["systems"][f"{s}/{study.OURS}, ridge at the average/even"]["mrr"], study.reciprocal_ranks(x, labels)[fold > 0].mean(), places=3)
+        systems = b["systems"]                                                  # with the settings of every description alone it is the row that was there before
+        with mock.patch.object(poets, "FOLDS", range(5)):                       # the three settings of the lyrics that were chosen together
+            for crowd in ("as it is", "even"):
+                x = sum(study.zscore_rows(poets.power_of_the_patterns(study.cosines_in_portions(X[s]), None, labels, c["groups"], c["weights"], L, fold, p, crowd))
+                        for s, p in (("words", 0.1), ("characters", 0.5), ("meaning", 1.0)))
+                self.assertAlmostEqual(systems[f"joined/{study.FLAT}{study.TOGETHER}/{crowd}"]["mrr"], study.reciprocal_ranks(x, labels)[fold > 0].mean(), places=3)
+        for crowd in ("as it is", "even"):
+            self.assertEqual(systems[f"joined/{study.DROPPED}{study.TOGETHER}/{crowd}"], systems[f"joined/{study.DROPPED}/{crowd}"])
+        verdict = study.reading(None, {"toy": b})["S3_competition_is"]["toy"]
+        for crowd in ("as it is", "even"):
+            for rule in (study.DROPPED, study.FLAT):
+                self.assertTrue({f"{crowd}, {rule}{x}, joined" for x in ("", study.OWN["songs"], study.TOGETHER)} <= set(verdict))
+
+    def test_own_settings_are_the_best_of_all(self):
+        X, c = self.made(self.SIZES)
+        labels, rng, L = c["labels"], np.random.default_rng(3), len(self.SIZES)
+        develop, truth = c["fold"] == 0, labels
+        start = scores_of_the_known(study.cosines(X["words"]), np.arange(len(labels)), labels, c["groups"], c["weights"], L, np.arange(len(labels)))
+        tried = {s: {x: (start + rng.normal(size=start.shape) * 0.2).astype(np.float32) for x in (0.1, 0.5, 1.0)} for s in study.SPACES}
+        rr, note = study.own_settings(tried, truth, develop, L)
+
+        def figure(x, aim):
+            x = x[develop]
+            return x.mean() if aim == "songs" else np.mean([x[truth[develop] == a].mean() for a in np.unique(truth[develop])])
+        for aim, key in (("songs", "own"), ("artists", "own_for_the_mean_over_authors")):
+            for s, of in tried.items():
+                every = {x: study.reciprocal_ranks(y, truth) for x, y in of.items()}
+                self.assertAlmostEqual(figure(rr[s, aim], aim), max(figure(y, aim) for y in every.values()), places=4)
+                np.testing.assert_array_equal(rr[s, aim], every[note[s][key]])
+            every = {(a, b, d): study.reciprocal_ranks(sum(study.zscore_rows(tried[s][x].astype(np.float64)) for s, x in zip(study.SPACES, (a, b, d))), truth)
+                     for a in tried["words"] for b in tried["characters"] for d in tried["meaning"]}
+            self.assertAlmostEqual(figure(rr["joined", aim], aim), max(figure(y, aim) for y in every.values()), places=4)
+            np.testing.assert_array_equal(rr["joined", aim], every[tuple(note["joined"][key][s] for s in study.SPACES)])
+        self.assertEqual(note["joined"]["combinations_tried"], 27)
+
+    def test_either_mean_is_read_against_its_own_setting(self):
+        _, _, b = self.run_it(self.SIZES)
+        across = b[study.ACROSS["even", "as it is"]]
+        rows = {r["minus"].split("/")[1]: r for r in across if r["system"].startswith("joined/") and r["minus"].split("/")[1].startswith(study.FLAT)}
+        self.assertEqual(set(rows), {study.FLAT, study.FLAT + study.OWN["songs"], study.FLAT + study.OWN["artists"]})
+        rows[study.FLAT + study.OWN["songs"]] |= {"ci95": [0.02, 0.03], "artist_mean_ci95": [-0.03, -0.02]}
+        rows[study.FLAT + study.OWN["artists"]] |= {"ci95": [-0.03, -0.02], "artist_mean_ci95": [0.02, 0.03]}
+        got = study.reading(None, {"toy": b})
+        self.assertEqual(got["S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is"]["toy"][f"even, {study.FLAT}, own setting, joined"], "better")
+        travel = {(r["system"], r["minus"]): r for r in b["setting_of_the_lyrics_minus_own_setting"]}
+        first, second = (travel[f"words/{study.FLAT}/as it is", f"words/{study.FLAT}{study.OWN[aim]}/as it is"] for aim in ("songs", "artists"))
+        first["ci95"], second["ci95"] = [-0.005, 0.0], [-0.5, 0.0]
+        self.assertIn("words", study.reading(None, {"toy": b})["S2_setting_of_the_lyrics_travels"][study.FLAT]["toy"])
+        first["ci95"], second["ci95"] = [-0.5, 0.0], [-0.005, 0.0]
+        self.assertNotIn("words", study.reading(None, {"toy": b})["S2_setting_of_the_lyrics_travels"][study.FLAT]["toy"])
 
     def test_all_others_known_where_they_do_not(self):
         _, c, b = self.run_it((10, 10, 10, 10))
@@ -222,12 +330,19 @@ class CommonWordTests(unittest.TestCase):
 
 
 class SettingTests(unittest.TestCase):
-    def test_settings_come_from_the_published_file(self):
-        got = study.settings_of_the_lyrics()
-        self.assertEqual({k: got[k, "words"] for k in study.RULES}, {study.DROPPED: 3, study.FLAT: 0.1, study.OURS: 1.0})
-        for s in study.SPACES:
-            self.assertIn(got[study.DROPPED, s], study.DROP)
-            self.assertIn(got[study.FLAT, s], study.POWER)
+    def test_settings_come_from_the_files_of_the_lyrics(self):
+        alone = {"words": (3, 0.1), "characters": (10, 0.03), "meaning": (0, 1.0)}
+        controls = {"corpus": {"songs": 7}, "other_corrections": {s: {"settings_chosen_on_fold_0": {study.DROPPED: {"setting": a}, study.FLAT: {"setting": b}}} for s, (a, b) in alone.items()},
+                    "a_setting_for_either_mean": {"joined": {"songs": {"settings": {study.DROPPED: dict.fromkeys(study.SPACES, 1), study.FLAT: dict.fromkeys(study.SPACES, 0.5), "CSLS": {}}}}}}
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(study, "CONTROLS", Path(folder) / "competing_exemplars_controls.json"):
+            study.CONTROLS.write_text(json.dumps(controls), encoding="utf-8")
+            study.CONTROLS.with_name("competing_exemplars.json").write_text(json.dumps({"corpus": {"songs": 7}}), encoding="utf-8")
+            got = study.settings_of_the_lyrics()
+            self.assertEqual(got.pop("together"), {study.DROPPED: dict.fromkeys(study.SPACES, 1), study.FLAT: dict.fromkeys(study.SPACES, 0.5)})
+            self.assertEqual(got, {(study.DROPPED, s): a for s, (a, _) in alone.items()} | {(study.FLAT, s): b for s, (_, b) in alone.items()} | {(study.OURS, s): 1.0 for s in study.SPACES})
+            study.CONTROLS.with_name("competing_exemplars.json").write_text(json.dumps({"corpus": {"songs": 8}}), encoding="utf-8")
+            with self.assertRaises(SystemExit):                                 # another state of the lyrics
+                study.settings_of_the_lyrics()
 
     def test_crowds(self):
         labels = np.repeat([0, 1, 2], [2, 4, 8])

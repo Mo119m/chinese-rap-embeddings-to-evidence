@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """What is left of the average text after the competition, and whom does it help?
 
-In the collections of poems an even crowd takes from the poets with few poems, and most of this comes back if the average text is subtracted
-before the texts compete (src/competing_exemplars_average_first.py). The account of the article offers a reason. What all texts have in common
+In the collections of poems an even crowd takes from the poets with few poems, and a part of this, a third to a half with four folds known, comes
+back if the average text is subtracted before the texts compete (src/competing_exemplars_average_first.py). The account of the article offers a reason. What all texts have in common
 lifts the score of a wrong author, the more so the more texts this author has. The ridge holds it down but leaves a rest, and a crowd that
 weighs less leaves a larger rest. An even crowd weighs less. This program looks for the rest itself:
 

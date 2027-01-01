@@ -58,9 +58,10 @@ FOLDS = (1, 2, 3, 4)
 
 
 def alike(K, labels, groups, texts):
-    """r: how much two texts by one author agree beyond what all texts share, as a part of what a text has beyond that."""
+    """r: how much two texts by one author agree beyond what all texts share, as a part of what a text has beyond that. Should they agree less
+    than texts by two authors, they are taken as independent (r = 0: no limit); a small first fold can show this by chance."""
     _, a, e = three_numbers(K[np.ix_(texts, texts)], labels[texts], groups[texts])
-    return a / (a + e)
+    return max(0.0, a / (a + e))
 
 
 def counts(rule, labels, r=None):

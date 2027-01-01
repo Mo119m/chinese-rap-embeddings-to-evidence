@@ -105,12 +105,14 @@ class PowerTests(unittest.TestCase):
                 among = (V[:, there] * v[there] ** 0.3) @ V[:, there].T                      # the strength v of a pattern becomes v to the power 0.3
                 W = np.zeros((len(known), L))
                 W[np.arange(len(known)), labels[known]] = weights[known] / np.sqrt(np.diag(among))
-                for q in at:                                                                 # the text in question joins the crowd with the weight one
-                    everyone, r = np.r_[known, q], np.r_[root, 1.0]
+                mean = (root ** 2).mean()
+                self.assertEqual(mean == 1, crowd == study.PLAIN)
+                for q in at:                                                                 # the text in question joins the crowd with the mean weight of the others
+                    everyone, r = np.r_[known, q], np.r_[root, np.sqrt(mean)]
                     v, V = np.linalg.eigh(K[np.ix_(everyone, everyone)] * r[:, None] * r[None, :])
                     there = v > 1e-6 * v.max()
                     credit = (V[:, there] * v[there] ** 0.3) @ V[-1, there]
-                    np.testing.assert_allclose(a[q], credit[:-1] @ W / np.sqrt(np.einsum("ia,ij,ja->a", W, among, W)), atol=1e-4)
+                    np.testing.assert_allclose(a[q] * mean ** 0.3, credit[:-1] @ W / np.sqrt(np.einsum("ia,ij,ja->a", W, among, W)), atol=1e-4)
 
 
 class ReadingTests(unittest.TestCase):

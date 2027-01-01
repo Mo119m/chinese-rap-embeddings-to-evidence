@@ -6,7 +6,6 @@ No corpus is read; all texts and vectors are made up here.
     CHINESE_RAP_CORPUS=v3 python tests/test_competing_exemplars_arms.py
 """
 
-import json
 import os
 import sys
 from pathlib import Path
@@ -28,16 +27,17 @@ from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
 from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
 from competing_exemplars_robustness_v3 import (  # noqa: E402
-    GUEST, average_without, competition_of_the_kept, kept_songs, shared_passages, units)
+    GUEST, average_without, competition_of_the_kept, edges_off, kept_songs, shared_passages, units)
 import competing_exemplars_controls_v3 as controls  # noqa: E402
 import competing_exemplars_second_program as second  # noqa: E402
+import competing_exemplars_size_v3 as size  # noqa: E402
 from competing_exemplars_size_v3 import (  # noqa: E402
     among_the_wrong, even_crowd, log_odds_curve, move_together, predicted, shrink_factor, three_numbers)
 from competing_exemplars_trained_v3 import (  # noqa: E402
     choose, feature_sampling, fit_logistic, fit_reader, fit_svm, fit_svm_on_similarities, reader_features, ridge_classifier, within_artist_whitening)
 from competing_exemplars_v3 import (  # noqa: E402
     above, character_vectors, compare, extra_gain_of_small_catalogues, song_means, word_vectors, wrong_authors_by_size)
-from competing_exemplars_witnesses_v3 import Witnesses, expected_lead, observed_lead, worth  # noqa: E402
+from competing_exemplars_witnesses_v3 import Witnesses, expected_lead, observed_lead, switched_off, worth  # noqa: E402
 from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from lyrics_as_sung_v3 import run_together  # noqa: E402
 from test_competing_exemplars import corpus, one_inversion_for_every_text, uneven, unit  # noqa: E402
@@ -83,6 +83,44 @@ def test_every_artist_model_equals_its_definition():
         S2 = compete_with_crowd(both @ both.T, np.arange(len(queries), len(both)), ridge)[:len(queries), len(queries):]
         ours = got[f"artists compete {ridge:g}"]
         np.testing.assert_allclose(ours / np.linalg.norm(ours, axis=1, keepdims=True), S2 / np.linalg.norm(S2, axis=1, keepdims=True), atol=1e-8)
+
+
+def test_richer_pictures_get_a_setting_for_either_mean():
+    """The whole program on invented songs: every setting is the best one on the development songs for its mean, and the scores are those of this setting."""
+    import json
+    import sys
+    from contextlib import redirect_stdout
+    from io import StringIO
+    from tempfile import TemporaryDirectory
+
+    import competing_exemplars_models_v3 as program
+    x, labels, groups, weights = corpus(4)
+    fold = np.unique(groups, return_inverse=True)[1] % 5                   # whole leakage groups
+    d = {"labels": labels, "groups": groups, "weights": weights, "label_count": AUTHORS, "fold": fold}
+    K = {"words": x @ x.T, "characters": unit(x[:, ::2]) @ unit(x[:, ::2]).T, "meaning": unit(x[:, 1::2]) @ unit(x[:, 1::2]).T}
+    kept, arguments = program.load_spaces, sys.argv
+    with TemporaryDirectory() as folder:
+        program.load_spaces, sys.argv = lambda root: (d, K, None), ["models", "--private-root", folder, "--out", str(Path(folder) / "out.json")]
+        try:
+            with redirect_stdout(StringIO()):
+                assert program.main() == 0
+            out = json.loads((Path(folder) / "out.json").read_text(encoding="utf-8"))
+        finally:
+            program.load_spaces, sys.argv = kept, arguments
+    models, develop = out["pictures_of_an_artist"], fold == 0
+    for s in ("words", "characters", "meaning"):
+        S, scores = compete_with_crowd(K[s], np.flatnonzero(fold != 0)), {}
+        for name, v in artist_scores(S, np.flatnonzero(develop), np.flatnonzero(~develop), labels, weights, AUTHORS).items():
+            rr = reciprocal_ranks(v, labels[develop])
+            scores[name] = np.mean([rr[labels[develop] == l].mean() for l in np.unique(labels[develop])])
+        for family in ("nearest k songs", "weighted songs", "several centres", "artists compete"):
+            chosen = models[s]["a_setting_for_either_mean"]["artists"]["settings"][f"{family}/competition"]
+            assert abs(scores[chosen] - max(scores[o] for o in program.FAMILIES[family])) < 1e-9
+    joined = models["joined"]["a_setting_for_either_mean"]
+    for aim in ("songs", "artists"):
+        assert joined[aim]["combinations_tried"]["nearest k songs/cosine"] == len(NEAREST) ** 3
+        assert joined[aim]["systems"]["average/competition"] == models["joined"]["systems"]["average/competition"]      # nothing to choose there
+    assert set(out["verdict"]["against_the_average_with_a_setting_for_either_mean"]) == {"words", "characters", "meaning", "joined"}
 
 
 def test_several_centres_find_artists_with_two_styles():
@@ -246,32 +284,65 @@ def test_z_norm_csls_and_mutual_proximity_meet_every_artist_without_the_song():
                 assert abs(got["CSLS", k][q, l] - (2.0 * plain[q, l] - near)) < 1e-10
 
 
-def test_normalisations_replaced_in_a_file():
-    """Only the three rules change; the cosine and the competition must be those of the file."""
+def test_the_best_setting_for_either_mean():
+    """Songs and artists may want different settings; a range that ends by itself (rule switched off, "all") is not reported as too short."""
+    labels = np.r_[np.zeros(8, int), 1, 2]                                                 # one artist with eight songs, two with one
+    d = {"labels": np.r_[labels, labels], "fold": np.r_[np.zeros(10, int), np.ones(10, int)], "label_count": 3}
+
+    def right_for(which):
+        s = np.zeros((20, 3))
+        s[np.arange(20), d["labels"]] = np.where(np.isin(d["labels"], which), 1.0, -1.0)
+        return s
+    options = {0: lambda: right_for([0]), 1: lambda: right_for([1, 2]), "all": lambda: right_for([])}
+    kept, note, every = controls.best_setting(options, d)
+    assert (note["setting"], note["for_the_mean_over_artists"]["setting"]) == (0, 1) and note["first_or_last_of_its_grid"] and not note["for_the_mean_over_artists"]["first_or_last_of_its_grid"]
+    assert (kept["songs"] == right_for([0])).all() and (kept["artists"] == right_for([1, 2])).all() and set(every) == {0, 1, "all"}
+    assert note["development_mrr"]["0"] == round((8 + 2 / 3) / 10, 4) and note["for_the_mean_over_artists"]["development_mrr"]["0"] == round((1 + 2 / 3) / 3, 4)
+    kept, note, every = controls.best_setting(options, d, off=0, keep_all=False)
+    assert note["setting"] == 0 and not note["first_or_last_of_its_grid"] and not every
+    _, note, _ = controls.best_setting(dict(reversed(options.items())), d, off=1)
+    assert note["first_or_last_of_its_grid"]
+    _, note, _ = controls.best_setting(options, d, open_ended=False)
+    assert "first_or_last_of_its_grid" not in note
+    d["fold"] = np.r_[np.ones(10, int), np.zeros(10, int)]                                 # the first fold chooses, whatever is best on the others
+    first, other = right_for([0]), right_for([0])
+    first[10:], other[:10] = right_for([1, 2])[10:], right_for([1, 2])[:10]
+    for which in ("setting", "for_the_mean_over_artists"):
+        _, note, _ = controls.best_setting({1: lambda: first, 2: lambda: other}, d)
+        assert (note["setting"], note["for_the_mean_over_artists"]["setting"]) == (2, 1)
+
+
+def test_settings_chosen_together_for_either_mean():
+    """Part 5 of the arm on corrections against every combination tried by hand."""
     x, labels, groups, weights = corpus(2)
-    d = {"labels": labels, "groups": groups, "weights": weights, "label_count": AUTHORS, "fold": groups % 5}
-    K = {s: np.abs(x @ x.T) ** p for s, p in (("words", 1.0), ("characters", 1.5), ("meaning", 2.0))}
-    rules, parts, replaced = {}, {}, ["CSLS", "mutual proximity", "Z-norm", "competition, then Z-norm"]
-    for s in controls.SPACES:
-        rules[s] = {"cosine": author_scores(K[s], labels, groups, weights, AUTHORS), "competition": author_scores(controls.compete(K[s]), labels, groups, weights, AUTHORS),
-                    **{rule: np.random.default_rng(i).normal(size=(len(x), AUTHORS)) for i, rule in enumerate(["another rule"] + replaced)}}
-        for rule, y in rules[s].items():
-            parts.setdefault(rule, {})[s] = controls.zscore_rows(y).astype(np.float32)
-    rules["joined"] = {rule: sum(p[s].astype(np.float64) for s in controls.SPACES) for rule, p in parts.items()}
-    before = {s: {"settings_chosen_on_fold_0": {"another rule": 7}} | controls.figures_of(y, d) for s, y in rules.items()}
-    payload = {"other_corrections": json.loads(json.dumps(before)), "verdict": {"C2": "as it was"}}
-    controls.normalisations_again(d, K, payload, 0.0)
-    for s, y in payload["other_corrections"].items():
-        assert y["systems"]["another rule"] == before[s]["systems"]["another rule"] and all(y["systems"][r] != before[s]["systems"][r] for r in replaced)
-        assert [r["minus"] for r in y["competition_minus"]] == ["cosine", "another rule", *replaced]
-        assert y["competition_minus"][1] == before[s]["competition_minus"][1] and y["settings_chosen_on_fold_0"]["another rule"] == 7
-    assert payload["verdict"]["C2"] == "as it was" and "C1_level_with" in payload["verdict"]
-    payload["other_corrections"]["words"]["systems"]["cosine"]["mrr"] += 0.0001
-    try:
-        controls.normalisations_again(d, K, payload, 0.0)
-    except SystemExit:
-        return
-    raise AssertionError("another cosine was accepted")
+    d, rng = {"labels": labels, "groups": groups, "weights": weights, "label_count": AUTHORS, "fold": groups % 5}, np.random.default_rng(4)
+    begun = author_scores(x @ x.T, labels, groups, weights, AUTHORS)
+    begun = np.where(np.isfinite(begun), begun, 0.0)
+    tried = {rule: {s: {k: (begun + rng.normal(size=begun.shape) * (0.1 + 0.1 * i)).astype(np.float32) for i, k in enumerate(names)} for s in controls.SPACES}
+             for rule, names in (("one rule", (1, 2, "all")), ("another rule", (0.1, 0.2)))}
+    got, develop = controls.chosen_for_either_mean(tried, begun, d), d["fold"] == 0
+    for rule, parts in tried.items():
+        every = {}
+        for a, p in parts["words"].items():
+            for b, q in parts["characters"].items():
+                for c, r in parts["meaning"].items():
+                    every[a, b, c] = reciprocal_ranks(sum(zscore_rows(y.astype(np.float64)) for y in (p, q, r)), labels)
+        for aim in controls.AIMS:
+            def figure(rr):
+                return rr[develop].mean() if aim == "songs" else np.mean([rr[develop & (labels == l)].mean() for l in np.unique(labels[develop])])
+            best = tuple(got[aim]["settings"][rule][s] for s in controls.SPACES)
+            assert abs(figure(every[best]) - max(map(figure, every.values()))) < 1e-4 and got[aim]["combinations_tried"][rule] == len(every)
+            assert abs(got[aim]["development_mrr"][rule] - figure(every[best])) < 1e-4
+            ends = ((1,) if rule == "one rule" else (0.1, 0.2))                            # "all" ends a range by itself
+            assert got[aim]["first_or_last_of_its_grid"][rule] == [s for s, x in zip(controls.SPACES, best) if x in ends]
+            assert got[aim]["systems"][rule]["mrr"] == round(float(every[best][~develop].mean()), 4)
+            assert [r["minus"] for r in got[aim]["competition_minus"]] == list(tried)
+    words = controls.words_of_c4({}, {"joined": got})["joined"]
+    row = {aim: next(r for r in got[aim]["competition_minus"] if r["minus"] == "one rule") for aim in controls.AIMS}
+    assert words["one rule"] == {"songs": controls.in_a_word(*row["songs"]["ci95"]), "artists": controls.in_a_word(*row["artists"]["artist_mean_ci95"])}
+    alone = controls.words_of_c4({"words": got["songs"]}, {"words": {"artists": got["artists"]}})["words"]      # one description: the mean over songs is in part 1
+    assert alone == words
+    assert [controls.in_a_word(*x) for x in ((0.01, 0.02), (-0.02, -0.01), (-0.005, 0.009), (-0.02, 0.01))] == ["better", "worse", "level", "not separated"]
 
 
 def test_bm25_and_the_language_model_against_their_formulas():
@@ -473,6 +544,18 @@ def test_the_numbers_of_the_witnesses_equal_their_definition():
     assert abs(agreement - pair / pairs / variance) < 1e-10
 
 
+def test_a_correction_that_its_setting_switches_off_is_the_cosine_and_counts_once():
+    x = corpus(2)[0]
+    S = x @ x.T
+    v, U = patterns(S)
+    order, rank = np.arange(len(v)), int((v > 1e-6 * v[0]).sum())
+    off = {"strongest patterns dropped": {"setting": 0}, "strongest patterns only": {"setting": "all"}, "power": {"setting": 1.0}}
+    on = {"strongest patterns dropped": {"setting": 1}, "strongest patterns only": {"setting": 30}, "power": {"setting": 0.5}}
+    assert switched_off(off) == list(off) and switched_off(on) == []
+    for weight in (np.where(order < 0, 0.0, v), np.where(order < rank, v, 0.0), np.where(order < rank, np.maximum(v, 1e-12) ** 1.0, 0.0)):
+        np.testing.assert_allclose(rebuilt(v, U, weight), S, atol=1e-4)          # the faintest patterns are left out of all three
+
+
 def test_the_lead_follows_from_what_a_song_tells_and_how_far_the_witnesses_agree():
     rng = np.random.default_rng(3)
     artists, songs, asked, tells, r = 60, 25, 1500, 0.8, 0.15
@@ -566,7 +649,7 @@ def test_logistic_regression_reaches_the_minimum():
     x, labels, groups, weights = corpus(1)
     keep = labels < 4
     x, y, c = x[keep], labels[keep], weights[keep]
-    for C in (50.0, 1e4):
+    for C in (0.1, 50.0, 1e4):
         A, bias, length, steps = fit_logistic(x @ x.T, y, c, 4, C)
         W = x.T @ A
         u = x @ W + bias
@@ -686,6 +769,38 @@ def test_a_difference_counts_only_if_songs_and_artists_agree():
     assert abs(gain["difference"] - 0.2) < 1e-9 and gain["ci95"][0] > 0.19
 
 
+def test_an_interval_comes_from_whole_leakage_groups_drawn_with_replacement():
+    """The functions draw in portions and count; here every group is drawn and added up by itself, with the same random numbers."""
+    import competing_exemplars_v3 as main_run
+    rng = np.random.default_rng(5)
+    label_count, n = 23, 260
+    labels = np.sort(rng.integers(0, label_count, n))
+    labels[labels == 7] = 8                                                # an artist without a song
+    groups = np.arange(n)
+    for a, b in rng.integers(0, n, (50, 2)):                               # groups of two and more songs, within artists and across
+        groups[groups == groups[a]] = groups[b]
+    asked = rng.random(n) < 0.7
+    asked[labels == 3] = False                                             # an artist of whom no song is asked about
+    rr = {k: 1.0 / rng.integers(1, 9, n) for k in "ab"}
+    difference, kept = rr["a"] - rr["b"], main_run.REPLICATES
+    main_run.REPLICATES = 300
+    try:
+        row = compare(rr, [("a", "b")], groups, asked, labels, label_count)[0]
+    finally:
+        main_run.REPLICATES = kept
+    members = [np.flatnonzero(asked & (groups == g)) for g in np.unique(groups[asked])]
+    artists = [difference[asked & (labels == l)].mean() for l in range(label_count) if (asked & (labels == l)).any()]
+    assert max(map(len, members)) > 1 and len(artists) == 21
+    draws, over_songs = np.random.default_rng(main_run.SEED), []
+    for _ in range(300):
+        over_songs.append(difference[np.concatenate([members[i] for i in draws.integers(0, len(members), len(members))])].mean())
+    draws = np.random.default_rng(main_run.SEED)
+    over_artists = [np.mean([artists[i] for i in draws.integers(0, len(artists), len(artists))]) for _ in range(300)]
+    np.testing.assert_allclose(row["ci95"], np.percentile(over_songs, [2.5, 97.5]), atol=6e-5)
+    np.testing.assert_allclose(row["artist_mean_ci95"], np.percentile(over_artists, [2.5, 97.5]), atol=6e-5)
+    assert abs(row["mrr_difference"] - difference[asked].mean()) < 6e-5 and abs(row["artist_mean_difference"] - np.mean(artists)) < 6e-5
+
+
 # ------------------------------------------------------------------ vectors, passages, guests
 def test_long_stanzas_are_read_in_pieces():
     class Letters:                                                         # one token per letter
@@ -734,6 +849,22 @@ def test_shared_passages_and_the_average_without_them():
             assert abs(got[q, l] - cosine(x[q], weights[m] @ x[m])) < 1e-10 if len(m) else np.isneginf(got[q, l])
 
 
+def test_the_edges_go_and_as_many_other_lines():
+    songs = [[f"{s}-{i}" for i in range(n)] for s, n in enumerate((30, 11, 12, 13))]
+    without, others, number = edges_off(songs, np.random.default_rng(0))
+    assert number == 3 and without[1] == others[1] == songs[1]
+    assert without[0] == songs[0][3:27] and without[2] == songs[2][3:9]
+    for k in (0, 2, 3):
+        assert len(others[k]) == len(without[k]) == len(songs[k]) - 6 and others[k] == [x for x in songs[k] if x in set(others[k])]
+        assert others[k][:3] == songs[k][:3] and others[k][-3:] == songs[k][-3:]
+    hook = ["a b", "c d e", "f g h i"]                                     # a song that ends with its hook: the other lines come from the hooks inside
+    song = ["x one", "x two", "x three", *hook, *(f"verse {i} {'z' * i}" for i in range(9)), *hook, "last but one", *hook]
+    for seed in range(5):
+        (_,), (other,), _ = edges_off([song], np.random.default_rng(seed))
+        gone = [x for x in set(song) for _ in range(song.count(x) - other.count(x))]
+        assert sorted(x for x in gone if x in hook) == sorted(hook) and sum(x not in hook for x in gone) == 3 and other[:3] == song[:3] and other[-3:] == song[-3:]
+
+
 def test_guests_in_titles():
     for title in ("某某 feat. X", "某某feat.X", "某某 (ft X)", "A & B", "甲、乙", "a x b", "featuring me"):
         assert GUEST.search(title), title
@@ -772,6 +903,39 @@ def test_reciprocal_ranks_share_ties():
     except ValueError:
         return
     raise AssertionError("a missing score went unnoticed")
+
+
+def test_the_share_of_the_noise_correction_is_chosen_where_it_is_used():
+    """Parts 4 and 5 of the program on catalogue sizes: the share is the best one for artists known from k songs."""
+    rng, L = np.random.default_rng(7), 8
+    li = np.repeat(np.arange(L), [30, 28, 26, 25, 24, 24, 6, 5])
+    gi, w, fold, K = np.arange(len(li)), np.ones(len(li)), rng.integers(0, 5, len(li)), {}
+    for s in size.SPACES:
+        X = rng.standard_normal((len(li), 60)) + 0.5 * rng.standard_normal((L, 60))[li] + 0.3
+        X /= np.linalg.norm(X, axis=1, keepdims=True)
+        K[s] = X @ X.T
+    d = {"labels": li, "groups": gi, "weights": w, "label_count": L, "fold": fold}
+    cut, whole = size.Cutting(d, K, few_known=True), size.Cutting(d, K)
+    corrected = lambda s, t: noise_corrected(*author_sums(K[s], li, gi, w, L), cut.own_part[s], t)
+    for s in size.SPACES:
+        assert list(cut.tried[s]) == list(size.TAKEN_OFF) and cut.tried[s][cut.share[s]] == max(cut.tried[s].values())
+        np.testing.assert_allclose(cut.whole[s, "noise-corrected average"], corrected(s, cut.share[s]))
+        np.testing.assert_allclose(whole.whole[s, "noise-corrected average"], corrected(s, whole.share[s]))
+        np.testing.assert_allclose(whole.tried[s][whole.share[s]], reciprocal_ranks(corrected(s, whole.share[s])[fold == 0], li[fold == 0]).mean())
+    # what was counted for a share is the MRR that part 4 gives with this share on the songs of the first fold
+    s, seen = size.SPACES[0], set()
+    for t in size.TAKEN_OFF:
+        cut.share[s], cut.whole[s, "noise-corrected average"] = t, corrected(s, t)
+        draw, found = np.random.default_rng(size.SEED), []
+        for q in np.flatnonzero(fold == 0):
+            same = np.flatnonzero((li == li[q]) & (gi != gi[q]))
+            order = cut.one_of_every_group(same, draw)
+            for k in size.KNOWN if len(order) >= max(size.KNOWN) else ():
+                row = cut.rows(q, li[q], order[:k], np.setdiff1d(same, order[:k]))[s, "noise-corrected average"]
+                found.append(reciprocal_ranks(row[None, :], li[[q]])[0])
+        np.testing.assert_allclose(cut.tried[s][t], np.mean(found))
+        seen.add(round(float(np.mean(found)), 6))
+    assert len(seen) > 2                                                 # the shares do make a difference
 
 
 if __name__ == "__main__":

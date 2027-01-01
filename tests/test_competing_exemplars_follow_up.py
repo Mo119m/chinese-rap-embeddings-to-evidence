@@ -1,5 +1,6 @@
 """Which crowd, the level rules, the fair average, what two scores are divided by, the classifier behind an even crowd, the credits without their
 scaling, and one classifier for all descriptions. Invented texts only."""
+import json
 import sys
 import tempfile
 import unittest
@@ -19,7 +20,7 @@ import competing_exemplars_which_crowd as crowd  # noqa: E402
 import competing_exemplars_without_scaling_v3 as without  # noqa: E402
 import trained_on_a_card  # noqa: E402
 from competing_exemplars import author_scores, even_weights, reciprocal_ranks, shortened  # noqa: E402
-from competing_exemplars_public import EVEN, subtracted  # noqa: E402
+from competing_exemplars_public import EVEN, SPACES, subtracted  # noqa: E402
 from competing_exemplars_trained_v3 import AIMS, by_aim, fit_svm_on_similarities, ridge_classifier  # noqa: E402
 from competing_exemplars_v3 import cosines  # noqa: E402
 
@@ -177,6 +178,43 @@ class OnTheDiskTests(unittest.TestCase):
                 np.testing.assert_allclose(K, cosines(x), rtol=1e-6)
                 self.assertEqual((K.dtype, K.shape), (np.float32, (53, 53)))
                 K._mmap.close()
+
+
+class GapsTests(unittest.TestCase):
+    """The check figures that compare a program with the published files of earlier ones."""
+
+    def test_public_collections(self):
+        ours, even, svm = public_trained.OURS, EVEN, together.SVM
+        known = {"same_texts_known": {f"{s}/{r}": {"mrr": 0.5, "author_mean_mrr": 0.4} for s in SPACES for r in (ours, even)},
+                 "settings": {f"{s}{task}, trained": {"support vector machine": {"development_mrr": {"(0.1, 'plain')": {"songs": 0.3, "artists": 0.2}}}}
+                              for s in ("words", "characters") for task in ("", ", same topic")}}
+
+        def mine():
+            return ({s: {"settings chosen for the mean over texts": {"systems": {r: {"mrr": 0.5, "author_mean_mrr": 0.4} for r in (ours, even)}}} for s in SPACES},
+                    {svm: {s: {"development_mrr": {together.named(svm, (0.1, "plain")): {"songs": 0.3, "artists": 0.2}}} for s in SPACES}})
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(public_trained, "OUT", Path(folder) / "x.json"):
+            (Path(folder) / "competing_exemplars_public.json").write_text(json.dumps({"part_1": {"forum, same topic": known}}), encoding="utf-8")
+            (Path(folder) / "competing_exemplars_fresh.json").write_text(json.dumps({"part_1_song_poems": known}), encoding="utf-8")
+            for name in ("forum, same topic", "songshi"):
+                table, settings = mine()
+                self.assertEqual(public_trained.largest_gaps(name, table, settings), {ours: 0.0, svm: 0.0})
+                table["meaning"]["settings chosen for the mean over texts"]["systems"][even]["author_mean_mrr"] = 0.37
+                settings[svm]["characters"]["development_mrr"][together.named(svm, (0.1, "plain"))]["artists"] = 0.25
+                self.assertEqual(public_trained.largest_gaps(name, table, settings), {ours: 0.03, svm: 0.05})
+
+    def test_lyrics(self):
+        ours, svm, ridge, every = together.OURS, together.SVM, together.RIDGE, (*SPACES, together.ALL)
+        earlier = {"same_information": {s: {"a mean": {"systems": {ours: {"mrr": 0.5}}}} for s in (*SPACES, together.JOINED)},
+                   "settings": {f"{s}/{name}": {"development_mrr": {key: {"songs": 0.3, "artists": 0.2}}}
+                                for s in SPACES for name, key in ((svm, "0.1"), (f"{svm}, balanced", "0.1"), (ridge, "(0.03, 'none')"))}}
+        table = {s: {"a mean": {"systems": {f"{ours}, {together.JOINED}" if s == together.ALL else ours: {"mrr": 0.5}}}} for s in every}
+        settings = {system: {s: {"development_mrr": {together.named(system, o): {"songs": 0.3, "artists": 0.2} for o in some}} for s in SPACES}
+                    for system, some in ((svm, [(0.1, "plain"), (0.1, "balanced")]), (ridge, [(0.03, "none")]))}
+        self.assertEqual(together.largest_gaps(settings, table, earlier), {ours: 0.0, svm: 0.0, ridge: 0.0})
+        table[together.ALL]["a mean"]["systems"][f"{ours}, {together.JOINED}"]["mrr"] = 0.51
+        settings[svm]["words"]["development_mrr"][together.named(svm, (0.1, "balanced"))]["songs"] = 0.32
+        settings[ridge]["meaning"]["development_mrr"][together.named(ridge, (0.03, "none"))]["artists"] = 0.24
+        self.assertEqual(together.largest_gaps(settings, table, earlier), {ours: 0.01, svm: 0.02, ridge: 0.04})
 
 
 class RivalsTests(unittest.TestCase):

@@ -8,9 +8,11 @@ whose scores are divided by the length of the weights, on the lyrics the stronge
 noticed on 31 December 2026, after the results of both programs had been read.
 
 WHAT. The trained classifiers of src/competing_exemplars_trained_together_v3.py with the same search, alone on every description,
-joined, and one for all descriptions, on poems, ci, Song shi poems, news and forum. Only the ridge has more room, down to 0.001,
-because the plain ridge classifier of the two programs was often best with the smallest value tried, 0.03. The texts to
-attribute, the known texts and the development texts are those of the two programs. Poems, ci, Song shi poems and news: four
+joined, and one for all descriptions, on poems, ci, Song shi poems, news and forum. Only the ridge has more room: down to 0.001,
+because the plain ridge classifier of the two programs was often best with the smallest value tried, 0.03, and since 1 January 2027
+up to 300, because 30, the largest value of the first run, had often been the best: for words alone in all three collections of
+poems and in the joined score of several collections. The C of the support vector machines still ends at 1000, where the curves are
+flat. The texts to attribute, the known texts and the development texts are those of the two programs. Poems, ci, Song shi poems and news: four
 folds are known, the fifth is attributed, settings are chosen on the first fold. Forum: ten known posts of everybody, on the
 topic of the posts to attribute or on another one; settings are chosen on two of the ten posts to attribute, which are not in
 the results. The competition knows the same texts, once with the crowd as it is and once with an even crowd. It has nothing to
@@ -21,7 +23,8 @@ mean over authors with the settings chosen for it: the rival is the best on the 
 all descriptions, SVM or ridge classifier, joined or one for all. With the interval of the MRR of the joined competition minus
 that of the rival, the competition is
    "better" if the interval is above zero,  "as good" if it stays above -0.01,  "worse" if it is below zero,  "open" otherwise.
-Read for the crowd as it is and for the even crowd. The earlier numbers stay on record.
+Read for the crowd as it is and for the even crowd. The earlier numbers stay on record. An interval between -0.01 and zero is
+therefore "as good"; the JSON names these cases.
 
 The largest difference to the numbers of the two programs, where the same thing was calculated, is written beside the results.
 
@@ -62,7 +65,7 @@ for _stream in (sys.stdout, sys.stderr):
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_public_trained.json"
 COLLECTIONS = ("poems", "ci", "songshi", "news", "forum")
 MEAN_OVER = {"songs": "texts", "artists": "authors"}
-TRIED = {SVM: SETTINGS[SVM], RIDGE: [(lam, balance) for balance in BALANCES for lam in (0.001, 0.003, 0.01, *RIDGES)]}
+TRIED = {SVM: SETTINGS[SVM], RIDGE: [(lam, balance) for balance in BALANCES for lam in (0.001, 0.003, 0.01, *RIDGES, 100.0, 300.0)]}
 
 
 def on_the_disk(X, file, rows=2000):
@@ -132,8 +135,10 @@ def one_collection(root, name, folder, clock):
                 rival = max(rest, key=lambda k: on_development_texts[k][aim])
                 rows = compare(rr, [(a, b) for a in mine for b in rest], groups[queries], test, truth, L)
                 if s == ALL:
-                    verdict |= {f"{a}, mean over {MEAN_OVER[aim]}": {"rival": rival, "competition_is": reading(next(
-                        r for r in rows if (r["system"], r["minus"]) == (a, rival)), low)} for a in mine}
+                    for a in mine:
+                        r = next(r for r in rows if (r["system"], r["minus"]) == (a, rival))
+                        verdict[f"{a}, mean over {MEAN_OVER[aim]}"] = {"rival": rival, "competition_is": reading(r, low)} | (
+                            {"although": "the whole interval lies below zero"} if reading(r, low) == "as good" and r[low][1] < 0 else {})
                 table[s][f"settings chosen for the mean over {MEAN_OVER[aim]}"] = {
                     "systems": {k: figures(v[test], truth[test], L, sizes) for k, v in rr.items()}, "development_mrr": on_development_texts,
                     "competition_minus_trained": rows, "strongest_trained_classifier_on_the_development_texts": rival}

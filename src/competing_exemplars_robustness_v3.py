@@ -9,13 +9,22 @@ further, and everything is recomputed from each version (the versions are define
 
 PART 1, VERSIONS OF THE TEXT
   as sung                       the main analysis
-  as typed                      the cleaned lyrics with their punctuation, line breaks, script, headings and notes on who
-                                is performing, same rules otherwise
+  as typed                      the lyrics of the page with their punctuation, line breaks, script, headings, notes on who is
+                                performing and the titles of the next songs, same rules otherwise
   no headings, no credit words  as sung; also every line with a production or credit word dropped and headings removed
-                                inside a line, which costs some genuine lyrics (words and characters only)
+                                inside a line, which costs some genuine lyrics (words and characters only); because words go
+                                before titles are looked for, a few titles stay here that the text as sung has lost
   no names                      as sung; every credited name, every name found after a heading and every surface of the
                                 605-entry catalogue of names, places and brands removed (words and characters only)
-  stripped                      both together; the embedding of meaning is recomputed on this text as well
+  titles kept                   as sung was before 1 January 2027: titles at the edges, above all the title of the next song of
+                                the source, which is by the same artist, are not looked for (words and characters only)
+  no edges                      as sung; of every song with at least twelve lines the first three and the last three are
+                                dropped as well, for that is where page content would stand that no rule has found (words
+                                and characters only)
+  six other lines less          for comparison: six lines from between those are dropped instead, each of them, like the line at
+                                the edge that it stands for, sung once or more than once in the song, and about as long
+  stripped                      no headings, no credit words and no names; the embedding of meaning is recomputed on this
+                                text as well
   stripped, no guests           songs whose title marks a collaboration are not attributed and speak for no artist
   stripped, no shared passage   for every song to be attributed, every song that shares with it a run of eight units (a
                                 unit is one Chinese character or one Latin word) speaks for no artist
@@ -38,7 +47,15 @@ READING RULES, fixed before the run.
  B2 recognition does not rest on them if the joined method on the stripped text keeps at least nine tenths of its
     value on the text as sung;
  B3 the gain in words does not rest on songs on the same topic alone if competition minus cosine stays above zero, both
-    intervals, when the closest half is gone; the result for 75% and the random cuts are reported next to it.
+    intervals, when the closest half is gone; the result for 75% and the random cuts are reported next to it;
+ B4 (written on 1 January 2027, before these versions were run) no page content that matters is left at the edges if,
+    for words and for characters, the competition loses at most 0.005 more by the first three and the last three lines than
+    by six other lines (the whole interval over songs). The versions were added when the titles of other songs had been
+    found at the end of 471 songs (src/lyrics_as_sung_v3.py). In the first draft the six other lines were drawn at random. A
+    language model that read the programs independently showed on invented songs that this rule would have been passed with the titles still
+    there: a line at the end is often sung once more inside the song and is missed less. Therefore the other lines are now of
+    the same kind, and both cuts are also made in the text with its titles kept. The rule says something only if they are
+    noticed there, that is, if the edges cost the competition more with the titles than without them (whole interval over songs).
 
     CHINESE_RAP_CORPUS=v3 python src/embed_as_sung_v3.py --private-root <root> --encoder bge-m3 --version stripped    (GPU, about 5 min)
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_robustness_v3.py --private-root <root>
@@ -65,8 +82,9 @@ from competing_exemplars_v3 import (  # noqa: E402
     DEVELOPMENT_FOLD, SPACES, above, character_vectors, compare, cosines, encoder_vectors, into_words, load_spaces, summary, word_vectors)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import SEED  # noqa: E402
-from lyrics_as_sung_v3 import catalogue, digest, fold as one_form, letters, performers, run_together, stanzas_of, whole_songs  # noqa: E402
-from songs_as_sung_v3 import cleaned_rows, population, stanzas  # noqa: E402
+from lyrics_as_sung_v3 import (  # noqa: E402
+    catalogue, digest, fold as one_form, glued, is_title, letters, next_titles, performers, plain, run_together, stanzas_of, titles_of, whole_songs)
+from songs_as_sung_v3 import cleaned_rows, lines_of_songs, population, stanzas  # noqa: E402
 from training_data_audit_v3 import FEAT  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
@@ -78,6 +96,29 @@ RUN = 8
 CUTS = (0.25, 0.5, 0.75)
 GUEST = re.compile(FEAT.pattern, re.I | re.A)            # re.A: "feat" counts as a word also where a Chinese character touches it
 CLEANED = {"no headings, no credit words": "no credits", "no names": "no names", "stripped": "stripped"}
+KEPT, EDGES, OTHERS, EDGE, LEAST_LINES = "titles kept", "no edges", "six other lines less", 3, 12
+CONTROL = ("titles kept, no edges", "titles kept, six other lines less")           # would B4 have noticed the titles?
+
+
+def edges_off(songs, rng, edge=EDGE, least=LEAST_LINES):
+    """songs: the lines of every song. Returns the songs without `edge` lines at either end, the same songs without as many lines from
+    between those, and how many songs are long enough for it; shorter ones stay whole. Every line at an edge has its counterpart: a line
+    that is, like it, sung once or more than once in the song and, of these, the closest in length (if there is none, the closest in length)."""
+    without, others, number = [], [], 0
+    for lines in songs:
+        if len(lines) < least:
+            without.append(lines)
+            others.append(lines)
+            continue
+        number += 1
+        long, often = [len(letters(x)) for x in lines], [lines.count(x) > 1 for x in lines]
+        inner, gone = [int(i) for i in edge + rng.permutation(len(lines) - 2 * edge)], set()
+        for i in (*range(edge), *range(len(lines) - edge, len(lines))):
+            left = [j for j in inner if j not in gone]
+            gone.add(min([j for j in left if often[j] == often[i]] or left, key=lambda j: abs(long[j] - long[i])))
+        without.append(lines[edge:-edge])
+        others.append([x for i, x in enumerate(lines) if i not in gone])
+    return without, others, number
 
 
 def units(text: str) -> list[str]:
@@ -166,9 +207,19 @@ def main() -> int:
     for arm, version in CLEANED.items():
         parts = stanzas(root, rows, songs, version)
         texts[arm], stanzas_sha256[arm] = whole_songs(parts, rows, songs), digest(parts)
+    title, below, names = {r["song_id"]: r["song_title"] for r in rows}, next_titles(root), glued(performers(rows))
+    before_the_change = lines_of_songs(root, rows, songs, titles=False)
+    *cut, long_enough = edges_off(lines_of_songs(root, rows, songs), np.random.default_rng(SEED))
+    for arm, x in zip((KEPT, EDGES, OTHERS, *CONTROL), (before_the_change, *cut, *edges_off(before_the_change, np.random.default_rng(SEED))[:2])):
+        texts[arm] = [plain(" ".join(lines)) for lines in x]
+    titles = {"counted": "songs of this study whose text of 30 December 2026 ended or began so; under cleaning_of_the_whole_corpus all songs count, before staff is dropped",
+              "songs_that_ended_with_the_title_of_the_next": sum(is_title(x[-1], below[s], names) for s, x in zip(songs, before_the_change)),
+              "songs_that_began_with_their_own": sum(is_title(x[0], titles_of(title[s]), names) for s, x in zip(songs, before_the_change)),
+              "songs_whose_text_has_changed": sum(a != b for a, b in zip(texts[KEPT], p["texts"]))}
+    print("titles", titles, flush=True)
     size = {arm: np.asarray([len(letters(one_form(t))) for t in x]) for arm, x in texts.items()}
     kept = {"as sung": round(float(m["characters"].sum() / size["as typed"].sum()), 4),
-            **{arm: round(float(size[arm].sum() / size["as typed"].sum()), 4) for arm in CLEANED}}
+            **{arm: round(float(size[arm].sum() / size["as typed"].sum()), 4) for arm in (*CLEANED, KEPT, EDGES, OTHERS, *CONTROL)}}
     shortest = int(size["stripped"].min())
     print(f"texts ready, letters kept {kept}, shortest song {shortest}; {time.time() - started:.0f}s", flush=True)
     if shortest < 1:
@@ -185,7 +236,6 @@ def main() -> int:
             K["meaning"] = cosines(meaning[arm])
         return K
 
-    title = {r["song_id"]: r["song_title"] for r in rows}
     guests = np.asarray([bool(GUEST.search(one_form(title[s]))) for s in songs])
     alone = w.copy()                                                      # weights once the collaborations are gone
     alone[guests] = 0.0
@@ -205,9 +255,10 @@ def main() -> int:
     solo = confirm[~guests[confirm] & (np.bincount(li, weights=alone, minlength=L)[li[confirm]] >= 2 - 1e-9)]
     plan = {"as sung": ("as sung", confirm, w, None), "as typed": ("as typed", confirm, w, None),
             "no headings, no credit words": ("no headings, no credit words", confirm, w, None), "no names": ("no names", confirm, w, None),
+            **{arm: (arm, confirm, w, None) for arm in (KEPT, EDGES, OTHERS, *CONTROL)},
             "stripped": ("stripped", confirm, w, None), "stripped, no guests": ("stripped", solo, alone, None),
             "stripped, no shared passage": ("stripped", confirm, w, barred)}
-    arms, held, before, after, first_design = {}, None, {}, {}, {}
+    arms, held, before, after, first_design, by_version = {}, None, {}, {}, {}, {}
     for arm, (version, q, weight, bar) in plan.items():
         if version != held:
             before, after = {}, {}
@@ -233,6 +284,8 @@ def main() -> int:
             for kind in ("cosine", "competition"):
                 scores[f"joined/{kind}"] = sum(zscore_rows(scores[f"{s}/{kind}"]) for s in SPACES)
         rr = {k: reciprocal_ranks(x, li[q]) for k, x in scores.items()}
+        if arm in ("as sung", KEPT, EDGES, OTHERS, *CONTROL):
+            by_version |= {f"{k}/{arm}": x for k, x in rr.items()}
         if still:
             still["joined"] = sum(zscore_rows(still[s]) for s in SPACES)
             first_design[arm] = {f"{s}/competition": round(float(reciprocal_ranks(x, li[q]).mean()), 4) for s, x in still.items()}
@@ -245,6 +298,13 @@ def main() -> int:
             s = r["system"].split("/")[0]
             print(f"   {s:11s} {arms[arm]['systems'][s + '/cosine']['mrr']:.4f} -> {arms[arm]['systems'][s + '/competition']['mrr']:.4f}   "
                   f"{r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}", flush=True)
+    here, now = [f"{s}/{kind}" for s in ("words", "characters") for kind in ("cosine", "competition")], "edges minus other lines"
+    for k in here:
+        by_version |= {f"{k}/{now}": by_version[f"{k}/{EDGES}"] - by_version[f"{k}/{OTHERS}"], f"{k}/{now}, titles kept": by_version[f"{k}/{CONTROL[0]}"] - by_version[f"{k}/{CONTROL[1]}"]}
+    worth, edges, control, noticed = (compare(by_version, [(f"{k}/{a}", f"{k}/{b}") for k in here], gi[confirm], np.ones(len(confirm), bool), li[confirm], L)
+                                      for a, b in ((KEPT, "as sung"), (EDGES, OTHERS), CONTROL, (f"{now}, titles kept", now)))
+    for r in (*worth, *edges, *control, *noticed):
+        print(f"   {r['system']:34s} minus {r['minus']:44s} {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}", flush=True)
     whole = arms["as sung"]["systems"]["joined/competition"]["mrr"]
     bare = arms["stripped"]["systems"]["joined/competition"]["mrr"]
     # ---------------------------------------------------------------- parts 2 and 3
@@ -291,12 +351,16 @@ def main() -> int:
     payload = {"arm": "competing exemplars: is it the writing", "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "cleaning_of_the_whole_corpus": cleaned_rows(root, rows)[1],
                "removed": {"names_of_performers": len(performers(rows)), "catalogue_surfaces": len(catalogue(root)), "share_of_letters_kept": kept,
-                           "songs_marked_as_collaborations": int(guests.sum()), "shared_passages": passages},
-               "versions": arms, "topic": topic, "lyric_length": length,
+                           "songs_marked_as_collaborations": int(guests.sum()), "shared_passages": passages,
+                           "titles": titles, "edges": {"lines_at_either_end": EDGE, "songs_with_enough_lines": long_enough}},
+               "versions": {k: x for k, x in arms.items() if k not in CONTROL}, "titles_kept_minus_as_sung": worth, "edges_minus_other_lines": edges,
+               "the_same_with_the_titles_kept": {"edges_minus_other_lines": control, "minus_the_difference_without_titles": noticed}, "topic": topic, "lyric_length": length,
                "left_out_songs_still_compete": {"note": "design of the first run, 2026-12-30: MRR of the competition when songs that speak for nobody stay in the crowd", **first_design},
-               "verdict": {"B1_gain_in_every_version_and_space": all(above(r) for a in arms.values() for r in a["competition_minus_cosine"]),
+               "verdict": {"B1_gain_in_every_version_and_space": all(above(r) for k, a in arms.items() if k not in CONTROL for r in a["competition_minus_cosine"]),
                            "B2_share_of_the_joined_score_kept": round(bare / whole, 4), "B2_at_least_nine_tenths": bare >= 0.9 * whole,
-                           "B3_gain_in_words_without_the_closest_half": above(topic["50% removed, closest in meaning"])},
+                           "B3_gain_in_words_without_the_closest_half": above(topic["50% removed, closest in meaning"]),
+                           "B4_no_page_content_that_matters_at_the_edges": all(r["ci95"][0] > -0.005 for r in edges if "/competition/" in r["system"]),
+                           "B4_would_have_noticed_the_titles": all(r["ci95"][1] < 0 for r in noticed if "/competition/" in r["system"])},
                "privacy": "Aggregate scores and counts only: no text, title, name, song identifier, per-artist value, vector or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

@@ -7,7 +7,7 @@ compete for the credit and what everybody uses earns nobody any. An artist's sco
 artist's songs, fairly shared. No name is read in the competition and nothing is trained.
 
 DESIGN. Everything was chosen on the 1,396 songs of fold 0; src/competing_exemplars_choices_v3.py recomputes the choice of
-the features. The 5,815 songs of folds 1-4 are the test. Songs, artists, leakage groups and folds: src/songs_as_sung_v3.py.
+the features. The 5,812 songs of folds 1-4 are the test. Songs, artists, leakage groups and folds: src/songs_as_sung_v3.py.
   * text: the lyrics as sung (src/lyrics_as_sung_v3.py): letters and digits only, in one script and one spelling,
     without headings, without the lines that say who is performing and without the names of staff and labels at the edges of
     the lyrics, so that whoever typed a song helps as little as possible. Names inside the lyrics stay;
@@ -25,7 +25,12 @@ September (words and word pairs, runs of 2-5 characters, 150,000 features at mos
 rules held in the wording of that day. The text and the features were then changed on fold 0 alone. Two reviews of the code
 followed, and before this run the names of performers, staff and labels were removed from the text, stanzas were kept
 apart, songs with fewer than 50 letters left were dropped, and near-copies that show only on the cleaned text joined their
-groups. This run supersedes the first one, whose numbers for R1 and R3 src/competing_exemplars_choices_v3.py keeps.
+groups. That run, of 30 December 2026, superseded the first one, whose numbers for R1 and R3 src/competing_exemplars_choices_v3.py keeps.
+
+RUN AGAIN ON 1 JANUARY 2027. In the run of 30 December 471 songs still ended with the title of the next song in the source, which is by
+the same artist, and that helped (src/lyrics_as_sung_v3.py). The lyrics were cleaned once more, and everything was calculated again with
+the same features, the same ridge and the same rules. All scores had been read before; without the titles they are a
+little lower, with both rules.
 
 READING RULES. The questions are those of the first run; before this run R1 to R3 were made stricter: every interval has to
 hold for songs (resampling leakage groups) and for artists (resampling artists), and R2 was given an interval.
@@ -39,7 +44,8 @@ hold for songs (resampling leakage groups) and for artists (resampling artists),
  R5 (yes/no question) Pooled over all (song, artist) pairs, the equal error rate falls in all three.
 
 ESTIMANDS. MRR is the mean over songs; its intervals resample leakage groups with the same weights. The artist mean
-gives every artist the same weight; its intervals resample artists.
+gives every artist the same weight; its intervals resample artists. Since 1 January 2027 an interval of a mean rests on 100,000
+resamples (intervals(); 2,000 before), and the draws are the same for every comparison with the same number of groups or artists.
 
     CHINESE_RAP_CORPUS=v3 python src/embed_as_sung_v3.py --private-root <root> --encoder bge-m3     (GPU, about 5 min)
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_v3.py --private-root <root>
@@ -65,7 +71,6 @@ sys.path.insert(0, str(ROOT / "src"))
 import build_chinese_rap_downstream_retrieval_v1 as v1  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import SEED, unit_rows  # noqa: E402
-from identity_spaces_v2 import paired_group_bootstrap  # noqa: E402
 from competing_exemplars import author_scores, compete, crowd_inverse, reciprocal_ranks, strict_author_scores, zscore_rows  # noqa: E402
 from lyrics_as_sung_v3 import cleaning_digest, digest, run_together, stanzas_of  # noqa: E402
 from songs_as_sung_v3 import FOLDER as CACHE, population, stanzas  # noqa: E402
@@ -82,7 +87,7 @@ LAMBDA = 1.0
 DEVELOPMENT_FOLD = 0
 VERSION = "as sung, words in 2+ songs, runs of 1-3 in 2+ songs, bge-m3 stanza means"
 BANDS = (("5-9", 5, 9), ("10-19", 10, 19), ("20 or more", 20, 10**9))
-REPLICATES = 2000
+REPLICATES = 100_000
 
 
 # ------------------------------------------------------------------ the three descriptions of a song
@@ -215,20 +220,46 @@ def summary(rr, labels, label_count, weights, small):
             "component_weighted_mrr": round(float((rr * weights).sum() / weights.sum()), 4)}
 
 
+def intervals(total, size=None):
+    """sum(total) / sum(size) for every column of `total` (units x columns), and the two ends of its 95% percentile interval when the units
+    are drawn with replacement. Without `size` every unit counts one. The draws depend on the number of units alone: one and the same
+    difference has the same interval wherever it stands."""
+    total = np.asarray(total, dtype=np.float64)
+    size = np.ones(len(total)) if size is None else np.asarray(size, dtype=np.float64)
+    n, rng, out = len(total), np.random.default_rng(SEED), []
+    portion = max(1, 4_000_000 // n)
+    for done in range(0, REPLICATES, portion):
+        rows = min(portion, REPLICATES - done)
+        drawn = rng.integers(0, n, (rows, n))
+        drawn += n * np.arange(rows)[:, None]
+        times = np.bincount(drawn.ravel(), minlength=rows * n).reshape(rows, n).astype(np.float64)      # how often every unit is drawn
+        out.append((times @ total) / (times @ size)[:, None])
+    low, high = np.percentile(np.concatenate(out), [2.5, 97.5], axis=0)
+    return total.sum(0) / size.sum(), low, high
+
+
+def ends(low, high):
+    return [round(float(low), 4), round(float(high), 4)]
+
+
+def compare_songs(rr, pairs, groups, mask):
+    """Differences in the mean over queries, with intervals that resample leakage groups."""
+    which = np.unique(groups[mask], return_inverse=True)[1]
+    total = np.stack([np.bincount(which, weights=rr[left][mask] - rr[right][mask]) for left, right in pairs], 1)
+    return [{"system": left, "minus": right, "mrr_difference": round(float(x), 4), "ci95": ends(lo, hi), "excludes_zero": bool(lo > 0 or hi < 0)}
+            for (left, right), x, lo, hi in zip(pairs, *intervals(total, np.bincount(which)))]
+
+
 def compare(rr, pairs, groups, mask, labels, label_count):
-    """Paired intervals: queries (resampling leakage groups) and artists (resampling artists)."""
-    ones = np.ones(len(groups))
-    rows = paired_group_bootstrap(rr, ones, groups, mask, pairs)
-    rng = np.random.default_rng(SEED)
-    for row, (left, right) in zip(rows, pairs):
-        diff = artist_means(rr[left][mask], labels[mask], label_count) - artist_means(rr[right][mask], labels[mask], label_count)
-        diff = diff[np.isfinite(diff)]
-        boot = diff[rng.integers(0, len(diff), size=(REPLICATES, len(diff)))].mean(1)
-        low, high = np.percentile(boot, [2.5, 97.5])
-        row["artist_mean_difference"] = round(float(diff.mean()), 4)
-        row["artist_mean_ci95"] = [round(float(low), 4), round(float(high), 4)]
-        row["artists_better"], row["artists_worse"] = int((diff > 1e-12).sum()), int((diff < -1e-12).sum())
-    return rows
+    """Paired differences and their intervals: over queries (resampling leakage groups) and over artists (resampling artists)."""
+    if not pairs:
+        return []
+    there = np.bincount(labels[mask], minlength=label_count) > 0
+    diff = np.stack([(artist_means(rr[left][mask], labels[mask], label_count) - artist_means(rr[right][mask], labels[mask], label_count))[there]
+                     for left, right in pairs], 1)
+    return [row | {"artist_mean_difference": round(float(x), 4), "artist_mean_ci95": ends(lo, hi),
+                   "artists_better": int((one > 1e-12).sum()), "artists_worse": int((one < -1e-12).sum())}
+            for row, one, x, lo, hi in zip(compare_songs(rr, pairs, groups, mask), diff.T, *intervals(diff))]
 
 
 def above(row, margin=0.0):
@@ -257,14 +288,13 @@ def wrong_authors_by_size(scores, truth, sizes, bands):
     x[np.arange(len(truth)), truth] = np.nan
     ahead = (rankdata(x, axis=1, nan_policy="omit") - 1.0) / (x.shape[1] - 2.0)
     first, per_author = np.nanargmax(x, 1), np.nanmean(ahead, 0)
-    rng, out = np.random.default_rng(SEED), {}
+    out = {}
     for name, lo, hi in bands:
         m = np.flatnonzero((sizes >= lo) & (sizes <= hi))
         if len(m):
-            boot = per_author[m][rng.integers(0, len(m), (REPLICATES, len(m)))].mean(1)
+            mean, low, high = intervals(per_author[m][:, None])
             candidates = (~np.isnan(x[:, m])).sum(1).mean() / (x.shape[1] - 1.0)
-            out[name] = {"authors": int(len(m)), "ahead_of": round(float(per_author[m].mean()), 4),
-                         "ci95": [round(float(v), 4) for v in np.percentile(boot, [2.5, 97.5])],
+            out[name] = {"authors": int(len(m)), "ahead_of": round(float(mean[0]), 4), "ci95": ends(low[0], high[0]),
                          "first_as_a_multiple_of_their_share": round(float(np.isin(first, m).mean() / candidates), 3)}
     return out
 
@@ -332,7 +362,7 @@ def main() -> int:
         mask = confirm & (band_of >= lo) & (band_of <= hi)
         out["bands"][band] = {"artists": int(((per_artist_songs >= lo) & (per_artist_songs <= hi)).sum()), "queries": int(mask.sum()),
                               "mrr": {k: round(float(v[mask].mean()), 4) for k, v in rr.items() if not k.endswith("strict")},
-                              "competition_minus_cosine": paired_group_bootstrap(rr, np.ones(n), gi, mask, pairs)}
+                              "competition_minus_cosine": compare_songs(rr, pairs, gi, mask)}
     out["extra_gain_of_small_catalogues"] = {s: extra_gain_of_small_catalogues(rr[f"{s}/competition"], rr[f"{s}/cosine"], li, confirm, L, per_artist_songs < 20)
                                              for s in everything}
     out["verification"] = {k: equal_error_rate(v[confirm], li[confirm]) for k, v in scores.items()}
@@ -353,7 +383,9 @@ def main() -> int:
                           "artists_with_fewer_than_20_songs": int((per_artist_songs < 20).sum()), "songs_per_artist_median": float(np.median(per_artist_songs)),
                           "words_per_song_median": float(np.median(d["words"])), "characters_per_song_median": float(np.median(d["characters"])),
                           "features": json.loads((folder / "contract.json").read_text(encoding="utf-8"))["features"]},
-               "design": {"frozen": "2026-12-30, on fold 0 only; for earlier looks at folds 1-4 see the docstring", "text_and_vectors": VERSION,
+               "design": {"frozen": "2026-12-30, on fold 0 only; for earlier looks at folds 1-4 see the docstring",
+                          "cleaned_once_more": "2027-01-01, after all results had been read: titles of other songs taken out of the lyrics; features, ridge and rules as before",
+                          "text_and_vectors": VERSION,
                           "changes_to_the_songs_of_september": json.loads((folder / "contract.json").read_text(encoding="utf-8"))["changes_to_the_songs_of_september"], "lambda": LAMBDA, "development_fold": DEVELOPMENT_FOLD,
                           "joined": list(JOINED), "names_used_in_the_competition": False, "trained_parameters": 0,
                           "seconds_for_the_competition_on_a_laptop_cpu": seconds},

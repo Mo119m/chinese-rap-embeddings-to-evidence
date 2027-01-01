@@ -31,7 +31,8 @@ READING RULES, fixed before the run; what is said of this encoder is read for bo
 The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
 in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
 other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
-src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+src/competing_exemplars.py). Since that day, too, intervals come from 100,000 resamples instead of 2,000, and the noise correction may
+also take nothing off. The rules are read as they were written.
 
     python src/competing_exemplars_authorship_encoder.py --root <folder of the archives> --stage embed --models <folder>     (GPU, once)
     python src/competing_exemplars_authorship_encoder.py --root <folder of the archives>

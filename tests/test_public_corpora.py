@@ -188,6 +188,39 @@ class ExperimentTests(unittest.TestCase):
             np.testing.assert_allclose(got["words", rule], by_hand, atol=1e-10)
         np.testing.assert_array_equal(truth, self.labels[use[q]])
 
+    def test_the_share_of_part_2_is_chosen_with_texts_of_the_first_fold(self):
+        first = np.zeros(len(self.labels), bool)
+        for l in range(self.L):
+            first[np.flatnonzero(self.labels == l)[:6]] = True
+        first = np.isin(self.groups, self.groups[first])                   # whole leakage groups
+        got = study.share_in_this_design(self.K, self.labels, self.groups, self.L, first, np.random.default_rng(3))
+        for s, (share, tried) in got.items():
+            self.assertEqual(list(tried), [str(t) for t in study.TAKEN_OFF])
+            self.assertEqual(tried[str(share)], max(tried.values()))
+        x = next(iter(self.K))
+        use, queries, support = study.at_hand([np.array([0]), np.array([9])], [np.array([1, 2, 3]), np.array([10, 11, 12])], np.array([1, 2]))
+        self.assertEqual((use.tolist(), queries.tolist(), support.tolist()), ([0, 9, 1, 10, 11], [0, 1], [False, False, True, True, True]))
+        self.assertIn(x, got)
+
+    def test_the_noise_correction_has_a_share_for_the_mean_over_authors(self):
+        n, mine = len(self.labels), {s: [] for s in study.SPACES}
+        develop, rr, scores = np.arange(n) % 5 == 0, {}, []
+        for s in study.SPACES:
+            got, note = study.untrained(self.K[s], self.labels, self.groups, np.ones(n), self.L, np.arange(n), np.ones(n, bool), develop, mine[s])
+            tried = note["development_author_mean_mrr"]
+            self.assertEqual(tried[str(note["taken_off_for_the_mean_over_authors"])], max(tried.values()))
+            if note["taken_off"] == note["taken_off_for_the_mean_over_authors"]:
+                np.testing.assert_array_equal(mine[s][0], got["noise-corrected average"])
+            rr |= {f"{s}/{r}": reciprocal_ranks(got[r], self.labels) for r in ("competition", study.EVEN)}
+            scores.append(mine[s][0])
+        rr |= {f"joined/{r}": rr[f"words/{r}"] for r in ("competition", study.EVEN)}
+        out = study.noise_for_authors(scores, rr, self.groups, ~develop, self.labels, self.L)
+        right = np.mean([reciprocal_ranks(scores[0], self.labels)[~develop & (self.labels == l)].mean() for l in range(self.L)])
+        self.assertAlmostEqual(out["author_mean_mrr"]["words"], right, places=3)
+        ours = np.mean([rr["words/competition"][~develop & (self.labels == l)].mean() for l in range(self.L)])
+        self.assertAlmostEqual(out["minus"]["words/competition"]["artist_mean_difference"], ours - right, places=3)
+        self.assertEqual(set(out["minus"]), {f"{s}/{r}" for s in (*study.SPACES, "joined") for r in ("competition", study.EVEN)})
+
     def test_texts_to_be_attributed_do_not_compete(self):
         """Whatever the asked texts look like, the scores of one of them do not depend on the others."""
         n, q = len(self.labels), np.arange(0, 160, 8)

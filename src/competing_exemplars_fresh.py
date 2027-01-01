@@ -39,7 +39,10 @@ READING RULES, each read for words, characters, meaning and joined.
 The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
 in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
 other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
-src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+src/competing_exemplars.py). Since that day intervals come from 100,000 resamples instead of 2,000, the noise correction may also take
+nothing off, and for the poems a second share is chosen for the mean over authors. The rules are read as they were written. The trained
+classifiers are tried with C up to 10, often the best value; src/competing_exemplars_public_trained.py searches further, and F5 is to be
+read there.
 
     python src/competing_exemplars_public.py --root <root> --stage embed --only songshi members       vectors of BGE-M3
     python src/competing_exemplars_fresh.py --root <root>
@@ -130,7 +133,7 @@ def part_2(root, clock):
     def by_member(x):
         """number of known posts -> one value per member"""
         return {n: np.asarray([x[(size == n) & test & (truth == l)].mean() for l in range(L)]) for n in SIZES}
-    per, boot = {k: by_member(x) for k, x in rr.items()}, np.random.default_rng(SEED)
+    per = {k: by_member(x) for k, x in rr.items()}
     most, least = SIZES[-1], SIZES[0]
     wrong = {}
     for k in names:
@@ -140,15 +143,15 @@ def part_2(root, clock):
             gets += np.asarray([(number[first[first != truth[test]]] == n).sum() for n in SIZES])
         wrong[k] = {str(n): round(float(v), 4) for n, v in zip(SIZES, gets / gets.sum())}
     systems = {f"{s}/{r}": {"mrr": round(float(rr[s, r][:, test].mean()), 4), "recall_at_1": round(float((rr[s, r][:, test] == 1).mean()), 4),
-                            "known_posts": {str(n): interval(per[s, r][n], boot) for n in SIZES},
-                            f"{most}_minus_{least}": interval(per[s, r][most] - per[s, r][least], boot),
-                            f"{most}_minus_{ENOUGH}": interval(per[s, r][most] - per[s, r][ENOUGH], boot),
+                            "known_posts": {str(n): interval(per[s, r][n]) for n in SIZES},
+                            f"{most}_minus_{least}": interval(per[s, r][most] - per[s, r][least]),
+                            f"{most}_minus_{ENOUGH}": interval(per[s, r][most] - per[s, r][ENOUGH]),
                             "share_of_wrong_first_places_by_the_size_of_who_gets_them": wrong[s, r]} for s, r in names}
     pairs = [((s, x), (s, r)) for s in EVERYTHING for x in ("competition", EVEN) for r in UNTRAINED[:UNTRAINED.index(x)]]
     rows = compare({"/".join(k): x.mean(0) for k, x in rr.items()}, [("/".join(a), "/".join(b)) for a, b in pairs], groups[asked], test, truth, L)
     for row, (a, b) in zip(rows, pairs):
-        row["known_posts"] = {str(n): interval(per[a][n] - per[b][n], boot) for n in SIZES}
-        row[f"{most}_minus_{least}"] = interval(per[a][most] - per[a][least] - per[b][most] + per[b][least], boot)
+        row["known_posts"] = {str(n): interval(per[a][n] - per[b][n]) for n in SIZES}
+        row[f"{most}_minus_{least}"] = interval(per[a][most] - per[a][least] - per[b][most] + per[b][least])
     block = {"members": L, "posts_attributed": int(test.sum()), "times": len(SIZES), "texts_known": [int(n.sum()) for n in numbers],
              "systems": systems, "competition_minus": rows, "account": law, "settings": settings, "collection": c["about"],
              "mean_score_of_the_right_author": {"/".join(k): {n: round(float(v.mean()), 5) for n, v in by_member(x).items()} for k, x in own.items() if k[0] != "joined"}}
@@ -188,6 +191,7 @@ def main() -> int:
                "design": {"chosen_for_these_collections": "nothing: features, encoder, ridge 1, joined score and even crowd are as they were",
                           "published_before_any_score": "this program with its reading rules; the history of the repository shows when",
                           "settings_of_rivals": "best on the first fold of the poems and on two of the ten posts of every member, which are not in the results",
+                          "trained_classifiers": "C up to 10, ridges down to 0.03; competing_exemplars_public_trained.json searches further, and rule F5 is to be read there",
                           "resampling": "leakage groups; authors"},
                "part_1_song_poems": poems, "part_2_members": block, "verdict": verdict(poems, members),
                "privacy": "Aggregate scores of public texts; no text is repeated.", "minutes": round((time.time() - started) / 60, 2)}

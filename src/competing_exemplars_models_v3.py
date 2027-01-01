@@ -6,14 +6,16 @@ the same as comparing with the artist's average song. This arm asks whether a ri
 anything, before and after the songs have competed.
 
 Every artist is described by the songs of the other four folds; the songs of a fold are the queries. All rules read the
-same similarity matrix. Settings are chosen on fold 0 and scored on folds 1-4; where the best value is the first or the
-last of its grid, the JSON says so. Only the songs of the four folds that are known compete, and the genre's average is taken
+same similarity matrix. Settings are chosen on fold 0, for the mean over songs, and scored on folds 1-4; where such a best value is the
+first or the last of its grid, the JSON says so. Since 1 January 2027 every rule is also read with a setting chosen for the mean over
+artists, and for the joined score the settings of the three descriptions are chosen together, for either mean
+("a_setting_for_either_mean"; the grids are named below, and a setting at their end is not marked there). On that day two grids became longer, because their last values had been the best ones. Only the songs of the four folds that are known compete, and the genre's average is taken
 over them. In the first run of this arm (30 December 2026) the silent songs of the fifth fold competed as well and took credit from
 the known songs of the same artists (src/competing_exemplars.py); this was corrected after its results had been read, and the JSON
 keeps what the first run gave under "first_run".
   average                the weighted average song (the prototype)
   nearest song           the closest single song (one exemplar)
-  nearest k songs        the mean of the k closest songs, k in 3, 5, 10
+  nearest k songs        the mean of the k closest songs, k in 3, 5, 10, 20, 30, 50
   weighted songs         an average that leans toward the songs closest to the query (attention over exemplars):
                          weights softmax(b x similarity / its standard deviation), b from 0.02 to 4
   several centres        an artist's songs are split into 2, 3 or 4 clusters (spherical k-means, near-copies sharing one
@@ -26,7 +28,7 @@ keeps what the first run gave under "first_run".
 
 READING RULE, fixed before the run.
  A1 a richer picture is better than the average only if both intervals of the difference on folds 1-4, over songs and over
-    artists, are above zero, and as good only if both stay above -0.01; reported for words, characters and meaning.
+    artists, are above zero, and as good only if both stay above -0.01; reported for words, characters, meaning and joined.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_models_v3.py --private-root <root>
 """
@@ -45,7 +47,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import compete_with_crowd, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
-from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, above, compare, load_spaces, summary  # noqa: E402
+from competing_exemplars_trained_together_v3 import chosen_together  # noqa: E402
+from competing_exemplars_trained_v3 import AIMS  # noqa: E402
+from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, above, artist_means, compare, load_spaces, summary  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import FOLDS, SEED  # noqa: E402
 
@@ -54,8 +58,8 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_models.json"
-NEAREST, LEAN = (3, 5, 10), (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 4.0)
-RHO = (0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.5, 0.7, 0.9)
+NEAREST, LEAN = (3, 5, 10, 20, 30, 50), (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 4.0)       # 20 to 50 since 1 January 2027: 10 had been chosen
+RHO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.98, 0.99, 0.995)      # longer since 1 January 2027: 0.0003 and 0.9 had been chosen
 ARTIST_RIDGE = (0.0001, 0.001, 0.01, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
 CENTRES, SONGS_PER_CENTRE, RESTARTS = (2, 3, 4), 5, 10
 MARGIN = 0.01
@@ -155,7 +159,7 @@ def main() -> int:
     confirm, develop = fold != DEVELOPMENT_FOLD, fold == DEVELOPMENT_FOLD
     small = np.bincount(li, minlength=L)[li] < 20
     by_fold = [(np.flatnonzero(fold == k), np.flatnonzero(fold != k)) for k in range(FOLDS)]
-    models, joined, verdict = {}, {}, {"A1_better_than_the_average": {}, "A1_as_good_as_the_average": {}}
+    models, joined, every, verdict = {}, {}, {}, {"A1_better_than_the_average": {}, "A1_as_good_as_the_average": {}}
 
     def block(rr):
         rows = compare(rr, [(f, "average/" + f.split("/")[1]) for f in rr if not f.startswith("average")], gi, confirm, li, L)
@@ -171,8 +175,15 @@ def main() -> int:
             print(f"   {k:32s} {x['mrr']:.4f}  artists {x['artist_mean_mrr']:.4f}  <20 {x['mrr_artists_with_fewer_than_20_songs']:.4f}"
                   + (f"   minus the average {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}" if r else ""), flush=True)
 
+    def standing(songs, artists):
+        """rule -> how it stands against the average song, over songs with the one setting and over artists with the other."""
+        def one(low, high):
+            return "better" if low > 0 else "worse" if high < 0 else "level" if low > -MARGIN and high < MARGIN else "not separated"
+        over = {r["system"]: r["ci95"] for r in songs["richer_picture_minus_average"]}
+        return {r["system"]: {"songs": one(*over[r["system"]]), "artists": one(*r["artist_mean_ci95"])} for r in artists["richer_picture_minus_average"]}
+
     for space in SPACES:
-        rr, chosen = {}, {}
+        rr, chosen, rr_artists, for_artists = {}, {}, {}, {}
         for kind in ("cosine", "competition"):
             scores = {}
             for q, s in by_fold:
@@ -182,21 +193,37 @@ def main() -> int:
                 for name, x in rows.items():
                     scores.setdefault(name, np.full((n, L), -np.inf, np.float32))[q] = x
             tried = {name: reciprocal_ranks(x, li) for name, x in scores.items()}
+            over_artists = {name: float(np.nanmean(artist_means(x[develop], li[develop], L))) for name, x in tried.items()}
             for family, options in FAMILIES.items():
                 best = max(options, key=lambda o: tried[o][develop].mean())
                 rr[f"{family}/{kind}"] = tried[best]
+                second = for_artists[f"{family}/{kind}"] = max(options, key=over_artists.get)
+                rr_artists[f"{family}/{kind}"] = tried[second]
+                every.setdefault(f"{family}/{kind}", {})[space] = {o: zscore_rows(scores[o].astype(np.float64)).astype(np.float32) for o in options}
                 joined.setdefault(f"{family}/{kind}", []).append(zscore_rows(scores[best].astype(np.float64)).astype(np.float32))
                 if len(options) > 1:
                     grid = [o for o in options if o.endswith("removed") == best.endswith("removed")]
                     chosen[f"{family}/{kind}"] = {"setting": best, "first_or_last_of_its_grid": best in (grid[0], grid[-1]),
                                                   "development_mrr": {o: round(float(tried[o][develop].mean()), 4) for o in options}}
             del S, scores
-        models[space] = {"settings_chosen_on_fold_0": chosen, **block(rr)}
+        models[space] = {"settings_chosen_on_fold_0": chosen, **block(rr), "a_setting_for_either_mean": {"artists": {"settings": for_artists, **block(rr_artists)}}}
         print(f"{space} at {time.time() - started:.0f}s; chosen {json.dumps({k: x['setting'] for k, x in chosen.items()})}", flush=True)
         read(space)
     models["joined"] = block({k: reciprocal_ranks(sum(x.astype(np.float64) for x in parts), li) for k, parts in joined.items()})
     print("joined", flush=True)
     read("joined")
+    together = {aim: {"settings": {}, "combinations_tried": {}} for aim in AIMS}
+    sums = {aim: {} for aim in AIMS}
+    for rule, parts in every.items():
+        best, count = chosen_together({s: {o: x[develop] for o, x in parts[s].items()} for s in SPACES}, li[develop], L)
+        for aim in AIMS:
+            some = together[aim]["settings"][rule] = best[aim][0]
+            together[aim]["combinations_tried"][rule] = count
+            sums[aim][rule] = reciprocal_ranks(sum(parts[s][some[s]].astype(np.float64) for s in SPACES), li)
+    models["joined"]["a_setting_for_either_mean"] = {aim: together[aim] | block(sums[aim]) for aim in AIMS}
+    verdict["against_the_average_with_a_setting_for_either_mean"] = {
+        s: standing(x["a_setting_for_either_mean"].get("songs", x), x["a_setting_for_either_mean"]["artists"]) for s, x in models.items()}
+    print(json.dumps(verdict["against_the_average_with_a_setting_for_either_mean"]), f"at {time.time() - started:.0f}s", flush=True)
     first = json.loads(args.out.read_text(encoding="utf-8")) if args.out.is_file() else {}
     first_run = first.get("first_run") or {
         "what_was_different": "the songs of the fifth fold, which speak for nobody, competed as well",

@@ -4,16 +4,19 @@
 Asked by a reader of the manuscript on 31 December 2026, after all other results on the lyrics had been read. The article compares
 the method with the cosine of the same vectors, and in these vectors nothing is dropped for being common. That is not the best
 choice for the cosine: without the runs of characters that stand in more than 2% of the songs its MRR rises from 0.328 to 0.452
-(src/competing_exemplars_simple_rules.py). What the three descriptions then reach together had never been calculated.
+(src/competing_exemplars_simple_rules.py; figures of the lyrics as they were cleaned in December 2026). What the three descriptions then
+reach together had never been calculated.
 
 WAYS TO PREPARE THE VECTORS, each followed by bringing every vector back to length one.
   words, characters   the weights of the main run
                       no floor: the rarity of a word in n_t of n songs is ln(n / n_t), so that a word in every song counts nothing
-                      common dropped: whatever stands in more than a given share of the songs is left out (six shares, 50% to 1%)
+                      common dropped: whatever stands in more than a given share of the songs is left out (eight shares, 50% to 0.2%; the
+                      last two were added on 1 January 2027, because in the joined score 1% had been the best for the characters)
   meaning             the vectors of the main run
                       the average song subtracted
 A description alone gets the way with the highest MRR of the cosine on the development songs (fold 0). For the joined score all
-8 x 8 x 2 = 128 combinations are tried there and the best one is taken.
+10 x 10 x 2 = 200 combinations are tried there and the best one is taken. Since 1 January 2027 both choices are also made for the mean over
+artists, and the results over artists are read with these as well ("for_the_mean_over_artists").
 
 COMPARED on folds 1-4, with the three descriptions joined: the cosine of the main run, the cosine at its best, the competition
 among the vectors that suit the cosine best, and the method as published (the competition among the vectors of the main run).
@@ -23,6 +26,7 @@ READING RULES, fixed before the run.
     zero.
  B2 The competition is worth having even after common features have been taken out by hand if it lifts the very vectors that suit
     the cosine best, again by both intervals.
+Both are read a second time with the interval over artists taken from the combination that was chosen for the mean over artists.
 KNOWN BEFOREHAND: all figures of the cosine for words and for characters alone, and for the embedding with the average subtracted.
 Not known: any joined score, and hence how much of the joined gain can be had in this way.
 
@@ -45,7 +49,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import author_scores, compete, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
-from competing_exemplars_simple_rules import SHARES, common_dropped, no_floor  # noqa: E402
+from competing_exemplars_simple_rules import SHARES as FIRST_SHARES  # noqa: E402
+from competing_exemplars_simple_rules import common_dropped, no_floor  # noqa: E402
+from competing_exemplars_trained_together_v3 import chosen_together  # noqa: E402
+from competing_exemplars_trained_v3 import by_aim  # noqa: E402
 from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, above, compare, cosines, load_spaces, summary  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 
@@ -54,6 +61,7 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_strong_cosine.json"
+SHARES = (*FIRST_SHARES, 0.005, 0.002)
 MAIN, RARE, CENTRED = "weights of the main run", "no floor", "average subtracted"
 COSINE, BEST, SAME, OURS = "cosine", "cosine at its best", "competition among the same vectors", "competition"
 
@@ -101,19 +109,31 @@ def study(K, vectors, labels, groups, weights, L, fold, clock=lambda what: None)
             seen[name] = (float(rr[develop].mean()), rr)
             clock(f"{s}: {name}")
         best = max(seen, key=lambda k: seen[k][0])
+        over_artists = {k: by_aim(rr[develop], labels[develop], L)["artists"] for k, (_, rr) in seen.items()}
+        other = max(over_artists, key=over_artists.get)
         alone[s] = {"way": best, "development_mrr": {k: round(x, 4) for k, (x, _) in seen.items()},
-                    "mrr": {k: round(float(rr[test].mean()), 4) for k, (_, rr) in seen.items()}, "system": summary(seen[best][1][test], labels[test], L, weights[test], small[test])}
-    chosen, tried = best_combination({s: {k: x[develop] for k, x in z[s].items()} for s in SPACES}, labels[develop])
-    clock("joined: " + ", ".join(chosen))
+                    "mrr": {k: round(float(rr[test].mean()), 4) for k, (_, rr) in seen.items()}, "system": summary(seen[best][1][test], labels[test], L, weights[test], small[test]),
+                    "for_the_mean_over_artists": {"way": other, "development_mrr": over_artists, "system": summary(seen[other][1][test], labels[test], L, weights[test], small[test])}}
+    on_fold_0 = {s: {k: x[develop] for k, x in z[s].items()} for s in SPACES}
+    chosen, tried = best_combination(on_fold_0, labels[develop])
+    there, there_mrr = chosen_together(on_fold_0, labels[develop], L)[0]["artists"]
+    there = tuple(there[s] for s in SPACES)
+    clock("joined: " + ", ".join(chosen) + "; for the mean over artists: " + ", ".join(there))
     joined = {COSINE: together(z, (MAIN,) * 3), BEST: together(z, chosen)}
     for name, combination in ((SAME, chosen), (OURS, (MAIN,) * 3)):
         joined[name] = sum(standardised(scored(compete(prepared[s][way]()))) for s, way in zip(SPACES, combination))
         clock(name)
     rr = {k: reciprocal_ranks(x, labels) for k, x in joined.items()}
+    rr2 = dict(rr) if there == chosen else rr | {
+        BEST: reciprocal_ranks(together(z, there), labels),
+        SAME: reciprocal_ranks(sum(standardised(scored(compete(prepared[s][way]()))) for s, way in zip(SPACES, there)), labels)}
     return {"alone": alone,
             "joined": {"ways": dict(zip(SPACES, chosen)), "combinations_tried": len(tried), "development_mrr": {"the best": round(tried[chosen], 4), MAIN: round(tried[(MAIN,) * 3], 4)},
                        "systems": {k: summary(x[test], labels[test], L, weights[test], small[test]) for k, x in rr.items()},
-                       "differences": compare(rr, [(OURS, BEST), (BEST, COSINE), (SAME, BEST), (SAME, OURS)], groups, test, labels, L)}}
+                       "differences": compare(rr, [(OURS, BEST), (BEST, COSINE), (SAME, BEST), (SAME, OURS)], groups, test, labels, L),
+                       "for_the_mean_over_artists": {
+                           "ways": dict(zip(SPACES, there)), "development_mrr": there_mrr, "systems": {k: summary(rr2[k][test], labels[test], L, weights[test], small[test]) for k in (BEST, SAME)},
+                           "differences": compare(rr2, [(OURS, BEST), (BEST, COSINE), (SAME, BEST), (SAME, OURS)], groups, test, labels, L)}}}
 
 
 def same_as_elsewhere(got):
@@ -140,12 +160,16 @@ def main() -> int:
     d, K, folder = load_spaces(args.private_root.resolve())
     vectors = {s: sparse.load_npz(folder / f"X_{s}.npz").tocsr() for s in ("words", "characters")}
     got = study(K, vectors, d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"], clock)
-    rows = {(r["system"], r["minus"]): r for r in got["joined"]["differences"]}
+    rows, over_artists = ({(r["system"], r["minus"]): r for r in x["differences"]} for x in (got["joined"], got["joined"]["for_the_mean_over_artists"]))
+
+    def either(pair):
+        return rows[pair]["ci95"][0] > 0 and over_artists[pair]["artist_mean_ci95"][0] > 0
     payload = {"arm": "competing exemplars: the cosine at its best, after common features have been taken out",
                "status": "asked by a reader of the manuscript on 31 December 2026, after all other results on the lyrics had been read; rules published before the run",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": len(d["labels"]), "artists": d["label_count"]}, "queries": int((d["fold"] != DEVELOPMENT_FOLD).sum())} | got | {
                "same_as_elsewhere": same_as_elsewhere(got),
-               "verdict": {"B1_the_method_is_better_than_the_cosine_at_its_best": above(rows[OURS, BEST]), "B2_the_competition_lifts_the_vectors_that_suit_the_cosine_best": above(rows[SAME, BEST])},
+               "verdict": {"B1_the_method_is_better_than_the_cosine_at_its_best": above(rows[OURS, BEST]), "B2_the_competition_lifts_the_vectors_that_suit_the_cosine_best": above(rows[SAME, BEST]),
+                           "B1_with_a_combination_for_either_mean": either((OURS, BEST)), "B2_with_a_combination_for_either_mean": either((SAME, BEST))},
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value or vector.", "minutes": round((time.time() - started) / 60, 2)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

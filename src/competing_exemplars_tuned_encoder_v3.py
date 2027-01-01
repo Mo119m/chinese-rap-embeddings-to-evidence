@@ -14,7 +14,15 @@ fine-tuned encoder read the same text:
 
 A song is the mean of its unit-length stanza vectors. Four folds are known and speak and compete, the fifth is attributed, folds
 1-4 are scored. Groups that were joined after September moved some songs to a lower fold, so that the adapter of their new fold may
-have been trained on them; these songs are not scored.
+have been trained on them; these songs and their near-copies are not scored. (Until 1 January 2027 the near-copies were.) The adapters
+are those of September: they learned from the text as it was before the titles of other songs were taken out of it
+(src/lyrics_as_sung_v3.py). Each was trained once, and the intervals say nothing about another training run.
+
+The text as typed often ends with the title of the next song in the source, which is nearly always by the same artist. An adapter that
+learned from such a text has read the title of a song that it may have to attribute, under the right name. This can only favour the
+fine-tuned encoder. N1 and N3 are therefore read once more without the songs whose title stands in the last three lines of a text from
+which their adapter learned. (Added on 1 January 2027, before that day's run, after a language model that read the programs independently had pointed it
+out.) The rows on the text as typed read these titles themselves.
 
 SEEN BEFORE these rules were written: with the text as typed, the fine-tuned encoder reached 0.2575 with the cosine and 0.3966 after the
 competition, and 0.5953 joined with words and characters as sung; the published encoder on the text as sung 0.2456 and 0.2933. No number
@@ -37,6 +45,7 @@ import hashlib
 import json
 import sys
 import time
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -51,7 +60,7 @@ from embed_as_sung_v3 import ENCODERS, MARGIN, read_all  # noqa: E402
 from embed_as_sung_v3 import song_means as means_of_stanzas  # noqa: E402
 from finetune_cue_masking_v3 import MAX_LENGTH, MODEL_ID, MODEL_REVISION, TAG, setup  # noqa: E402
 from identity_probe_v2 import unit_rows  # noqa: E402
-from lyrics_as_sung_v3 import digest, stanzas_of  # noqa: E402
+from lyrics_as_sung_v3 import digest, fold as one_form, glued, is_title, letters, performers, stanzas_of, titles_of  # noqa: E402
 from songs_as_sung_v3 import FOLDER, population, stanzas  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
@@ -135,6 +144,17 @@ def embed_stage(root: Path) -> None:
     print(json.dumps(checks, indent=1))
 
 
+def titles_read(p, labels, fold):
+    """True for the songs whose title stands in the last three lines of a text as typed, by the same artist, from which their adapter learned."""
+    title, typed, names = {}, defaultdict(list), glued(performers(p["rows"]))
+    for r in sorted(p["rows"], key=lambda r: int(r["source_order"])):
+        title.setdefault(r["song_id"], titles_of(r["song_title"]))
+        typed[r["song_id"]] += filter(letters, one_form(r["cleaned_text"]).split("\n"))
+    last, learned = [typed[s][-3:] for s in p["songs"]], p["september"]["fold"][p["kept"]]
+    return np.asarray([any(is_title(line, title[s], names) for o in np.flatnonzero((labels == labels[q]) & (learned != fold[q])) for line in last[o])
+                       for q, s in enumerate(p["songs"])])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--private-root", type=Path, required=True)
@@ -149,7 +169,8 @@ def main() -> int:
     d, K, folder = load_spaces(root)
     li, gi, w, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     n, p = len(li), population(root)
-    moved = p["september"]["fold"][p["kept"]] != fold
+    changed = p["september"]["fold"][p["kept"]] != fold
+    moved = np.isin(gi, gi[changed])
     tested = (fold != DEVELOPMENT_FOLD) & ~moved
     small = np.bincount(li, minlength=L)[li] < 20
     made = np.load(folder / MADE)
@@ -202,10 +223,16 @@ def main() -> int:
     pairs += [(f"words + characters + {e}/competition", "words + characters/competition") for e in ENCODERS_COMPARED]
     rows = compare(rr, pairs, gi, tested, li, L)
     row = {(r["system"], r["minus"]): r for r in rows}
+    had_read = titles_read(p, li, fold)
+    without = compare(rr, pairs, gi, tested & ~had_read, li, L)
+    left = {(r["system"], r["minus"]): r for r in without}
     verdict = {"N1_fine_tuning_helps": {f"{t}/{r}": above(row[f"{t}/fine-tuned/{r}", f"{t}/published/{r}"]) for t in TEXTS for r in ("cosine", "competition")},
                "N2_competition_helps_the_fine_tuned_encoder": {t: above(row[f"{t}/fine-tuned/competition", f"{t}/fine-tuned/cosine"]) for t in TEXTS},
                "N3_fine_tuning_adds_to_the_joined_score": above(row["words + characters + fine-tuned/competition", "words + characters + published/competition"]),
-               "fine_tuned_encoder_adds_to_words_and_characters": above(row["words + characters + fine-tuned/competition", "words + characters/competition"])}
+               "fine_tuned_encoder_adds_to_words_and_characters": above(row["words + characters + fine-tuned/competition", "words + characters/competition"]),
+               "without_the_songs_whose_title_an_adapter_had_read": {
+                   "N1_fine_tuning_helps": {f"{t}/{r}": above(left[f"{t}/fine-tuned/{r}", f"{t}/published/{r}"]) for t in TEXTS for r in ("cosine", "competition")},
+                   "N3_fine_tuning_adds_to_the_joined_score": above(left["words + characters + fine-tuned/competition", "words + characters + published/competition"])}}
     table = {k: summary(x[tested], li[tested], L, w[tested], small[tested]) for k, x in rr.items()}
     for k, x in table.items():
         print(f"   {k:52s} {x['mrr']:.4f}  artists {x['artist_mean_mrr']:.4f}  <20 {x['mrr_artists_with_fewer_than_20_songs']:.4f}")
@@ -213,8 +240,10 @@ def main() -> int:
         print(f"   {r['system']} - {r['minus']}: {r['mrr_difference']:+.4f} {r['ci95']}  artists {r['artist_mean_difference']:+.4f} {r['artist_mean_ci95']}")
     payload = {"arm": "competing exemplars: a fine-tuned encoder on equal terms", "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "queries": int(tested.sum()), "songs_not_scored_because_their_fold_changed": int((moved & (fold != DEVELOPMENT_FOLD)).sum()),
+               "near_copies_among_them_whose_own_fold_did_not_change": int((moved & ~changed & (fold != DEVELOPMENT_FOLD)).sum()),
                "known": "the songs of the other four folds; only they compete", "encoder": {"model": info["model"], "checks": info["checks"]},
                "systems": table, "differences": rows, "verdict": verdict,
+               "songs_whose_title_an_adapter_had_read": int((had_read & tested).sum()), "differences_without_them": without,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
                "minutes_without_the_embedding": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

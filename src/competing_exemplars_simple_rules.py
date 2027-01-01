@@ -42,13 +42,32 @@ CHANGED ON 1 JANUARY 2027, after the results of 31 December 2026 had been read. 
      and the fifth is attributed, with either crowd, and the results are those of folds 1 to 4 as before.
  (b) The power for a text outside the patterns (forum, and now the poems). The exponents of the lyrics were found with the text in
      question in the crowd. Without it a small power rebuilds the known texts to the letter and is hardly a whitening. Now each text in
-     question stands in the crowd by itself, with the weight one, whoever wrote it (with_the_text_in_the_crowd). To the ridge and to the
-     rule that drops the strongest patterns this makes no difference.
+     question stands in the crowd by itself, with the mean weight of the known texts, whoever wrote it (with_the_text_in_the_crowd). The
+     mean it has to be: a small power credits texts of equal weight above all. In an even crowd the known texts weigh 0.2 to 0.3 on
+     average, and with the weight one, as we had planned it at first, every text would have been drawn to the authors with few texts. A
+     language model that read the programs independently showed it on invented texts before this run. To a ridge neither the weight nor the place of the
+     text makes a difference. For the rule that drops the strongest patterns the text stays outside, as before; on the lyrics and in the
+     news it is inside, which on invented texts serves this rule less well, above all where many patterns are dropped.
  (c) The competition in an even crowd is also read against the simple rules with the crowd as it is, by rule S3: the crowd that suits the
      competition against the crowd that suits the power.
-Seen before the new run. Words of the ci in an even crowd, setting of the lyrics, MRR over texts / mean over authors: power 0.274 / 0.213 (it
-had been 0.366 / 0.247), competition 0.372 / 0.217 (0.397 / 0.237 with a quarter more texts known). Forum, setting of the lyrics, same topic /
-other topic: characters, power 0.541 / 0.178 (0.423 / 0.135); words, same topic, 0.579 (0.564).
+ (d) The setting of a collection itself ("own setting") had been the one that is best over texts, for every description alone. Now there is a
+     second one that is best over authors, and for the joined score the settings of the three descriptions are chosen together, every
+     combination being scored on the first fold. S2 reads the interval over texts against the first. S3 reads the interval over texts
+     against the first and the interval over authors against the second.
+ (e) On the lyrics a rule may now be switched off (no pattern dropped, the power 1), as it could be here
+     (src/competing_exemplars_controls_v3.py). Before, one pattern was always dropped for meaning, although nothing dropped was better.
+ (f) S3 is also read against the rules with the own settings of a collection in the same crowd, which had been missing. A language model
+     that read the programs independently pointed out that most cases of "better" rest on a setting that was found on other texts.
+ (g) For the joined score the settings of the lyrics are those that were chosen for every description alone. One more row has the three that
+     were chosen together there (part 5 of the controls).
+ (h) The ridge of the competition is tried up to 300, and once more at 100,000, where it is the cosine for all practical purposes, so that its
+     range ends by itself, too; before, the largest value, 30, had been the best for words in all three collections of poems.
+ (i) The competition with the crowd as it is is also read against the simple rules in an even crowd, by rule S3. Over authors the
+     competition does best with the crowd as it is, and the power in an even one.
+Seen before the new run. Words of the ci, setting of the lyrics, MRR over texts / mean over authors: with the crowd as it is, power 0.323 /
+0.207, competition 0.273 / 0.200; in an even crowd, competition 0.372 / 0.217. Forum, setting of the lyrics, same topic / other topic:
+characters, power 0.541 / 0.178 (0.423 / 0.135 in the first run), words, same topic, 0.579 (0.564). Nothing of the power in an even crowd with
+the mean weight.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_simple_rules.py --private-root <root> --root <folder of the archives>
 
@@ -71,7 +90,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import author_scores, compete, even_weights, members_of, reciprocal_ranks, zscore_rows  # noqa: E402
 from competing_exemplars_public import BANDS, SPACES, describe, figures, subtracted, tasks_of  # noqa: E402
-from competing_exemplars_v3 import DEVELOPMENT_FOLD, above, compare, cosines, summary, wrong_authors_by_size  # noqa: E402
+from competing_exemplars_trained_together_v3 import chosen_together  # noqa: E402
+from competing_exemplars_trained_v3 import by_aim  # noqa: E402
+from competing_exemplars_v3 import DEVELOPMENT_FOLD, above, compare, cosines, cosines_in_portions, summary, wrong_authors_by_size  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import collection  # noqa: E402
 
@@ -83,10 +104,17 @@ OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_simple_rules.json
 CONTROLS, LIMITS = OUT.with_name("competing_exemplars_controls.json"), OUT.with_name("competing_exemplars_limits.json")
 SHARES = (0.5, 0.2, 0.1, 0.05, 0.02, 0.01)
 DROP, POWER = (0, 1, 3, 10, 30, 100, 300), (0.01, 0.03, 0.1, 0.25, 0.5, 0.75, 1.0)
-RIDGES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
+COSINE = 1e5                                                                # so large a ridge leaves the cosine
+RIDGES = (0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0, COSINE)
 DROPPED, FLAT, OURS = "strongest patterns dropped", "power", "competition"
 RULES = (DROPPED, FLAT, OURS)
+GRIDS = {DROPPED: DROP, FLAT: POWER, OURS: RIDGES}
+OFF = (0, 1.0, COSINE)                                                      # nothing dropped, the power 1, the cosine: there a range ends by itself
+ACROSS = {("even", "as it is"): "competition_in_an_even_crowd_minus_simple_rule_with_the_crowd_as_it_is",
+          ("as it is", "even"): "competition_with_the_crowd_as_it_is_minus_simple_rule_in_an_even_crowd"}
+OWN = {"songs": ", own setting", "artists": ", own setting for the mean over authors"}      # the collection's own, for the mean over texts and for the other
 LYRICS, COLLECTIONS = "lyrics", ("news", "forum", "poems", "ci", "songshi")
+TOGETHER = ", settings of the lyrics chosen together"                          # for the joined score
 PORTION = 500
 MARGIN = 0.01
 
@@ -163,6 +191,8 @@ def with_the_text_in_the_crowd(v, Z, exponent, step=0.2, low=-40.0, high=40.0):
     """Every strength to the power `exponent` (between 0 and 1) for texts outside the patterns, as if each of them stood in the crowd by
     itself, with the weight one. v: strengths of the patterns U of the known texts; Z: one row per text in question, its similarities to the
     known texts times U. Returns a matrix of the shape of Z; times U' it holds the credits of the known texts.
+    For a text in question of the weight q call it with v / q and Z / sqrt(q): [[K, sqrt(q) k], [sqrt(q) k', q]] is q times
+    [[K / q, k / sqrt(q)], [k' / sqrt(q), 1]], and the power of the factor is the same for all authors of a text.
 
     With the text in question the similarities are B = [[K, k], [k', 1]]. A power is a mixture of ridges,
         B^p = sin(pi p)/pi * integral of l^(p-1) B (B + l)^-1 dl,
@@ -183,11 +213,11 @@ def with_the_text_in_the_crowd(v, Z, exponent, step=0.2, low=-40.0, high=40.0):
     return np.where(there, Z * g * np.sin(np.pi * exponent) / np.pi, 0.0)
 
 
-def scores_of_strangers(v, U, f, K_qk, labels, groups, weights, L, queries, known, exponent=None, Z=None):
+def scores_of_strangers(v, U, f, K_qk, labels, groups, weights, L, queries, known, exponent=None, Z=None, weight=1.0):
     """The same when only the texts `known` make up the patterns and speak, and other texts are attributed. The length of a
     query does not change the order of its authors and is left alone. `exponent`: f is this power of the strengths, and every text in
-    question stands in the crowd by itself (with_the_text_in_the_crowd); the lengths of the known texts and of the authors are those
-    without it. Z: K_qk @ U, where it is at hand."""
+    question stands in the crowd by itself, with the weight `weight` (with_the_text_in_the_crowd); the lengths of the known texts and of
+    the authors are those without it. Z: K_qk @ U, where it is at hand."""
     d = np.sqrt(np.maximum((U ** 2) @ f, 1e-12))
     W = np.zeros((len(known), L))
     W[np.arange(len(known)), labels[known]] = weights[known] / d
@@ -197,7 +227,7 @@ def scores_of_strangers(v, U, f, K_qk, labels, groups, weights, L, queries, know
         length, out = np.sqrt(np.maximum(np.einsum("l,la->a", f, P ** 2), 1e-12)), np.zeros((len(rows), L))
         for a in range(0, len(rows), PORTION):
             z = np.asarray(Z[rows[a:a + PORTION]], dtype=np.float64)
-            out[a:a + PORTION] = (z * factor if exponent is None or exponent >= 1 else with_the_text_in_the_crowd(v, z, exponent)) @ P / length
+            out[a:a + PORTION] = (z * factor if exponent is None or exponent >= 1 else with_the_text_in_the_crowd(v / weight, z / np.sqrt(weight), exponent)) @ P / length
         out[:, ~W.any(0)] = -np.inf
         return out
     P = U.T @ W
@@ -212,10 +242,14 @@ def scores_of_strangers(v, U, f, K_qk, labels, groups, weights, L, queries, know
 
 def settings_of_the_lyrics():
     """What the development songs chose for the two simple rules."""
-    chosen, out = json.loads(CONTROLS.read_text(encoding="utf-8"))["other_corrections"], {(OURS, s): 1.0 for s in SPACES}
+    controls, main_run = (json.loads(p.read_text(encoding="utf-8")) for p in (CONTROLS, CONTROLS.with_name("competing_exemplars.json")))
+    if controls["corpus"]["songs"] != main_run["corpus"]["songs"]:
+        raise SystemExit("the settings belong to another state of the lyrics: run competing_exemplars_controls_v3.py first")
+    chosen, out = controls["other_corrections"], {(OURS, s): 1.0 for s in SPACES}
     for s in SPACES:
         note = chosen[s]["settings_chosen_on_fold_0"]
         out[DROPPED, s], out[FLAT, s] = int(note[DROPPED]["setting"]), float(note[FLAT]["setting"])
+    out["together"] = {rule: controls["a_setting_for_either_mean"]["joined"]["songs"]["settings"][rule] for rule in (DROPPED, FLAT)}
     return out
 
 
@@ -235,17 +269,45 @@ def rounds_of(c, queries, support):
     return [(np.arange(len(queries)), known)]
 
 
+def standardised(scores):
+    """Within every text mean zero and standard deviation one. Where a setting leaves nothing of the patterns, all authors are equal: zero."""
+    with np.errstate(invalid="ignore"):
+        z = zscore_rows(scores.astype(np.float64))
+    return np.where(np.isnan(z), 0.0, z)
+
+
+def own_settings(tried, truth, develop, L):
+    """tried: description -> {setting: scores} of one rule. The settings that are best on the texts `develop`, for the mean over texts ("songs")
+    and for the mean over authors ("artists"): for every description alone, and for the joined score the three together. Returns
+    {(description or "joined", aim): reciprocal ranks} and a note for the JSON."""
+    grid, rr, note = list(next(iter(tried.values()))), {}, {}
+    ends = [x for x in (grid[0], grid[-1]) if x not in OFF]
+    for s, of in tried.items():
+        figure = {x: by_aim(reciprocal_ranks(y[develop], truth[develop]), truth[develop], L) for x, y in of.items()}
+        best = {aim: max(grid, key=lambda x: figure[x][aim]) for aim in OWN}
+        rr |= {(s, aim): reciprocal_ranks(of[best[aim]], truth) for aim in OWN}
+        note[s] = {"own": best["songs"], "own_is_the_first_or_last_tried": best["songs"] in ends,
+                   "own_for_the_mean_over_authors": best["artists"], "own_for_the_mean_over_authors_is_the_first_or_last_tried": best["artists"] in ends,
+                   "first_fold": {f"{x:g}": v["songs"] for x, v in figure.items()}, "first_fold_mean_over_authors": {f"{x:g}": v["artists"] for x, v in figure.items()}}
+    best, count = chosen_together({s: {x: standardised(y[develop]).astype(np.float32) for x, y in of.items()} for s, of in tried.items()}, truth[develop], L)
+    for aim, (some, _) in best.items():
+        rr["joined", aim] = reciprocal_ranks(sum(standardised(tried[s][x]) for s, x in some.items()), truth)
+    note["joined"] = {"own": best["songs"][0], "own_for_the_mean_over_authors": best["artists"][0], "combinations_tried": count,
+                      "first_fold": best["songs"][1], "first_fold_mean_over_authors": best["artists"][1]}
+    return rr, note
+
+
 def task(X, c, queries, support, develop, lyrics, clock, name):
     """All rules in all descriptions of one question."""
     labels, groups, weights, L = c["labels"], c["groups"], c["weights"], c["label_count"]
-    truth, scores, seen, own_ridge, rounds = labels[queries], {}, {}, {}, rounds_of(c, queries, support)
+    truth, scores, own_ridge, rounds, everything = labels[queries], {}, {}, rounds_of(c, queries, support), {}
     crowds = list(crowds_of(labels, np.flatnonzero(support)))
     for space in SPACES:
         dense = not sparse.issparse(X[space])
-        K = cosines(X[space]).astype(np.float32)
-        tried, average = {}, []
+        K = cosines_in_portions(X[space])
+        tried, average = everything.setdefault(space, {}), []
 
-        def keep(key, at, x):
+        def keep(key, at, x, tried=tried):
             tried.setdefault(key, np.zeros((len(queries), L), np.float32))[at] = x
         for rule, change in (("cosine", lambda A: A), ("average text subtracted", subtracted)):
             A = change(K)
@@ -268,43 +330,45 @@ def task(X, c, queries, support, develop, lyrics, clock, name):
                 if whole:
                     U = U.astype(np.float32)
                 near = None if whole else K[np.ix_(queries[at], known)] * root
-                Z = None if whole else near @ U
+                Z, weight = None if whole else near @ U, float(count[known].mean())
 
                 def scored(rule, setting):
                     f = strengths(rule, setting, v)
                     if whole:
                         return scores_from_patterns(v, U, f, labels, groups, weights, L)
-                    return scores_of_strangers(v, U, f, near, labels, groups, weights, L, queries[at], known, setting if rule == FLAT else None, Z)
-                for rule, grid in ((DROPPED, DROP), (FLAT, POWER), (OURS, RIDGES)):
+                    return scores_of_strangers(v, U, f, near, labels, groups, weights, L, queries[at], known, setting if rule == FLAT else None, Z, weight)
+                for rule, grid in GRIDS.items():
                     for s in grid:
                         keep((rule, crowd, s), at, scored(rule, s))
                 if crowd == "even":
-                    average.append(float(count[known].mean()))
-                    keep((OURS, crowd, "average"), at, scored(OURS, average[-1]))
+                    average.append(weight)
+                    keep((OURS, crowd, "average"), at, scored(OURS, weight))
                 del v, U, Z, near
                 clock(f"{name}, {space}, crowd {crowd}, round {number + 1} of {len(rounds)}")
-        for crowd in crowds:
-            for rule, grid in ((DROPPED, DROP), (FLAT, POWER), (OURS, RIDGES)):
-                mrr = {s: float(reciprocal_ranks(tried[rule, crowd, s][develop], truth[develop]).mean()) for s in grid}
-                best = max(mrr, key=mrr.get)
-                scores[space, rule, crowd] = tried[rule, crowd, lyrics[rule, space]]
-                scores[space, rule + ", own setting", crowd] = tried[rule, crowd, best]
-                seen[f"{space}/{rule}/{crowd}"] = {"of_the_lyrics": lyrics[rule, space], "own": best, "own_is_the_first_or_last_tried": best in (grid[0], grid[-1]),
-                                                   "first_fold": {f"{s:g}": round(x, 4) for s, x in mrr.items()}}
         if average:
             own_ridge[space] = round(float(np.mean(average)), 4)
             scores[space, OURS + ", ridge at the average", "even"] = tried[OURS, "even", "average"]
-        del K, tried
+        del K
+    seen, rr = {}, {}
+    for crowd in crowds:
+        for rule, grid in GRIDS.items():
+            scores |= {(s, rule, crowd): everything[s][rule, crowd, lyrics[rule, s]] for s in SPACES}
+            own, note = own_settings({s: {x: everything[s][rule, crowd, x] for x in grid} for s in SPACES}, truth, develop, L)
+            rr |= {f"{s}/{rule}{OWN[aim]}/{crowd}": x for (s, aim), x in own.items()}
+            seen |= {f"{s}/{rule}/{crowd}": ({"of_the_lyrics": lyrics[rule, s]} if s in SPACES else {}) | x for s, x in note.items()}
+        for rule, some in lyrics.get("together", {}).items():
+            rr[f"joined/{rule}{TOGETHER}/{crowd}"] = reciprocal_ranks(sum(standardised(everything[s][rule, crowd, some[s]]) for s in SPACES), truth)
+    everything.clear()
     for rule, crowd in {(r, k) for _, r, k in scores}:
         scores["joined", rule, crowd] = sum(zscore_rows(scores[s, rule, crowd].astype(np.float64)) for s in SPACES)
     test, sizes = ~develop, np.bincount(labels[support], minlength=L)
-    rr = {f"{s}/{r}/{k}": reciprocal_ranks(x, truth) for (s, r, k), x in scores.items()}
+    rr |= {f"{s}/{r}/{k}": reciprocal_ranks(x, truth) for (s, r, k), x in scores.items()}
     every, kinds = (*SPACES, "joined"), crowds
-    travel = [(f"{s}/{r}/{k}", f"{s}/{r}, own setting/{k}") for k in kinds for r in RULES for s in every]
-    against = [(f"{s}/{OURS}/{k}", f"{s}/{r}/{k}") for k in kinds for r in (DROPPED, FLAT) for s in every]
+    travel = [(f"{s}/{r}/{k}", f"{s}/{r}{own}/{k}") for k in kinds for r in RULES for own in OWN.values() for s in every]
+    against = [(f"{s}/{OURS}/{k}", f"{s}/{r}{own}/{k}") for k in kinds for r in (DROPPED, FLAT) for own in ("", *OWN.values()) for s in every]
+    against += [(f"joined/{OURS}/{k}", f"joined/{r}{TOGETHER}/{k}") for k in kinds for r in lyrics.get("together", {})]
     against += [(f"{s}/{OURS}/{k}", f"{s}/average text subtracted/as it is") for k in kinds for s in every]
     ridge = [(f"{s}/{OURS}, ridge at the average/even", f"{s}/{OURS}/even") for s in every] if own_ridge else []
-    across = [(f"{s}/{OURS}/even", f"{s}/{r}{own}/as it is") for r in (DROPPED, FLAT) for own in ("", ", own setting") for s in every] if own_ridge else []
 
     def table(pairs):
         return compare(rr, pairs, groups[queries], test, truth, L)
@@ -315,7 +379,8 @@ def task(X, c, queries, support, develop, lyrics, clock, name):
              "setting_of_the_lyrics_minus_own_setting": table(travel), "competition_minus_simple_rule": table(against)}
     if own_ridge:
         block["ridge_at_the_average_of_an_even_crowd"] = {"ridge": own_ridge, "minus_ridge_1": table(ridge)}
-        block["competition_in_an_even_crowd_minus_simple_rule_with_the_crowd_as_it_is"] = table(across)
+        for (ours, theirs), key in ACROSS.items():
+            block[key] = table([(f"{s}/{OURS}/{ours}", f"{s}/{r}{own}/{theirs}") for r in (DROPPED, FLAT) for own in ("", *OWN.values()) for s in every])
     if sizes.min() < 20 <= sizes.max():
         size = sizes[truth]
         shown = [k for k in sorted(rr) if "own setting" not in k and "ridge at" not in k]
@@ -377,17 +442,27 @@ def lyrics_part(private_root, clock):
 
 def reading(first, tasks):
     def sides(rows):
-        return {f"{r['system'].split('/')[2]}, {r['minus'].split('/')[1]}, {r['system'].split('/')[0]}": side(r) for r in rows}
+        at, out = {(r["system"], r["minus"]): r for r in rows}, {}
+        for (system, minus), r in at.items():
+            (s, _, crowd), rule = system.split("/"), minus.split("/")[1]
+            if rule.endswith(OWN["artists"]):
+                continue
+            if rule.endswith(OWN["songs"]):                                    # over texts against the setting for that mean, over authors against the other one
+                r = {"ci95": r["ci95"], "artist_mean_ci95": at[system, minus.replace(OWN["songs"], OWN["artists"])]["artist_mean_ci95"]}
+            out[f"{crowd}, {rule}, {s}"] = side(r)
+        return out
     lyrics = {
         "S1_competition_better_than": {s: {r["minus"].split("/")[0]: above(r) for r in first[s]["differences"] if r["minus"].endswith("/cosine")} for s in ("words", "characters")},
         "S1_remedy_helps_the_competition": {s: {r["system"].split("/")[0]: above(r) for r in first[s]["differences"] if r["system"].split("/")[0] != "weights of the main run"}
                                             for s in ("words", "characters")}} if first else {}
-    across = "competition_in_an_even_crowd_minus_simple_rule_with_the_crowd_as_it_is"
+    unlike = {"S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is": ACROSS["even", "as it is"],
+              "S3_competition_with_the_crowd_as_it_is_against_rules_in_an_even_crowd": ACROSS["as it is", "even"]}
     return lyrics | {
         "S2_setting_of_the_lyrics_travels": {rule: {t: [r["system"].split("/")[0] for r in b["setting_of_the_lyrics_minus_own_setting"]
-                                                         if r["system"].split("/")[1:] == [rule, "as it is"] and r["ci95"][0] > -MARGIN] for t, b in tasks.items()} for rule in RULES},
+                                                         if r["system"].split("/")[1:] == [rule, "as it is"] and r["minus"].split("/")[1] == rule + OWN["songs"]
+                                                         and r["ci95"][0] > -MARGIN] for t, b in tasks.items()} for rule in RULES},
         "S3_competition_is": {t: sides(b["competition_minus_simple_rule"]) for t, b in tasks.items()},
-        "S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is": {t: sides(b[across]) for t, b in tasks.items() if across in b},
+        **{name: {t: sides(b[key]) for t, b in tasks.items() if key in b} for name, key in unlike.items()},
         "S4_ridge_of_an_even_crowd_makes_no_difference": {t: {r["system"].split("/")[0]: max(abs(x) for x in both(r)) < MARGIN
                                                               for r in b["ridge_at_the_average_of_an_even_crowd"]["minus_ridge_1"]}
                                                           for t, b in tasks.items() if "ridge_at_the_average_of_an_even_crowd" in b}}

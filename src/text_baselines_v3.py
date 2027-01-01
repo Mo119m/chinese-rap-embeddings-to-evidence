@@ -9,7 +9,8 @@
                             other folds (Auckenthaler et al. 2000): whoever is close to everybody is no longer favoured.
   CSLS, mutual proximity    Two cures of hubs (Conneau et al. 2018; Schnitzer et al. 2012): the score of a song against an artist is
                             read next to the best scores of other songs against the same artist, or next to its rank among them.
-  BM25, artist as one text  All songs of an artist read as one document (Robertson and Zaragoza 2009).
+  BM25, artist as one text  All songs of an artist read as one document (Robertson and Zaragoza 2009); how rare a word is, is still
+                            counted over the songs.
   BM25, song by song        BM25 scores of the artist's songs, added up, averaged, or the best one: the vote of the documents
                             in expert finding (Macdonald and Ounis 2006).
   language model            One word distribution per artist, smoothed with that of the corpus (Dirichlet; Balog et al. 2006).
@@ -44,6 +45,9 @@ def own_part_of_a_song(S, labels, groups, songs):
         if apart.any():
             means.append(float(S[np.ix_(m, m)][apart].mean()))
     return 1.0 - float(np.mean(means))
+
+
+TAKEN_OFF = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9)                                 # the shares that are tried; with 0 nothing is taken off
 
 
 def noise_corrected(credit, square, count, own_part, at_most):

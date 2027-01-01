@@ -53,6 +53,8 @@ class RuleTests(unittest.TestCase):
         K, who = everything @ everything.T, np.concatenate([np.zeros(300, int), labels])
         known, queries, groups = np.arange(300, len(K)), np.arange(300), np.arange(len(K))
         self.assertAlmostEqual(study.alike(K, who, groups, known), a, delta=0.005)
+        apart = np.array([[1, 0.1, 0.3, 0.3], [0.1, 1, 0.3, 0.3], [0.3, 0.3, 1, 0.1], [0.3, 0.3, 0.1, 1]])   # texts by one author agree less than others
+        self.assertEqual(study.alike(apart, np.array([0, 0, 1, 1]), np.arange(4), np.arange(4)), 0.0)
         spread = {}
         for rule in ("no limit", study.WORTH):
             x = study.scored(rule, K, known, who, groups, np.ones(len(K)), L, queries, rng, a / (a + e))

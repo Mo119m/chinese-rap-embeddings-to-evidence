@@ -33,7 +33,8 @@ READING RULES, fixed before the run.
 The even crowd was scored again on 1 January 2027. Where all other texts of a collection are known, its limit had counted the text
 in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
 other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
-src/competing_exemplars.py). Nothing else changed, and the rules are read as they were written.
+src/competing_exemplars.py). Since that day, too, intervals come from 100,000 resamples instead of 2,000. The rules are read as they were
+written.
 
     python src/competing_exemplars_which_crowd.py --root <root>
 """
@@ -54,7 +55,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from competing_exemplars import author_scores, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
 from competing_exemplars_fresh import SETS_THE_RIVALS, SIZES, one_vote, places  # noqa: E402
 from competing_exemplars_public import EVEN, LIMIT, SPACES, competitions, describe, figures, subtracted  # noqa: E402
-from competing_exemplars_v3 import above, artist_means, compare, cosines  # noqa: E402
+from competing_exemplars_v3 import above, compare, cosines  # noqa: E402
 from public_corpora import SEED, collection  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):

@@ -31,6 +31,11 @@ folds 1-4 (the MRR of the corrections over all songs of folds 1-4 had been read 
  W2 the four numbers tell which correction works if, in words, characters and meaning, the rank correlation between the
     predicted lead and the MRR over the corrections is at least 0.7.
 
+CHANGED ON 1 JANUARY 2027, after the results had been read. A correction whose chosen setting switches it off is the cosine once more, and now the
+cosine counts once in the rank correlation of W2. For meaning it had counted twice ("strongest patterns only" keeps all patterns there), and
+W2 had failed narrowly, at 0.68. This was noticed when the programs were read again. On the newly cleaned lyrics W2 is met for meaning
+either way (0.86, and 0.72 with every row counted); the JSON gives both.
+
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_witnesses_v3.py --private-root <root>
 """
 
@@ -49,7 +54,7 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from competing_exemplars import author_scores, author_sums, compete, members_of, reciprocal_ranks, unit_diagonal  # noqa: E402
+from competing_exemplars import author_sums, compete, members_of, reciprocal_ranks, unit_diagonal  # noqa: E402
 from competing_exemplars_controls_v3 import (  # noqa: E402
     OUT as CONTROLS, correspondence, cosine_delta, each_feature_on_its_own, partial_correlation, patterns, rebuilt, word_counts)
 from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, encoder_vectors, load_spaces  # noqa: E402
@@ -124,6 +129,11 @@ def observed_lead(credit, count, labels, asked, artists):
     return (own - middle) / scatter, (np.nanmax(mean, 1) - middle) / scatter, float((1.0 / np.maximum(count[np.ix_(q, artists)], 1e-9)).mean())
 
 
+def switched_off(chosen):
+    """The corrections whose chosen setting leaves the cosine as it is."""
+    return [rule for rule, off in (("strongest patterns dropped", 0), ("strongest patterns only", "all"), ("power", 1.0)) if chosen[rule]["setting"] == off]
+
+
 def corrections(space, K, folder, chosen):
     """name -> similarities of all pairs of songs, for every correction that acts on pairs; settings from the arm on corrections."""
     v, U = patterns(K)
@@ -170,8 +180,8 @@ def main() -> int:
     one_over_k = float((1.0 / np.bincount(li, weights=w, minlength=L)[songs >= MANY]).mean())
     account, which, w1, w2 = {}, {}, {}, {}
     for space in SPACES:
-        account[space], which[space] = {}, {}
-        for rule, S in corrections(space, K[space], folder, controls["other_corrections"][space]["settings_chosen_on_fold_0"]):
+        account[space], which[space], chosen = {}, {}, controls["other_corrections"][space]["settings_chosen_on_fold_0"]
+        for rule, S in corrections(space, K[space], folder, chosen):
             tells, agreement = asks.numbers(S)
             credit, square, count = author_sums(S, li, gi, w, L, queries=confirm)
             rr = reciprocal_ranks(np.where(count > 1e-9, credit / np.sqrt(np.maximum(square, 1e-12)), -np.inf), li[confirm])
@@ -204,14 +214,18 @@ def main() -> int:
         share = 1.0 - np.log(after["one_song_tells"] / before["one_song_tells"]) / np.log(lead["after"]["predicted"] / lead["before"]["predicted"])
         account[space]["share_of_the_predicted_rise_due_to_lower_agreement"] = round(float(share), 3)
         w1[space] = bool(share > 0.5 and all(abs(x["predicted"] / x["observed"] - 1) < WITHIN for x in lead.values()))
-        rows = list(which[space].values())
-        rank = float(spearmanr([x["lead_predicted"] for x in rows], [x["mrr_artists_with_at_least_20_songs"] for x in rows]).statistic)
-        which[space] = {"rank_correlation_of_lead_and_mrr": round(rank, 3), "corrections": which[space]}
+        twice = switched_off(chosen)
+        rows = [x for rule, x in which[space].items() if rule not in twice]
+        rank, every = (float(spearmanr([x["lead_predicted"] for x in some], [x["mrr_artists_with_at_least_20_songs"] for x in some]).statistic)
+                       for some in (rows, list(which[space].values())))
+        which[space] = {"rank_correlation_of_lead_and_mrr": round(rank, 3), "switched_off_by_their_setting_and_not_counted": twice,
+                        "rank_correlation_with_every_correction_counted": round(every, 3), "corrections": which[space]}
         w2[space] = rank >= AT_LEAST
         print(f"{space}: share due to agreement {share:.3f}, rank correlation {rank:.3f}, {time.time() - started:.0f}s", flush=True)
     payload = {"arm": "competing exemplars: what a known song is worth, before and after the competition",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": len(li), "artists": L},
                "numbers_measured_with": f"songs of fold {DEVELOPMENT_FOLD} asked, all other songs known", "leads_and_mrr_observed_on": "songs of folds 1-4",
+               "changed_on_1_january_2027": "after the results had been read: a correction that its chosen setting switches off is the cosine once more and does not count in W2",
                "why_artists_with_many_songs_gain": account, "which_correction_works": which,
                "verdict": {"W1_the_account_explains_the_gain": w1, "W2_the_numbers_tell_which_correction_works": w2},
                "privacy": "Aggregates over bands of at least ten artists; no text, song identifier, per-artist value or similarity.",

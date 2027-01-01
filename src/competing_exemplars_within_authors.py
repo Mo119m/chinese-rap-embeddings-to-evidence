@@ -19,7 +19,15 @@ for every description, once for the mean over texts and once for the mean over a
   ridge                1, 3 and 10, and on, up or down, while the best lies at an end
   who counts how much  every known text the same in D, or every author the same
   average first        the average of the known texts is subtracted from every text before the comparison, or not
+For the joined score the settings of the three descriptions are chosen together: every combination of what was tried is scored on the
+development texts, and a description is tried with further ridges while a chosen combination has its lowest or highest ridge.
 The competition has nothing to choose. It knows the same texts, once with the crowd as it is and once with an even one.
+
+CHANGED ON 1 JANUARY 2027, after the first results had been read. At first the joined score added the three descriptions each with the
+settings that were the best for it alone, while the support vector machine and the ridge classifier of the other comparisons
+(src/competing_exemplars_trained_together_v3.py) could choose theirs together. A language model that read the programs independently pointed out that this
+told against whitening within authors. What the first way gives is still calculated ("settings chosen one by one"). The rules below were not
+changed.
 
 COLLECTIONS and their division are those of the comparisons with trained classifiers (src/competing_exemplars_trained_v3.py and part 1 of
 src/competing_exemplars_public.py). Lyrics, news, ci, Song shi poems (songshi), poems: four folds are known, the fifth is attributed,
@@ -29,7 +37,8 @@ settings are chosen on two of the ten posts to attribute, which are not in the r
 READING RULES, fixed before the run. Whatever comes out is reported.
  G1 For the joined score, for the mean over texts and again for the mean over authors with the settings chosen for it: with the interval of
     the MRR of the competition minus that of whitening within authors, the competition is "better" if the interval is above zero, "as good"
-    if it stays above -0.01, "worse" if it is below zero, "open" otherwise. Read for the crowd as it is and for the even crowd.
+    if it stays above -0.01, "worse" if it is below zero, "open" otherwise. Read for the crowd as it is and for the even crowd. An interval
+    between -0.01 and zero is therefore "as good"; the JSON names these cases.
  G2 What Jung et al. found for images, carried over to authors: whitening within authors leans more towards authors with many texts than the
     competition does. True for a collection of poems (ci, songshi, poems) if, among the wrong authors, those with a hundred texts or more
     come first more often, as a multiple of their share of the candidates, after whitening within authors than after the competition with the
@@ -48,6 +57,7 @@ added to the file that is there.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import sys
 import time
@@ -63,7 +73,7 @@ from competing_exemplars import even_weights, reciprocal_ranks, scores_of_the_kn
 from competing_exemplars_public import BANDS, EVEN, SPACES, describe, figures, tasks_of  # noqa: E402
 from competing_exemplars_trained_together_v3 import LOW, searched  # noqa: E402
 from competing_exemplars_trained_v3 import AIMS, MARGIN, by_aim, choose  # noqa: E402
-from competing_exemplars_v3 import compare, cosines, load_spaces, wrong_authors_by_size  # noqa: E402
+from competing_exemplars_v3 import compare, cosines_in_portions, load_spaces, wrong_authors_by_size  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from public_corpora import collection  # noqa: E402
 
@@ -73,10 +83,12 @@ for _stream in (sys.stdout, sys.stderr):
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_within_authors.json"
 OURS, WITHIN, JOINED = "competition", "whitening within authors", "joined"
+ONE_BY_ONE = WITHIN + ", settings chosen one by one"
 LADDER, FIRST = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0), (1.0, 3.0, 10.0)
 COUNTS = ("every text", "every author")
 COLLECTIONS, POEMS = ("lyrics", "news", "forum", "ci", "songshi", "poems"), ("ci", "songshi", "poems")
 MEAN_OVER = {"songs": "texts", "artists": "authors"}
+BOTH = "both"                                                               # one setting for both means: their sum is the largest
 
 
 # ------------------------------------------------------------------ the rival
@@ -96,7 +108,7 @@ def within_scores(K, known, labels, groups, weights, L, queries, lam, count):
     k, new = np.asarray(K[np.ix_(known, known)], dtype=np.float64), np.asarray(K[np.ix_(queries, known)], dtype=np.float64)
 
     def differences(A):                                                     # A B'
-        M = (A @ G)[:, y]
+        M = np.take(A @ G, y, axis=1)                                       # rows stay rows in the memory, as in A
         np.subtract(A, M, out=M)
         M *= root
         return M
@@ -138,54 +150,126 @@ def within_scores(K, known, labels, groups, weights, L, queries, lam, count):
     return out
 
 
+# ------------------------------------------------------------------ its settings
+def best_of(figures_of):
+    """figures_of: {setting or combination: {"songs": MRR over texts, "artists": mean MRR over authors}}, in the order in which they were tried."""
+    return {aim: max(figures_of, key=lambda o: figures_of[o][aim]) for aim in AIMS} | {BOTH: max(figures_of, key=lambda o: sum(figures_of[o][aim] for aim in AIMS))}
+
+
+class Search:
+    """The settings of the rival for one task, tried on its development texts: for every description alone, and for the three together.
+
+    queries: the texts to attribute; (at, known): the places in `queries` and the known texts of the round that holds the development texts;
+    develop: marks them in `queries`."""
+
+    def __init__(self, d, queries, at, known, develop, tell=lambda what: None):
+        self.d, self.queries, self.known, self.tests, self.tell = d, queries[at], known, develop[at], tell
+        self.truth, self.scores, self.together_ = d["labels"][self.queries][self.tests], {}, {}
+
+    def with_ridge(self, K, s, lam):
+        """Tries the four settings of one description that have this ridge."""
+        d, found = self.d, {}
+        for count in COUNTS:
+            for first, x in within_scores(K, self.known, d["labels"], d["groups"], d["weights"], d["label_count"], self.queries, lam, count).items():
+                self.scores.setdefault(s, {})[lam, count, first] = x.astype(np.float32)
+                found[lam, count, first] = by_aim(reciprocal_ranks(x[self.tests], self.truth), self.truth, d["label_count"])
+        self.tell(f"{s}: ridge {lam:g}, {max(v['songs'] for v in found.values())} over texts, {max(v['artists'] for v in found.values())} over authors")
+        return found
+
+    def alone(self, K, s):
+        """{setting: figures} of one description, in the order in which they were tried."""
+        return searched(lambda lam: self.with_ridge(K, s, lam), LADDER, FIRST)
+
+    def together(self, get):
+        """{aim: {description: setting}}. get(description) -> cosines, for the ridges that have to be tried in addition."""
+        while True:
+            Z = {s: {o: zscore_rows(x[self.tests].astype(np.float64)).astype(np.float32) for o, x in found.items()} for s, found in self.scores.items()}
+            for some in itertools.product(*Z.values()):
+                if some not in self.together_:
+                    self.together_[some] = by_aim(reciprocal_ranks(sum(z[o] for z, o in zip(Z.values(), some)), self.truth), self.truth, self.d["label_count"])
+            best, more = {aim: dict(zip(Z, some)) for aim, some in best_of(self.together_).items()}, {}
+            for s, tried in self.scores.items():
+                low, high = (LADDER.index(f(o[0] for o in tried)) for f in (min, max))
+                for at, step in ((low, -1), (high, 1)):
+                    if any(x[s][0] == LADDER[at] for x in best.values()) and 0 <= at + step < len(LADDER):
+                        more.setdefault(s, []).append(LADDER[at + step])
+            self.tell(f"together: {len(self.together_)} combinations tried" + "".join(f"; {s} also with ridge {', '.join(f'{x:g}' for x in xs)}" for s, xs in more.items()))
+            if not more:
+                return best
+            for s, ridges in more.items():
+                K = get(s)
+                for lam in ridges:
+                    self.with_ridge(K, s, lam)
+
+    def notes(self, best):
+        """What the JSON says about the choice; best: what together() has returned."""
+        def mrr(x):
+            return self.together_[tuple(x.values())]
+        return {aim: {s: str(o) for s, o in x.items()} for aim, x in best.items()} | {
+            "development_mrr": {aim: mrr(x) for aim, x in best.items()}, "combinations_tried": len(self.together_),
+            "ridges_tried": {s: sorted({o[0] for o in tried}) for s, tried in self.scores.items()},
+            "first_or_last_of_the_ladder": {aim: [s for s, o in x.items() if o[0] in (LADDER[0], LADDER[-1])] for aim, x in best.items()}}
+
+
 # ------------------------------------------------------------------ the collections
 def one_collection(get, d, clock, name):
     """Task -> block for the JSON. get(description) -> cosines."""
     labels, groups, weights, L, sizes = d["labels"], d["groups"], d["weights"], d["label_count"], np.bincount(d["labels"], minlength=d["label_count"])
-    tasks, scores, notes, out = tasks_of(d), {}, {}, {}
+    tasks, scores, notes, best, out = tasks_of(d), {}, {}, {}, {}
+    rounds = {task: [(np.arange(len(queries)), np.flatnonzero(support))] if "use" in d else [
+        (np.flatnonzero(d["fold"] == k), np.flatnonzero(d["fold"] != k)) for k in range(5)] for task, (queries, support, _) in tasks.items()}
+    searches = {task: Search(d, queries, *rounds[task][0], develop, lambda what, task=task: clock(f"{name}{task}, {what}")) for task, (queries, _, develop) in tasks.items()}
+
+    def filled(task, rule):
+        x = np.zeros((len(tasks[task][0]), L), np.float32)
+        for at, known in rounds[task]:
+            x[at] = rule(known, tasks[task][0][at])
+        return x
     for s in SPACES:
-        K = get(s).astype(np.float32)
-        for task, (queries, support, develop) in tasks.items():
-            rounds = [(np.arange(len(queries)), np.flatnonzero(support))] if "use" in d else [
-                (np.flatnonzero(d["fold"] == k), np.flatnonzero(d["fold"] != k)) for k in range(5)]
-            here, truth = scores.setdefault(task, {aim: {} for aim in AIMS}), labels[queries]
-
-            def filled(rule, rest=None):
-                x = np.zeros((len(queries), L), np.float32)
-                for at, known in rounds:
-                    x[at] = rule(known, queries[at]) if rest is None or known is not rounds[0][1] else rest
-                return x
-            plain = filled(lambda known, q: scores_of_the_known(K, known, labels, groups, weights, L, q))
-            even = plain if all((even_weights(labels[known]) == 1).all() for _, known in rounds) else filled(
-                lambda known, q: scores_of_the_known(K, known, labels, groups, weights, L, q, even=True))
-            clock(f"{name}{task}, {s}: competition")
-
-            at, known = rounds[0]                                           # the development fold, or all there is
-            kept, tests = {}, develop[at]
-
-            def settings_of(lam):
-                found = {}
-                for count in COUNTS:
-                    for subtracted, x in within_scores(K, known, labels, groups, weights, L, queries[at], lam, count).items():
-                        kept[lam, count, subtracted] = x.astype(np.float32)
-                        found[lam, count, subtracted] = by_aim(reciprocal_ranks(x[tests], truth[at][tests]), truth[at][tests], L)
-                clock(f"{name}{task}, {s}: ridge {lam:g} {max(v['songs'] for v in found.values())}")
-                return found
-            best, note = choose(searched(settings_of, LADDER, FIRST))
-            notes.setdefault(task, {})[s] = note | {"first_or_last_of_the_ladder": {aim: best[aim][0] in (LADDER[0], LADDER[-1]) for aim in AIMS}}
-            made = {x: filled(lambda known, q, x=x: within_scores(K, known, labels, groups, weights, L, q, x[0], x[1])[x[2]], kept[x]) for x in set(best.values())}
+        K = get(s)
+        for task in tasks:
+            here = scores.setdefault(task, {aim: {} for aim in AIMS})
+            plain = filled(task, lambda known, q, K=K: scores_of_the_known(K, known, labels, groups, weights, L, q))
+            even = plain if all((even_weights(labels[known]) == 1).all() for _, known in rounds[task]) else filled(
+                task, lambda known, q, K=K: scores_of_the_known(K, known, labels, groups, weights, L, q, even=True))
             for aim in AIMS:
-                here[aim] |= {(s, OURS): plain, (s, EVEN): even, (s, WITHIN): made[best[aim]]}
-            clock(f"{name}{task}, {s}: {best}")
+                here[aim] |= {(s, OURS): plain, (s, EVEN): even}
+            clock(f"{name}{task}, {s}: competition")
+            best.setdefault(task, {})[s], note = choose(searches[task].alone(K, s))
+            notes.setdefault(task, {})[s] = note | {"first_or_last_of_the_ladder": {aim: best[task][s][aim][0] in (LADDER[0], LADDER[-1]) for aim in AIMS}}
+        del K
+    together = {task: search.together(get) for task, search in searches.items()}
+    parts = {task: {aim: {} for aim in AIMS} for task in tasks}              # the three descriptions with the settings chosen together
+    for s in SPACES:
+        K = get(s)
+        for task, (queries, _, _) in tasks.items():
+            alone, joint = best[task][s], {aim: together[task][aim][s] for aim in AIMS}
+            made = {o: np.zeros((len(queries), L), np.float32) for o in {*alone.values(), *joint.values()}}
+            (at, _), *others = rounds[task]
+            for o, x in made.items():                                       # the round with the development texts has been calculated
+                x[at] = searches[task].scores[s][o]
+            for at, known in others:
+                for lam, count in sorted({o[:2] for o in made}):
+                    got = within_scores(K, known, labels, groups, weights, L, queries[at], lam, count)
+                    for o, x in made.items():
+                        if o[:2] == (lam, count):
+                            x[at] = got[o[2]]
+            for aim in AIMS:
+                scores[task][aim][s, WITHIN], parts[task][aim][s] = made[alone[aim]], made[joint[aim]]
+            clock(f"{name}{task}, {s}: whitening within authors, alone {alone}, together {joint}")
         del K
     for task, (queries, support, develop) in tasks.items():
         test, truth, table, verdict = ~develop, labels[queries], {}, {}
         for aim, low in LOW.items():
             x = scores[task][aim]
-            x |= {(JOINED, r): sum(zscore_rows(x[s, r].astype(np.float64)) for s in SPACES) for r in (OURS, EVEN, WITHIN)}
+            x |= {(JOINED, r): sum(zscore_rows(x[s, r].astype(np.float64)) for s in SPACES) for r in (OURS, EVEN)}
+            x |= {(JOINED, WITHIN): sum(zscore_rows(v.astype(np.float64)) for v in parts[task][aim].values()),
+                  (JOINED, ONE_BY_ONE): sum(zscore_rows(x[s, WITHIN].astype(np.float64)) for s in SPACES)}
             rr = {f"{s}/{r}": reciprocal_ranks(v, truth) for (s, r), v in x.items()}
-            rows = compare(rr, [(f"{s}/{r}", f"{s}/{WITHIN}") for s in (*SPACES, JOINED) for r in (OURS, EVEN)], groups[queries], test, truth, L)
-            verdict |= {f"{r}, mean over {MEAN_OVER[aim]}": reading(next(row for row in rows if row["system"] == f"{JOINED}/{r}"), low) for r in (OURS, EVEN)}
+            rows = compare(rr, [(f"{s}/{r}", f"{s}/{WITHIN}") for s in (*SPACES, JOINED) for r in (OURS, EVEN)]
+                           + [(f"{JOINED}/{r}", f"{JOINED}/{ONE_BY_ONE}") for r in (OURS, EVEN, WITHIN)], groups[queries], test, truth, L)
+            verdict |= {f"{r}, mean over {MEAN_OVER[aim]}": reading(next(row for row in rows if (row["system"], row["minus"]) == (f"{JOINED}/{r}", f"{JOINED}/{WITHIN}")), low)
+                        for r in (OURS, EVEN)}
             bands = BANDS if name in POEMS else (("few", 1, 19),) if sizes.min() < 20 else ()
             table[f"settings chosen for the mean over {MEAN_OVER[aim]}"] = {
                 "systems": {k: figures(v[test], truth[test], L, sizes) for k, v in rr.items()}, "competition_minus": rows} | ({
@@ -195,7 +279,8 @@ def one_collection(get, d, clock, name):
                 table[f"settings chosen for the mean over {MEAN_OVER[aim]}"]["by_number_of_texts"] = {
                     band: {"authors": int(((sizes >= lo) & (sizes <= hi)).sum()), "attributed": int(m.sum())} | {k: round(float(v[m].mean()), 4) for k, v in rr.items()}
                     for band, lo, hi in BANDS for m in [test & (size >= lo) & (size <= hi)] if m.any()}
-        out[name + task] = {"attributed": int(test.sum()), "authors": int(L), "same_texts_known": table, "settings": notes[task], "G1": verdict} | (
+        out[name + task] = {"attributed": int(test.sum()), "authors": int(L), "same_texts_known": table, "settings": notes[task],
+                            "settings_chosen_together": searches[task].notes(together[task]), "G1": verdict} | (
             {"G2": leans(table["settings chosen for the mean over texts"]["wrong_authors_by_number_of_texts"])} if name in POEMS else {})
         clock(f"{name}{task}: {json.dumps(verdict)}")
     return out
@@ -252,11 +337,19 @@ def main() -> int:
     def clock(what):
         print(f"  {time.time() - started:6.0f}s  {what}", flush=True)
 
+    def below_zero():
+        """What the rule calls "as good" although the whole interval lies between -0.01 and zero."""
+        return {k: [f"{r}, mean over {over}" for over, low in ((MEAN_OVER[a], low) for a, low in LOW.items()) for r in (OURS, EVEN)
+                    for row in b["same_texts_known"][f"settings chosen for the mean over {over}"]["competition_minus"]
+                    if (row["system"], row["minus"]) == (f"{JOINED}/{r}", f"{JOINED}/{WITHIN}") and reading(row, low) == "as good" and row[low][1] < 0] for k, b in blocks.items()}
+
     def write():
         payload = {"arm": "competing exemplars against whitening within authors",
                    "status": "asked after a paper found on 31 December 2026, when all other results had been read; rules published before the run",
+                   "changed_on_1_january_2027": "after the first results had been read: the settings of the joined score are chosen together; the earlier way stands beside it",
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "margin": MARGIN, "collections": blocks, "same_as_elsewhere": same_as_elsewhere(blocks, earlier),
                    "verdict": {"G1": {k: b["G1"] for k, b in blocks.items()},
+                               "G1_called_as_good_although_the_interval_lies_below_zero": below_zero(),
                                "G2": {k: {s: v["more_than_the_competition"] for s, v in b["G2"].items()} for k, b in blocks.items() if "G2" in b}},
                    "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.",
                    "minutes": round((time.time() - started) / 60, 2)}
@@ -266,11 +359,11 @@ def main() -> int:
     for name in args.only:
         if name == "lyrics":
             d, Ks, _ = load_spaces(args.private_root.resolve())
-            got = one_collection(Ks.pop, d, clock, name)
+            got = one_collection(lambda s: Ks[s].astype(np.float32), d, clock, name)
         else:
             c = collection(root, name)
             X = describe(root, name, c["texts"])
-            got = one_collection(lambda s: cosines(X[s]), c, clock, name)
+            got = one_collection(lambda s: cosines_in_portions(X[s]), c, clock, name)
         blocks |= got
         for k, b in got.items():
             print(f"\n{k}: {b['attributed']:,} texts")

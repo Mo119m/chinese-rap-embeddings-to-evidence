@@ -57,14 +57,21 @@ class CureTests(unittest.TestCase):
 
     def test_the_choice_of_settings(self):
         tried = {"a": {"songs": 0.5, "artists": 0.1}, "b": {"songs": 0.3, "artists": 0.4}, "c": {"songs": 0.42, "artists": 0.35}, "d": {"songs": 0.42, "artists": 0.35}}
-        self.assertEqual(study.chosen_from(tried), {"texts": "a", "authors": "b", "both": "c"})
+        self.assertEqual(study.best_of(tried), {"songs": "a", "artists": "b", "both": "c"})
 
     def test_the_search_is_that_of_the_earlier_program(self):
-        block = within.one_collection(lambda s: self.K, self.d, lambda what: None, "ci")["ci"]
-        tried = study.search(self.K, self.d, lambda what: None)
-        self.assertEqual({str(x): v for x, v in tried.items()}, block["settings"]["words"]["development_mrr"])
-        chosen = study.chosen_from(tried)
-        self.assertEqual((str(chosen["texts"]), str(chosen["authors"])), (block["settings"]["words"]["songs"], block["settings"]["words"]["artists"]))
+        made = {s: invented(width=40 + 5 * i)[0] for i, s in enumerate(study.SPACES)}
+        block = within.one_collection(lambda s: made[s] @ made[s].T, self.d, lambda what: None, "ci")["ci"]
+        alone, together, notes, about = study.settings_of_the_rival(lambda s: made[s] @ made[s].T, self.d, lambda what: None)
+        for s in study.SPACES:
+            self.assertEqual(notes[s]["development_mrr"], block["settings"][s]["development_mrr"])
+            self.assertEqual((notes[s]["texts"], notes[s]["authors"]), (block["settings"][s]["songs"], block["settings"][s]["artists"]))
+        for here, there in study.AIM.items():
+            self.assertEqual({s: str(o) for s, o in together[there].items()}, block["settings_chosen_together"][here])
+            self.assertEqual(about["development_mrr"][there], block["settings_chosen_together"]["development_mrr"][here])
+        again = study.settings_of_the_rival(None, self.d, None, block)                     # read from the published block instead
+        self.assertEqual(again[:2], (alone, together))
+        self.assertEqual(again[3], about)
 
 
 class ExperimentTests(unittest.TestCase):
@@ -94,7 +101,7 @@ class ExperimentTests(unittest.TestCase):
         self.assertAlmostEqual(b["systems"]["words/" + study.RIVAL["both"]]["mrr"], rr[d["fold"] > 0].mean(), places=4)
 
     def test_published_settings_and_figures_are_met_again(self):
-        again = study.study(self.get, self.d, lambda what: None, "ci", self.earlier["ci"]["settings"])
+        again = study.study(self.get, self.d, lambda what: None, "ci", self.earlier["ci"])
         self.assertEqual(again["systems"], self.block["systems"])
         self.assertNotIn("development_mrr", again["settings_of_the_rival"]["words"])
         poems = {"ci": poets.study(self.get, self.d, lambda what: None, "ci")}
@@ -107,10 +114,10 @@ class ExperimentTests(unittest.TestCase):
         settings = {s: dict(x) for s, x in self.earlier["ci"]["settings"].items()}
         settings["words"]["songs"] = "(300.0, 'every text', False)"
         with self.assertRaises(SystemExit):
-            study.study(self.get, self.d, lambda what: None, "ci", settings)
+            study.study(self.get, self.d, lambda what: None, "ci", self.earlier["ci"] | {"settings": settings})
 
     def test_nothing_about_the_lyrics_by_number_of_songs(self):
-        b = study.study(self.get, self.d, lambda what: None, "lyrics", self.earlier["ci"]["settings"])
+        b = study.study(self.get, self.d, lambda what: None, "lyrics", self.earlier["ci"])
         self.assertFalse({"by_number_of_texts", "wrong_authors_by_number_of_texts"} & set(b))
 
 
@@ -131,8 +138,8 @@ class ReadingTests(unittest.TestCase):
         for n in study.READ_BEFORE:
             settings = there[n]["settings"]
             for s in study.SPACES:
-                chosen = study.chosen_from({study.ast.literal_eval(x): v for x, v in settings[s]["development_mrr"].items()})
-                self.assertEqual((str(chosen["texts"]), str(chosen["authors"])), (settings[s]["songs"], settings[s]["artists"]))
+                chosen = study.best_of({study.ast.literal_eval(x): v for x, v in settings[s]["development_mrr"].items()})
+                self.assertEqual((str(chosen["songs"]), str(chosen["artists"])), (settings[s]["songs"], settings[s]["artists"]))
             tables = there[n]["same_texts_known"]
             b = {"systems": {f"{s}/{study.RIVAL[aim]}": tables[f"settings chosen for the mean over {aim}"]["systems"][f"{s}/{within.WITHIN}"] for s in study.EVERYTHING for aim in ("texts", "authors")}}
             self.assertEqual(study.same_as_elsewhere({n: b}, there, {}), {n: 0.0})

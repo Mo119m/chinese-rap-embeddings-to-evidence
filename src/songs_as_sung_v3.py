@@ -11,6 +11,10 @@ applied once more to the cleaned text:
   * near-copies that show only on the cleaned text (runs of three characters, Jaccard similarity 0.80 or more) join
     their groups; a joined group belongs to the lowest of its folds, so no song used for development is ever tested;
   * a song weighs 1/k when k songs of its leakage group are credited to the same artist.
+
+September's groups were formed on texts that could still end with the title of another song (src/lyrics_as_sung_v3.py). Where two
+songs are in one group for this reason only, they stay there: they share a fold, do not speak for each other, and share their weight if they are
+by one artist, for every method alike.
 """
 
 from __future__ import annotations
@@ -43,11 +47,21 @@ def cleaned_rows(private_root: Path, rows, generous: bool = False):
         stored = json.loads(f.read_text(encoding="utf-8"))
         if stored["key"] == key:
             return stored["texts"], stored["count"]
-    texts, count = text.cleaned(rows, generous)
+    texts, count = text.cleaned(rows, generous, text.next_titles(private_root))
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_bytes(json.dumps({"warning": "private; copyrighted lyric text. Never commit or publish.", "key": key, "texts": texts, "count": count},
                              ensure_ascii=False).encode("utf-8"))
     return texts, count
+
+
+def lines_of_songs(private_root: Path, rows, songs, titles: bool = True) -> list[list[str]]:
+    """The lines kept of every listed song, in the order of the page. `rows` is the whole corpus. titles=False: as they were
+    before titles and headers were looked for."""
+    kept, out = text.cleaned_lines(rows, False, text.next_titles(private_root), titles)[0], [[] for _ in songs]
+    index = {s: i for i, s in enumerate(songs)}
+    for r, lines in sorted(((r, x) for r, x in zip(rows, kept) if r["song_id"] in index), key=lambda pair: int(pair[0]["source_order"])):
+        out[index[r["song_id"]]] += lines
+    return out
 
 
 def stanzas(private_root: Path, rows, songs, version: str = "main") -> list[str]:

@@ -68,7 +68,14 @@ READING RULES, fixed before the run.
 
 Part 6 was run again on 1 January 2027. In the first run the limit of the even crowd had counted the song in question for its artist,
 which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the other songs are counted, and
-the song in question takes part with the weight one (scores_with_an_even_crowd in src/competing_exemplars.py). Nothing else changed.
+the song in question takes part with the weight one (scores_with_an_even_crowd in src/competing_exemplars.py). On the same day all
+parts were run once more with the newly cleaned lyrics (src/lyrics_as_sung_v3.py).
+
+THE NOISE CORRECTION IN PARTS 4 AND 5 takes at most 0, 0.1, 0.25, 0.5, 0.75 or 0.9 of the squared length off. Since 1 January 2027 this
+share is chosen where it is used: on the songs of fold 0 whose artist is known from 1, 2, 3, 5, 10 or 20 songs while all others are known
+from all. Until then it had been chosen with all songs known. Half of the length is best there for words and characters, but of an average of
+five songs almost three quarters are noise, so the rule had hardly corrected the artists of whom few songs are known, for whom it is made.
+This was noticed when the programs were read again, after all results. One share serves the whole curve, the point with all songs known too.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_size_v3.py --private-root <root>
     (--part 5 or --part 6 runs this part alone and adds it to the file of the others)
@@ -94,10 +101,10 @@ from competing_exemplars import (  # noqa: E402
     HiddenTexts, author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, even_weights, members_of, reciprocal_ranks,
     scores_with_an_even_crowd, zscore_rows)
 from competing_exemplars_v3 import (  # noqa: E402
-    DEVELOPMENT_FOLD, LAMBDA, REPLICATES, SPACES, above, artist_means, compare, load_spaces, wrong_authors_by_size)
+    DEVELOPMENT_FOLD, LAMBDA, SPACES, above, artist_means, compare, ends, intervals, load_spaces, wrong_authors_by_size)
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import FOLDS, SEED  # noqa: E402
-from text_baselines_v3 import noise_corrected, own_part_of_a_song  # noqa: E402
+from text_baselines_v3 import TAKEN_OFF, noise_corrected, own_part_of_a_song  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -109,7 +116,6 @@ CHECKED = 12
 CURVE = (1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 60)
 OTHER_PAIRS = 1_500_000
 KNOWN, DRAWS = (1, 2, 3, 5, 10, 20), 2
-TAKEN_OFF = (0.25, 0.5, 0.75, 0.9)
 SYSTEMS = ("cosine", "noise-corrected average", "competition")
 MARGIN, NO_FAVOUR = 0.01, (0.45, 0.55)
 CROWDS = ("as it is", "even")
@@ -206,23 +212,44 @@ def even_crowd(d, K, law):
 
 # ------------------------------------------------------------------ parts 4 and 5: one artist cut to k songs
 class Cutting:
-    """Scores of a song when one artist, right or wrong, is known from chosen songs only and the artist's other songs are hidden."""
+    """Scores of a song when one artist, right or wrong, is known from chosen songs only and the artist's other songs are hidden.
 
-    def __init__(self, d, K):
+    few_known: the share of the noise correction is chosen where the right artist is cut; otherwise with all songs known."""
+
+    def __init__(self, d, K, few_known=False):
         self.li, self.gi, w, L = d["labels"], d["groups"], d["weights"], d["label_count"]
         self.K, develop = K, np.flatnonzero(d["fold"] == DEVELOPMENT_FOLD)
-        self.whole, self.own_part, self.share, self.hiding = {}, {}, {}, {}
+        self.whole, self.own_part, self.share, self.hiding, self.tried = {}, {}, {}, {}, {}
         for name in SPACES:
             sums = author_sums(K[name], self.li, self.gi, w, L)
             own = self.own_part[name] = own_part_of_a_song(K[name], self.li, self.gi, develop)
-            self.share[name] = max(TAKEN_OFF, key=lambda t: reciprocal_ranks(noise_corrected(*sums, own, t)[develop], self.li[develop]).mean())
+            whole = {t: noise_corrected(*sums, own, t) for t in TAKEN_OFF}
+            self.tried[name] = self.artist_cut(name, whole, develop) if few_known else {
+                t: float(reciprocal_ranks(x[develop], self.li[develop]).mean()) for t, x in whole.items()}
+            self.share[name] = max(TAKEN_OFF, key=self.tried[name].get)
             self.whole[name, "cosine"] = author_scores(K[name], self.li, self.gi, w, L)
-            self.whole[name, "noise-corrected average"] = noise_corrected(*sums, own, self.share[name])
+            self.whole[name, "noise-corrected average"] = whole[self.share[name]]
             M = crowd_inverse(K[name], LAMBDA)
             self.whole[name, "competition"] = author_scores(compete(K[name], LAMBDA, M), self.li, self.gi, w, L)
             self.hiding[name] = HiddenTexts(M, LAMBDA, self.li, self.gi, w, L)
         for x in SYSTEMS:
             self.whole["joined", x] = sum(zscore_rows(self.whole[s, x]) for s in SPACES)
+
+    def artist_cut(self, name, whole, develop):
+        """Share of the noise correction -> MRR of the songs of fold 0 whose artist is known from k songs, for all k of part 4, and all other artists from all."""
+        rng, found = np.random.default_rng(SEED), {t: [] for t in whole}
+        for q in develop:
+            me = self.li[[q]]
+            order = self.one_of_every_group(np.flatnonzero((self.li == me) & (self.gi != self.gi[q])), rng)
+            if len(order) < max(KNOWN):
+                continue
+            for known in (order[:k] for k in KNOWN):
+                credit, square = self.K[name][q, known].sum()[None], self.K[name][np.ix_(known, known)].sum()[None]
+                for t, scores in whole.items():
+                    row = scores[[q]].copy()
+                    row[0, me] = noise_corrected(credit, square, np.asarray([float(len(known))]), self.own_part[name], t)
+                    found[t].append(reciprocal_ranks(row, me)[0])
+        return {t: float(np.mean(x)) for t, x in found.items()}
 
     def one_of_every_group(self, songs, rng):
         """The songs in random order, one of every leakage group."""
@@ -280,7 +307,6 @@ def wrong_artists(d, cut, started):
             print(f"   wrong artists: {number + 1:,} of {len(queries):,} songs, {time.time() - started:.0f}s", flush=True)
     curves, fair, on_top = {}, {}, {}
     random_order = float(np.mean(1.0 / np.arange(1, L)))                    # the MRR of one of L - 1 wrong artists in a random order
-    boot = np.random.default_rng(SEED)
     for s in (*SPACES, "joined"):
         curves[s], fair[s], on_top[s] = {}, {}, {}
         for x in SYSTEMS:
@@ -288,10 +314,9 @@ def wrong_artists(d, cut, started):
             for k in (*KNOWN, "all"):
                 per_artist = np.stack([artist_means(got[s, x, k][:, i], who, L) for i in (0, 1)], 1)
                 per_artist = per_artist[np.isfinite(per_artist[:, 0])]
-                mean = per_artist.mean(0)
-                lo, hi = np.percentile(per_artist[boot.integers(0, len(per_artist), (REPLICATES, len(per_artist)))].mean(1), [2.5, 97.5], axis=0)
-                curves[s][x][str(k)] = {"ahead_of": round(float(mean[0]), 4), "ci95": [round(float(lo[0]), 4), round(float(hi[0]), 4)],
-                                        "mrr_among_the_wrong": round(float(mean[1]), 4), "mrr_ci95": [round(float(lo[1]), 4), round(float(hi[1]), 4)]}
+                mean, lo, hi = intervals(per_artist)
+                curves[s][x][str(k)] = {"ahead_of": round(float(mean[0]), 4), "ci95": ends(lo[0], hi[0]),
+                                        "mrr_among_the_wrong": round(float(mean[1]), 4), "mrr_ci95": ends(lo[1], hi[1])}
             five = curves[s][x]["5"]
             fair[s][x] = NO_FAVOUR[0] < five["ci95"][0] and five["ci95"][1] < NO_FAVOUR[1]
             on_top[s][x] = five["mrr_ci95"][0] > random_order
@@ -316,7 +341,7 @@ def main() -> int:
             raise SystemExit(f"{args.out.name} belongs to another corpus")
         if args.part == "5":
             (payload["wrong_artists"], payload["verdict"]["Z4_no_favour_at_5_known_songs"],
-             payload["verdict"]["Z5_on_top_without_reason_at_5_known_songs"]) = wrong_artists(d, Cutting(d, K), started)
+             payload["verdict"]["Z5_on_top_without_reason_at_5_known_songs"]) = wrong_artists(d, Cutting(d, K, few_known=True), started)
         else:
             payload["even_crowd"], payload["verdict"]["Z6_even_crowd_costs_the_lyrics_nothing"] = even_crowd(d, K, payload["size_account"])
         payload[f"minutes_part_{args.part}"] = round((time.time() - started) / 60, 2)
@@ -439,7 +464,7 @@ def main() -> int:
     # ---------------------------------------------------------------- part 4
     distinct = np.asarray([len(np.unique(gi[li == l])) for l in range(L)])
     queries = np.flatnonzero(tested & (distinct[li] >= max(KNOWN) + 1))
-    cut = Cutting(d, K)
+    cut = Cutting(d, K, few_known=True)
     got = {f"{s}/{x}/{k}": np.full(n, np.nan) for s in (*SPACES, "joined") for x in SYSTEMS for k in (*KNOWN, "all")}
     for (s, x), scores in cut.whole.items():
         got[f"{s}/{x}/all"] = reciprocal_ranks(scores, li)
@@ -477,7 +502,8 @@ def main() -> int:
                "classifier_identity": identity, "adding_credits": adding,
                "similarities_with_two_songs_of_a_wrong_artist_move_together": moves, "summed_votes_have_to_be_shrunk_to": shrink,
                "known_songs": {"songs_attributed": int(len(queries)), "artists": int((distinct >= max(KNOWN) + 1).sum()), "candidates": L, "draws": DRAWS,
-                               "noise_correction_takes_off_at_most": cut.share, "curves": curves},
+                               "noise_correction_takes_off_at_most": cut.share, "curves": curves,
+                               "development_mrr_of_every_share_where_the_artist_is_cut": {s: {str(t): round(x, 4) for t, x in tried.items()} for s, tried in cut.tried.items()}},
                "wrong_artists": wrong, "even_crowd": even, "first_run": first_run, "margin": MARGIN,
                "verdict": {"Z1_fair_share_beats_the_sum_for_small_catalogues": z1, "Z2_votes_add_up_only_after_the_competition": z2,
                            "Z3_helps_with_few_known_songs": helps, "Z4_no_favour_at_5_known_songs": fair,

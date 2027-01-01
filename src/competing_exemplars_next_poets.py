@@ -11,7 +11,7 @@ and for the joined score. After these collections had been read, two remedies ca
   the average first     the average of the known texts, in which every text counts as much as in the crowd, is subtracted from all
                         texts before they compete, as whitening usually does (src/competing_exemplars_average_first.py; 1 January 2027).
                         With the crowd as it is this costs the poets with many poems a good deal. With an even crowd it costs little
-                        over poems, and the poets with few poems get most of what the limit took back
+                        over poems, and the poets with few poems get a part of what the limit took back
 
 The account says why the second may help. What all texts have in common lifts a wrong author's score the more, the more texts the author
 has. The ridge holds it down but leaves a rest, and the less the crowd weighs, the larger the rest; an even crowd weighs less.
@@ -47,12 +47,16 @@ texts are known and an even crowd counted the text in question for its author (r
   the average first     With four folds known, where nothing can know the author, the way of N2 gains 0.012, 0.011 and 0.017 over poets
                         against the plain even crowd in poems, ci and songshi (joined score; src/competing_exemplars_two_cures.py), not 0.022,
                         0.021 and 0.030, and the poets with few poems get a third to a half of what the limit took back, not most of it
-  the power             Its good results in an even crowd rested on that knowledge (see src/competing_exemplars_simple_rules.py). Its exponents
+  the power             Its results in an even crowd rested on that knowledge (see src/competing_exemplars_simple_rules.py). Its exponents
                         were found on the lyrics with the text in question in the crowd; so here, too, each text in question stands in the
-                        crowd by itself, with the weight one, whoever wrote it. Before, the program treated it as a stranger to the patterns
-Without that knowledge an even crowd no longer suits the power: it does better with the crowd as it is, where no result rested on it. So N7
-is read against the power with either crowd. Apart from that the rules N1 to N7 stay as they are. What we expect now: N2 holds for words and
-meaning and may fail for characters and the joined score; N7 better over poems against the power in an even crowd, as good against the other.
+                        crowd by itself, whoever wrote it. Before, the program treated it as a stranger to the patterns. Its weight is the
+                        mean weight of the known texts. We had first planned the weight one, like that of a text in an even crowd of the
+                        main programs; but a small power credits texts of equal weight above all, and in an even crowd the known texts
+                        weigh far less than one unless their author has few. A language model that read the programs independently showed on invented
+                        texts how much this would have held the power back
+So N7 is read against the power with either crowd. Apart from that the rules N1 to N7 stay as they are. What we expect now: N2 holds for words
+and meaning and may fail for characters and the joined score. N7: against the power with the crowd as it is as good or better over poems and
+better over poets; against the power in an even crowd we expect nothing, no fair result of it having been seen on any collection.
 
     python src/competing_exemplars_public.py --root <root> --stage embed --only songshi_next          vectors of BGE-M3 (GPU)
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_next_poets.py --private-root <root> --root <public root>
@@ -128,12 +132,13 @@ def four_folds_known(K, labels, groups, weights, L, fold, r, tell=lambda what: N
 
 def power_of_the_patterns(K, X, labels, groups, weights, L, fold, exponent, crowd=EVEN, tell=lambda what: None):
     """The strengths of the patterns of a crowd to the power `exponent`, as in src/competing_exemplars_simple_rules.py: each text in question
-    stands in the crowd by itself, with the weight one. X: the vectors, used instead of the similarities where they have fewer columns than
-    there are known texts."""
+    stands in the crowd by itself, with the mean weight of the known texts. X: the vectors, used instead of the similarities where they have
+    fewer columns than there are known texts."""
     out = np.zeros((len(labels), L), np.float32)
     for k in FOLDS:
         at, known = np.flatnonzero(fold == k), np.flatnonzero(fold != k)
-        root = np.sqrt(counts(CROWDS[crowd], labels[known]))
+        count = counts(CROWDS[crowd], labels[known])
+        root = np.sqrt(count)
         if X is not None and X.shape[1] < len(known):
             v, U = patterns_of(X=np.asarray(X, np.float64)[known] * root[:, None])
         else:
@@ -142,7 +147,8 @@ def power_of_the_patterns(K, X, labels, groups, weights, L, fold, exponent, crow
             A *= root[None, :]
             v, U = patterns_of(A)
             del A
-        out[at] = scores_of_strangers(v, U, strengths(FLAT, exponent, v), K[np.ix_(at, known)] * root, labels, groups, weights, L, at, known, exponent)
+        out[at] = scores_of_strangers(v, U, strengths(FLAT, exponent, v), K[np.ix_(at, known)] * root, labels, groups, weights, L, at, known, exponent,
+                                      weight=float(count.mean()))
         del v, U                                                            # before the patterns of the next fold are looked for
         tell(f"power, crowd {crowd}, fold {k}")
     return out
@@ -252,7 +258,7 @@ def main() -> int:
                               "rules": "N1 to N7, published before the new poets were scored"},
                    "design": {"known": "four folds, the fifth attributed; results from folds 1 to 4", PLAIN: "every text counts one", EVEN: "min(1, median / m)", SOFT: "1 / (1 + (m - 1) r)",
                               "average first": "the average of the known texts, counted as in the crowd, subtracted from every text before the rebuild",
-                              "power": {"exponents_of_the_lyrics": exponents, "the text in question": "stands in the crowd by itself, with the weight one"}},
+                              "power": {"exponents_of_the_lyrics": exponents, "the text in question": "stands in the crowd by itself, with the mean weight of the known texts"}},
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "about_the_new_collection": about, "margin": MARGIN, "collections": blocks,
                    "verdict": {n: reading(b) for n, b in blocks.items()}, "largest_difference_to_the_comparison_of_limits": same_as_elsewhere(blocks),
                    "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.", "minutes": round(before.get("minutes", 0.0) + (time.time() - started) / 60, 2)}

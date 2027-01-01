@@ -16,13 +16,24 @@ keeps working with the same people. Everything here is therefore built from lett
   end of a line ("x2"). A performer is a credited artist of the corpus, either half of a credit in two scripts
   ("甲乙 AB"), or a name found right after a heading ("Verse 1 X").
 
-  STAFF AND LABELS. A line that says what somebody did ("音频工程：X", "采样自 X") or who may use the song is dropped.
-  Many pages also open or close with bare names of staff, studios and labels, or with the title. They are recognised by
-  where they stand: see staff_and_labels() and lyric_lines().
+  TITLES AND HEADERS. The source lists the songs of an artist one below the other, and where it was cut into songs, one
+  text in five kept the title of the next song as its last line. Such a title is dropped, with whatever stands below it.
+  So is the song's own title on top of the text, a title set off by marks from names ("Title - X", "Title (feat. X)"), a
+  row of names ("X / Y") and a note of a label with a year, where they open or close a text: see between_the_titles().
 
-The lists of names are made once, from the whole corpus, and are the same for every song; whose song a line stands in
-is never looked at. Names inside a line of lyrics stay, because they are sung. A few genuine short lines are lost with
-the names: a short phrase right after a heading, or alone at the edge of several songs, that hardly anybody else uses.
+  STAFF AND LABELS. A line that says what somebody did ("音频工程：X", "采样自 X") or who may use the song is dropped.
+  Many pages also open or close with bare names of staff, studios and labels. They are recognised by where they stand:
+  see staff_and_labels() and lyric_lines().
+
+The lists of names are made once, from the whole corpus, and are the same for every song, and so are the rules: who is
+credited with a song is never looked at. Names inside a line of lyrics stay, because they are sung. A few genuine short
+lines are lost with the names: a short phrase right after a heading, or alone at the edge of several songs, that hardly
+anybody else uses.
+
+CHANGED ON 1 JANUARY 2027, after all results had been read: the rules for titles and headers are new. Until then 471 of
+the 7,211 songs of the study still ended with the title of the next song, which is by the same artist, and two hundred
+began with their own. All results were calculated again; src/competing_exemplars_robustness_v3.py measures what these
+titles were worth (titles=False gives the text of before).
 
 VERSIONS   main           the text of the main analysis
            no credits     goes further than is right for the main analysis: every line with a production or credit word
@@ -36,6 +47,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import re
 import unicodedata
@@ -44,6 +56,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 TABLE = Path(__file__).resolve().parent / "traditional_to_simplified.json"
+SOURCE = Path("work") / "rap-lycis-II" / "lyrics_chunks_enriched.csv"          # private: the table from which the corpus was built
+SOURCE_SHA256 = "6896e533406137d8f6fcf382ce7902083da8ce2244a776e81b9611c7937c9262"
 HAN = "\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
 L_, R_ = r"(?<![a-z])", r"(?![a-z])"
 
@@ -85,10 +99,16 @@ IN_BRACKETS = re.compile(r"(?<![a-z0-9])[(\[【]([^()\[\]【】]{1,40})[)\]】]\
 TITLES = {"mc", "dj", "rapper", "aka", "ar", "by", "rap", "feat", "ft"}
 SPLIT = re.compile(r"[/&、,|+;:@()\[\]【】〖〗《》「」\"“”]+|\s[-–—]+\s|" + L_ + "(?:feat|ft|by)" + R_ + r"\.?")
 ROW_OF_NAMES = re.compile(rf"^\s*[{HAN}]{{2,4}}(?:\s+[{HAN}]{{2,4}}){{2,}}\s*$")
+IN_ANY_BRACKETS = re.compile(r"[(\[【《].*?[)\]】》]")
+DASH = re.compile(r"\s[-–—]\s")
+AROUND_A_TITLE = re.compile(r"[-–—_/|()\[\]【】《》「」&、]+|" + L_ + "(?:feat|ft|by|prod)" + R_ + r"\.?")
+IN_A_ROW = re.compile(r"[/&、|]+|" + L_ + "(?:feat|ft)" + R_ + r"\.?")
+_LABEL = "厂牌|合辑|专辑|唱片|传媒|" + L_ + "(?:records?|recordings|label|mixtape|album)" + R_
+OF_A_LABEL = re.compile(rf"(?:19|20)\d\d.*(?:{_LABEL})|(?:{_LABEL}).*(?:19|20)\d\d|[©℗]")
 APOSTROPHE = re.compile("(?<=[a-z])['’‘ʼʻ`′](?=[a-z])")
 SHORT_FORM = re.compile(r"(?<![a-z0-9])([a-z]+) (m|t|s|re|ve|ll|d)(?![a-z0-9])")
 EMOJI_SIGN = re.compile("[\ufe00-\ufe0f\u20d0-\u20ff]")
-NAME_LETTERS, NAME_HAN, ORDINARY, EDGE = 20, 6, 10, 20
+NAME_LETTERS, NAME_HAN, ORDINARY, EDGE, NEAR = 20, 6, 10, 20, 3
 VERSIONS = {"main": (False, False), "no credits": (True, False), "no names": (False, True), "stripped": (True, True)}
 
 _simplified = str.maketrans(json.loads(TABLE.read_text(encoding="utf-8"))["pairs"])
@@ -207,6 +227,62 @@ def one_line(line: str, names=frozenset(), generous: bool = False) -> str:
 def sung(text: str, names=frozenset(), generous: bool = False) -> str:
     """A text cleaned line by line, without the rule for staff and labels, which needs all songs."""
     return plain(" ".join(one_line(line, names, generous) for line in fold(text).split("\n")))
+
+
+# ------------------------------------------------------------------ titles and headers
+def titles_of(title: str) -> frozenset:
+    """How a title may stand above or below a text: whole, without what is in brackets, and without what follows a dash."""
+    whole = fold(title)
+    bare = IN_ANY_BRACKETS.sub(" ", whole)
+    return frozenset(filter(None, (letters(whole), letters(bare), letters(DASH.split(bare)[0]))))
+
+
+def next_titles(private_root: Path) -> dict:
+    """For every song of the source the titles of the two songs that stand below it there, whoever is credited with them."""
+    raw = (private_root / SOURCE).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != SOURCE_SHA256:
+        raise SystemExit("the source table is not the recorded one")
+    title = {}
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")):
+        title.setdefault(r["song_id"], titles_of(r["song_title"]))
+    order = list(title)
+    return {s: frozenset().union(*(title[o] for o in order[k + 1:k + 3])) for k, s in enumerate(order)}
+
+
+def is_title(line: str, titles, names) -> bool:
+    """One of the titles, alone or cut off by marks from parts that are names or as long as names."""
+    if letters(line) in titles:
+        return True
+    parts = [x for x in map(letters, AROUND_A_TITLE.split(line)) if x]
+    return any(x in titles for x in parts) and all(x in titles or x in names or as_long_as_a_name(x) for x in parts)
+
+
+def is_row_of_names(line: str, names) -> bool:
+    """Two or more parts as long as names with a slash or "feat" between them, a performer among them."""
+    parts = [x for x in map(letters, IN_A_ROW.split(line)) if x]
+    return len(parts) > 1 and any(x in names for x in parts) and all(x in names or as_long_as_a_name(x) for x in parts)
+
+
+def between_the_titles(lines, own, following, names) -> tuple[int, int]:
+    """The first line of a song that is kept and the first below it that is not.
+
+    Only the three lines at either end are looked at. At the end the title of a song that follows is dropped with all
+    that stands below it; on top the song's own title, once. Rows of names and notes of labels go at either end."""
+    first, end = 0, len(lines)
+    for i in range(max(0, end - NEAR), end):
+        if is_title(lines[i], following, names):
+            end = i
+            break
+    for _ in range(NEAR):
+        if end and (is_row_of_names(lines[end - 1], names) or OF_A_LABEL.search(lines[end - 1])):
+            end -= 1
+    titled = False
+    for _ in range(NEAR):
+        if first < end and not titled and is_title(lines[first], own, names):
+            first, titled = first + 1, True
+        elif first < end and (is_row_of_names(lines[first], names) or OF_A_LABEL.search(lines[first])):
+            first += 1
+    return first, end
 
 
 # ------------------------------------------------------------------ staff and labels
@@ -370,16 +446,29 @@ def copies(rows) -> dict:
 _done = {}
 
 
-def cleaned(rows, generous: bool = False) -> tuple[list[str], dict]:
-    """The text of every row, cleaned, and what was dropped. `rows` must be the whole corpus: staff and labels are found
-    by comparing songs."""
-    key = (digest(r["cleaned_text"] for r in rows), generous)
+def cleaned_lines(rows, generous: bool = False, following=None, titles: bool = True) -> tuple[list[list[str]], dict]:
+    """The lines kept of every row, and what was dropped. `rows` must be the whole corpus: staff and labels are found by
+    comparing songs. `following` comes from next_titles(). titles=False: titles and headers are not looked for."""
+    key = (digest(r["cleaned_text"] for r in rows), generous, following is not None, titles)
     if key not in _done:
         names = glued(performers(rows))
-        by_song = defaultdict(list)
+        by_song, own = defaultdict(list), {}
         for i, r in enumerate(rows):
             by_song[r["song_id"]].append((int(r["source_order"]), i))
-        songs, count, touched = {}, Counter(), set()
+            own.setdefault(r["song_id"], titles_of(r.get("song_title") or ""))
+        songs, count, touched, before_the_next = {}, Counter(), set(), set()
+
+        def without_titles(s, lines):
+            if not titles:
+                return lines
+            below = (following or {}).get(s, frozenset())
+            first, end = between_the_titles([x for _, x in lines], own[s], below, names)
+            if any(is_title(x, below, names) for _, x in lines[end:]):
+                before_the_next.add(s)
+            if first or end < len(lines):
+                count["lines_of_titles_and_headers"] += len(lines) - (end - first)
+                touched.add(s)
+            return lines[first:end]
         for s, members in by_song.items():
             songs[s] = []
             for _, i in sorted(members):
@@ -391,18 +480,28 @@ def cleaned(rows, generous: bool = False) -> tuple[list[str], dict]:
                     else:
                         count["lines_of_headings_performers_and_roles"] += 1
                         touched.add(s)
+            songs[s] = without_titles(s, songs[s])
         credits, signatures = staff_and_labels({s: [x for _, x in lines] for s, lines in songs.items()}, copies(rows), usual_words(rows))
         kept = [[] for _ in rows]
         for s, lines in songs.items():
-            for (i, line), keep in zip(lines, lyric_lines([x for _, x in lines], credits, signatures)):
+            sung_by_somebody = []
+            for pair, keep in zip(lines, lyric_lines([x for _, x in lines], credits, signatures)):
                 if keep:
-                    kept[i].append(line)
+                    sung_by_somebody.append(pair)
                 else:
                     count["lines_of_staff_labels_and_titles"] += 1
                     touched.add(s)
-        _done[key] = [plain(" ".join(x)) for x in kept], {**count, "songs_with_a_dropped_line": len(touched), "songs": len(songs),
-                                                          "names_of_performers": len(names), "names_of_staff_and_labels": len(credits)}
+            for i, line in without_titles(s, sung_by_somebody):           # once more: staff may have stood outside a title
+                kept[i].append(line)
+        _done[key] = kept, {**count, "songs_that_ended_with_the_title_of_the_next": len(before_the_next), "songs_with_a_dropped_line": len(touched),
+                            "songs": len(songs), "names_of_performers": len(names), "names_of_staff_and_labels": len(credits)}
     return _done[key]
+
+
+def cleaned(rows, generous: bool = False, following=None, titles: bool = True) -> tuple[list[str], dict]:
+    """The text of every row, cleaned, and what was dropped; see cleaned_lines()."""
+    lines, count = cleaned_lines(rows, generous, following, titles)
+    return [plain(" ".join(x)) for x in lines], count
 
 
 def stanzas_of(rows, songs):
@@ -416,7 +515,7 @@ def stanza_texts(private_root: Path, rows, songs, version: str = "main") -> list
     """The cleaned stanzas of the listed songs, in the order of stanzas_of(). `rows` is the whole corpus."""
     generous, nameless = VERSIONS[version]
     wanted = set(songs)
-    texts = [t for t, r in zip(cleaned(rows, generous)[0], rows) if r["song_id"] in wanted]
+    texts = [t for t, r in zip(cleaned(rows, generous, next_titles(private_root))[0], rows) if r["song_id"] in wanted]
     return without_names(texts, performers(rows) | set(catalogue(private_root))) if nameless else texts
 
 

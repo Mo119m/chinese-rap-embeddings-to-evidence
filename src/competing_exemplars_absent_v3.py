@@ -7,8 +7,8 @@ who is not. A rule that names its best candidate only if the evidence is strong 
 DESIGN. Every song of folds 1-4 is asked twice.
   * known: as in the main run, all artists are candidates and the artist's other songs speak for the artist;
   * unknown: all other songs of its artist are hidden. They speak for nobody and do not take part in the competition, so
-    that the collection holds nothing by this artist but the song itself. The other 225 artists are the candidates, and
-    whatever name is given is wrong.
+    that no score rests on anything by this artist but the song itself (the vocabulary and the weights for the rarity of a word still
+    come from all songs). The other 225 artists are the candidates, and whatever name is given is wrong.
 Evidence is either the score of the best candidate or its lead over the second one. For every rule and description that one
 is taken which tells the two cases apart better on the songs of fold 0 (area under the curve).
 
@@ -43,7 +43,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import zscore_rows  # noqa: E402
 from competing_exemplars_size_v3 import SYSTEMS, Cutting  # noqa: E402
-from competing_exemplars_v3 import DEVELOPMENT_FOLD, REPLICATES, SPACES, load_spaces  # noqa: E402
+from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, load_spaces  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import SEED  # noqa: E402
 
@@ -52,7 +52,7 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_absent.json"
-FALSE_ALARMS, READ_AT = (0.01, 0.05, 0.10), 0.10
+FALSE_ALARMS, READ_AT, RESAMPLES = (0.01, 0.05, 0.10), 0.10, 2000
 EVIDENCE = ("best score", "lead over the second")
 
 
@@ -134,7 +134,7 @@ def main() -> int:
     rng = np.random.default_rng(SEED)
     groups, artists = np.unique(gi[test], return_inverse=True)[1], np.unique(li[test], return_inverse=True)[1]
     per_artist = 1.0 / np.bincount(artists)[artists]
-    draws = {"songs": resamples(groups, REPLICATES, rng), "artists": resamples(artists, REPLICATES, rng) * per_artist}
+    draws = {"songs": resamples(groups, RESAMPLES, rng), "artists": resamples(artists, RESAMPLES, rng) * per_artist}
     point = {"songs": np.ones(len(test)), "artists": per_artist}
     names = ["area_under_curve", *(f"rightly_named_at_{100 * r:.0f}%_false_alarms" for r in FALSE_ALARMS)]
     read = names[1 + FALSE_ALARMS.index(READ_AT)]
@@ -165,7 +165,7 @@ def main() -> int:
 
     payload = {"arm": "competing exemplars, songs whose artist is not in the list",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
-               "design": {"test_songs": int(len(test)), "each_asked": "once with its artist known, once with all other songs of its artist hidden from everything",
+               "design": {"test_songs": int(len(test)), "each_asked": "once with its artist known, once with all other songs of its artist hidden from the scores and from the competition",
                           "evidence_chosen_on": "fold 0", "added": "2026-12-30, after the other analyses; rules fixed before the run"},
                "systems": result, "differences": differences, "verdict": verdict,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value or similarity.",
