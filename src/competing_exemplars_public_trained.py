@@ -8,11 +8,13 @@ whose scores are divided by the length of the weights, on the lyrics the stronge
 noticed on 31 December 2026, after the results of both programs had been read.
 
 WHAT. The trained classifiers of src/competing_exemplars_trained_together_v3.py with the same search, alone on every description,
-joined, and one for all descriptions, on poems, ci, Song shi poems, news and forum. The texts to attribute, the known texts and
-the development texts are those of the two programs. Poems, ci, Song shi poems and news: four folds are known, the fifth is
-attributed, settings are chosen on the first fold. Forum: ten known posts of everybody, on the topic of the posts to attribute
-or on another one; settings are chosen on two of the ten posts to attribute, which are not in the results. The competition knows
-the same texts, once with the crowd as it is and once with an even crowd. It has nothing to choose.
+joined, and one for all descriptions, on poems, ci, Song shi poems, news and forum. Only the ridge has more room, down to 0.001,
+because the plain ridge classifier of the two programs was often best with the smallest value tried, 0.03. The texts to
+attribute, the known texts and the development texts are those of the two programs. Poems, ci, Song shi poems and news: four
+folds are known, the fifth is attributed, settings are chosen on the first fold. Forum: ten known posts of everybody, on the
+topic of the posts to attribute or on another one; settings are chosen on two of the ten posts to attribute, which are not in
+the results. The competition knows the same texts, once with the crowd as it is and once with an even crowd. It has nothing to
+choose.
 
 READING RULES, fixed before the run; P4 of the first program with stronger rivals. For the mean over texts, and again for the
 mean over authors with the settings chosen for it: the rival is the best on the development texts of the four trained systems on
@@ -42,8 +44,8 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import even_weights, reciprocal_ranks, scores_of_the_known, zscore_rows  # noqa: E402
 from competing_exemplars_public import EVEN, SPACES, describe, figures, tasks_of  # noqa: E402
-from competing_exemplars_trained_together_v3 import ALL, JOINED, LOW, OURS, RIDGE, SVM, TOGETHER, Rivals, named  # noqa: E402
-from competing_exemplars_trained_v3 import MARGIN, by_aim  # noqa: E402
+from competing_exemplars_trained_together_v3 import ALL, JOINED, LOW, OURS, RIDGE, SETTINGS, SVM, TOGETHER, Rivals, named  # noqa: E402
+from competing_exemplars_trained_v3 import BALANCES, MARGIN, RIDGES, by_aim  # noqa: E402
 from competing_exemplars_v3 import compare  # noqa: E402
 from lyrics_as_sung_v3 import digest  # noqa: E402
 from public_corpora import collection  # noqa: E402
@@ -56,6 +58,7 @@ for _stream in (sys.stdout, sys.stderr):
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_public_trained.json"
 COLLECTIONS = ("poems", "ci", "songshi", "news", "forum")
 MEAN_OVER = {"songs": "texts", "artists": "authors"}
+TRIED = {SVM: SETTINGS[SVM], RIDGE: [(lam, balance) for balance in BALANCES for lam in (0.001, 0.003, 0.01, *RIDGES)]}
 
 
 def on_the_disk(X, file, rows=2000):
@@ -100,7 +103,7 @@ def one_collection(root, name, folder, clock):
         rounds = [(np.arange(len(queries)), np.flatnonzero(support))] if "use" in c else [
             (np.flatnonzero(c["fold"] == k), np.flatnonzero(c["fold"] != k)) for k in range(5)]
         rivals = Rivals(K, labels, c["weights"], L, queries, rounds, develop[rounds[0][0]], folder, f"{name}_{digest(c['texts'])[:8]}",
-                        lambda what: clock(f"{name}{task}: {what}"))
+                        lambda what: clock(f"{name}{task}: {what}"), TRIED)
         scores = {}
         for system, even in ((OURS, False), (EVEN, True)):
             scores[system] = {s: ours(rivals, c, s, even) for s in SPACES}

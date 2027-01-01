@@ -160,9 +160,9 @@ class Rivals:
 
     K: description -> similarities of all texts. `queries`: the texts to attribute. rounds: [(places in `queries`, known texts)]. The
     development texts are in the first round; `develop` marks them among its places. `name` stands for the texts and their features; the kept
-    fits are found by it and by who wrote what and who is known when."""
+    fits are found by it and by who wrote what and who is known when. settings: what is tried, SETTINGS unless told otherwise."""
 
-    def __init__(self, K, labels, weights, label_count, queries, rounds, develop, folder, name, clock):
+    def __init__(self, K, labels, weights, label_count, queries, rounds, develop, folder, name, clock, settings=None):
         self.K, self.labels, self.weights, self.label_count, self.queries, self.rounds = K, labels, weights, label_count, queries, rounds
         who = hashlib.sha256()
         for x in (labels, weights, queries, develop, *itertools.chain(*rounds)):
@@ -170,6 +170,7 @@ class Rivals:
         self.develop, self.folder, self.name, self.clock = develop, folder, f"{name}_{who.hexdigest()[:8]}", clock
         self.truth = labels[queries[rounds[0][0]]][develop]
         self.at, self.on_card, self.last = None, None, (None, None)
+        self.settings = settings or SETTINGS
         folder.mkdir(exist_ok=True)
 
     def blocks(self, x, r):
@@ -214,13 +215,13 @@ class Rivals:
         """The best settings on the development texts, and the scores of all texts with them: {aim: {description, one for all, joined: scores}}, notes."""
         tried, Z, notes = {}, {}, {}
         for s in self.K:
-            tried[s] = {o: self.on_development_texts(system, s, o) for o in SETTINGS[system]}
-            Z[s] = {o: zscore_rows(self.scores(system, s, o, 0)[self.develop]).astype(np.float32) for o in SETTINGS[system]}
+            tried[s] = {o: self.on_development_texts(system, s, o) for o in self.settings[system]}
+            Z[s] = {o: zscore_rows(self.scores(system, s, o, 0)[self.develop]).astype(np.float32) for o in self.settings[system]}
             self.clock(f"{system}, {s}: {len(tried[s])} settings tried")
 
         def settings_of(u):
             if system == RIDGE:
-                found = {(u, *o): self.on_development_texts(system, u, o) for o in SETTINGS[system]}
+                found = {(u, *o): self.on_development_texts(system, u, o) for o in self.settings[system]}
             else:
                 found = {(u, C, kind): x for kind in KINDS
                          for C, x in going_on(lambda C: self.on_development_texts(system, u, (C, kind)), COSTS, FIRST_COSTS).items()}
