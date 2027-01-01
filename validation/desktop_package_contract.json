@@ -158,6 +158,7 @@
     "Reproducibility/src/competing_exemplars_v3.py": "src/competing_exemplars_v3.py",
     "Reproducibility/src/competing_exemplars_which_crowd.py": "src/competing_exemplars_which_crowd.py",
     "Reproducibility/src/competing_exemplars_within_authors.py": "src/competing_exemplars_within_authors.py",
+    "Reproducibility/src/competing_exemplars_without_scaling_v3.py": "src/competing_exemplars_without_scaling_v3.py",
     "Reproducibility/src/competing_exemplars_witnesses_v3.py": "src/competing_exemplars_witnesses_v3.py",
     "Reproducibility/src/content_rival_test_v3.py": "src/content_rival_test_v3.py",
     "Reproducibility/src/content_rivals_labelfree_v3.py": "src/content_rivals_labelfree_v3.py",
