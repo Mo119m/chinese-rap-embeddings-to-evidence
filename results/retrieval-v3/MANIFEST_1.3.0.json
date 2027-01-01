@@ -661,6 +661,14 @@
       "reading": "K1 holds in 22 of 22 comparisons: the competition is ahead of the cosine with this encoder alone. K2: after the competition BGE-M3 adds to words and characters in the Tang poems and the ci only; this encoder in both forum tasks, for the forum members, in the Tang poems and the ci. K3: in the place of BGE-M3 it is better in the forum and for the members (as typed also in the news), worse in the ci, otherwise not separated; it was trained on Stack Exchange among other sources and may have seen posts by the same people",
       "sha256": "2117981bcae09ed3f2c024696c77eb6bc982a8c3e4688e2a9e84c0b8dcbb6dcb",
       "written": "2027-01-01T05:55"
+    },
+    "competing_exemplars_strict_limit.json": {
+      "arm": "the even crowd without the text in question in the limit (E1)",
+      "completed_in_pipeline": true,
+      "run": "src/competing_exemplars_strict_limit.py (lyrics, ci, songshi, poems)",
+      "reading": "E1 does not hold: counting the text in question for its author raises the MRR of the even crowd by 0.0005 to 0.0017 for words, characters and the joined score, and by less for meaning. The programs concerned are run again without it. The digests of the files that it repeats are those published until 1 January 2027.",
+      "sha256": "25b47678f78cf30db79ebf7a352b45fd03db892cd66cd3d962e800544756b81e",
+      "written": "2027-01-01T07:43"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

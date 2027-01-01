@@ -2257,7 +2257,7 @@ Reading. N1, fine-tuning helps (both intervals): as sung, cosine: no; as sung, c
 
 ### Public collections, first run (`competing_exemplars_public_first_run.json`)
 
-The recipe of the lyrics with nothing changed. The results split. In the news the competition is better throughout. In the two collections of poems, where a few poets have hundreds of texts, authors with few texts gain much and authors with many lose, so that words lose over texts while they gain over authors. In the forum the two rules are close. After this run had been read two things were changed, and the run stays on record. (1) Who competes: in the forum, in the comparison with trained classifiers and in the experiment with set catalogue sizes, the texts to be attributed had competed as well; now only known texts do. (2) An even crowd, in which no author counts for more than the author with the median number of texts, as an additional rule; it was worked out on development texts. The second run (`src/competing_exemplars_public.py`) keeps the rules P1 to P4 and adds P5; two collections that nobody had looked at test the even crowd (`src/competing_exemplars_fresh.py`, rules F1 to F5, published before any score).
+The recipe of the lyrics with nothing changed. The results split. In the news the competition is better throughout. In the two collections of poems, where a few poets have hundreds of texts, authors with few texts gain much and authors with many lose, so that words lose over texts while they gain over authors. In the forum the two rules are close. After this run had been read two things were changed, and the run stays on record. (1) Who competes: in the forum, in the comparison with trained classifiers and in the experiment with set catalogue sizes, the texts to be attributed had competed as well; now only known texts do. (2) An even crowd, in which no author counts for more than the author with the median number of texts, as an additional rule; it was worked out on development texts. The second run (`src/competing_exemplars_public.py`) kept the rules P1 to P4 and added P5; two collections that nobody had looked at test the even crowd (`src/competing_exemplars_fresh.py`, rules F1 to F5, published before any score). A third run on 1 January 2027 changed the limit of the even crowd and nothing else (section on the limit without the text in question).
 
 MRR over texts, in brackets the mean over authors; first run, cosine and competition:
 
@@ -2562,6 +2562,33 @@ The method scales the credits so that a text earns 1 from itself. That this chan
 
 Reading. U1, the scaling changes little (all intervals within 0.01 of zero): words, characters, meaning, joined. Largest difference to the main run: 0.0.
 
+### The limit without the text in question (`competing_exemplars_strict_limit.json`)
+
+In an even crowd a text by an author with m known texts counts min(1, median / m). Where all other texts of a collection are known, the programs used to count the text in question for its author: for the right author m was one too large, which tells a little about the answer. A reader of the manuscript found this on 31 December 2026; rule E1 was public before the run (docstring of `src/competing_exemplars_strict_limit.py`). Here every author's texts are counted without the duplicate group of the text in question. MRR over texts / mean over authors; "published" are the numbers as they stood until 1 January 2027.
+
+| collection | space | published weights | strict weights | published minus strict, texts | authors | right author changes place |
+|---|---|---|---|---|---|---|
+| lyrics | words | 0.5748 / 0.5599 | 0.5734 / 0.5589 | +0.0014 [0.0009, 0.0019] | +0.0011 [0.0004, 0.0018] | 276 of 5,815 |
+| lyrics | characters | 0.5550 / 0.5352 | 0.5533 / 0.5339 | +0.0017 [0.0011, 0.0023] | +0.0013 [0.0008, 0.0019] | 284 of 5,815 |
+| lyrics | meaning | 0.3210 / 0.3182 | 0.3203 / 0.3177 | +0.0007 [0.0003, 0.0011] | +0.0005 [0.0002, 0.0008] | 148 of 5,815 |
+| lyrics | joined | 0.5979 / 0.5786 | 0.5968 / 0.5778 | +0.0011 [0.0007, 0.0016] | +0.0008 [0.0004, 0.0012] | 194 of 5,815 |
+| Tang poems | words | 0.4438 / 0.2232 | 0.4432 / 0.2224 | +0.0005 [0.0003, 0.0008] | +0.0008 [0.0003, 0.0014] | 506 of 13,156 |
+| Tang poems | characters | 0.5908 / 0.2816 | 0.5900 / 0.2805 | +0.0008 [0.0005, 0.0012] | +0.0011 [0.0007, 0.0016] | 429 of 13,156 |
+| Tang poems | meaning | 0.2891 / 0.1895 | 0.2890 / 0.1894 | +0.0001 [0.0, 0.0001] | +0.0001 [0.0, 0.0001] | 173 of 13,156 |
+| Tang poems | joined | 0.5767 / 0.2923 | 0.5761 / 0.2913 | +0.0006 [0.0004, 0.0009] | +0.0010 [0.0005, 0.0016] | 365 of 13,156 |
+| ci | words | 0.3967 / 0.2372 | 0.3960 / 0.2364 | +0.0007 [0.0004, 0.001] | +0.0008 [0.0004, 0.0012] | 328 of 9,572 |
+| ci | characters | 0.5301 / 0.3026 | 0.5292 / 0.3013 | +0.0009 [0.0006, 0.0012] | +0.0013 [0.0008, 0.0019] | 331 of 9,572 |
+| ci | meaning | 0.2642 / 0.1965 | 0.2642 / 0.1964 | +0.0001 [0.0, 0.0001] | +0.0001 [0.0, 0.0001] | 113 of 9,572 |
+| ci | joined | 0.5258 / 0.3163 | 0.5253 / 0.3157 | +0.0005 [0.0003, 0.0008] | +0.0006 [0.0003, 0.001] | 267 of 9,572 |
+| Song poems | words | 0.5265 / 0.2601 | 0.5257 / 0.2591 | +0.0008 [0.0003, 0.0014] | +0.0011 [0.0004, 0.0018] | 282 of 11,732 |
+| Song poems | characters | 0.6567 / 0.3243 | 0.6554 / 0.3227 | +0.0013 [0.0007, 0.0021] | +0.0016 [0.0008, 0.0026] | 249 of 11,732 |
+| Song poems | meaning | 0.3061 / 0.2198 | 0.3055 / 0.2192 | +0.0006 [0.0001, 0.0013] | +0.0007 [0.0002, 0.0014] | 135 of 11,732 |
+| Song poems | joined | 0.6480 / 0.3384 | 0.6472 / 0.3375 | +0.0008 [0.0003, 0.0018] | +0.0009 [0.0003, 0.0017] | 201 of 11,732 |
+
+Reading. E1, the published numbers stand (both differences below 0.001): lyrics: meaning; Tang poems: words, meaning; ci: words, meaning, joined; Song poems: meaning, joined. Largest difference of the published weights to the earlier results: 0.0.
+
+E1 does not hold everywhere, so the limit was changed for all: since 1 January 2027 it is worked out without the text in question, the numbers of texts and their median alike, and the text in question and its near-copies take part with the weight one, whoever wrote them (`scores_with_an_even_crowd` in `src/competing_exemplars.py`). Credited to somebody else, a text now keeps its scores; `tests/test_competing_exemplars_blind.py` checks this for every rule that is not trained. Every program in which all other texts are known was run again: the public collections, the fresh ones, the even crowd on the lyrics, which crowd, who is named, the average subtracted first, and the encoder that was trained to recognise authors. Where only some texts are known (four folds, forum, members) the limit never counted others, and in the news every author has the same number of texts, so that nothing is limited. The simple rules in an even crowd had the same fault, and a power of the strengths gains far more from it than the competition does: see the note in their section.
+
 ### Why do authors with very many texts lose in a plain crowd? (`competing_exemplars_level_field.json`)
 
 Rules D1 to D4 were public before the run (docstring of `src/competing_exemplars_level_field.py`), which also says what had been known. Two rules level the field by the account: an author's own texts stand aside while the author is scored, and every text counts for what it is worth. MRR over poems / mean over poets / poets with a hundred poems or more, and how often wrong poets with five to nine poems and with a hundred or more come first, as a multiple of a random order.
@@ -2687,7 +2714,7 @@ S3, the competition against the two rules with the settings of the lyrics (crowd
 | ci | strongest patterns dropped | worse | worse | better | not separated |
 | ci | strengths to a power | worse | not separated | not separated | not separated |
 
-The two collections of poems with an even crowd for every rule, settings of the lyrics: MRR over texts / mean over authors, and in brackets how the competition stands to the rule (S3):
+The two collections of poems with an even crowd for every rule, settings of the lyrics. **These figures must not be read:** the crowd counts the text in question for its author, and this helps a power of the strengths far more than the competition (found on 1 January 2027; the results above, for the crowd as it is, do not depend on who wrote the text in question). They are being replaced by results with four folds known. MRR over texts / mean over authors, and in brackets how the competition stands to the rule (S3):
 
 | collection | rule | words | characters | meaning | joined |
 |---|---|---|---|---|---|
@@ -2747,7 +2774,7 @@ Alone, chosen on fold 0: words no floor 0.4727; characters common dropped, 0.02 
 
 ### The same rules on the Song poems (`competing_exemplars_simple_rules_fresh.json`)
 
-Run later on 31 December 2026, with the same program (`--only songshi`) and the same rules, because the first run had left this collection out. The part on the lyrics is the same as above. MRR over texts / mean over authors:
+Run later on 31 December 2026, with the same program (`--only songshi`) and the same rules, because the first run had left this collection out. The part on the lyrics is the same as above. **The rows with an even crowd must not be read**, for the reason given above. MRR over texts / mean over authors:
 
 | rule | crowd | setting from | words | characters | meaning | joined |
 |---|---|---|---|---|---|---|

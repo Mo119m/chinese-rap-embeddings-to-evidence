@@ -1,0 +1,550 @@
+{
+  "arm": "competing exemplars: the limit of the even crowd without the text in question",
+  "status": "asked by a reader of the manuscript on 31 December 2026, after all results with the even crowd had been read; rule published before the run",
+  "corpus": {
+    "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4"
+  },
+  "margin": 0.001,
+  "collections": {
+    "lyrics": {
+      "attributed": 5815,
+      "authors": 226,
+      "by_authors_above_the_median": 3796,
+      "systems": {
+        "words/the text in question counted": {
+          "mrr": 0.5748,
+          "recall_at_1": 0.4727,
+          "author_mean_mrr": 0.5599
+        },
+        "words/only texts that may speak counted": {
+          "mrr": 0.5734,
+          "recall_at_1": 0.4712,
+          "author_mean_mrr": 0.5589
+        },
+        "characters/the text in question counted": {
+          "mrr": 0.555,
+          "recall_at_1": 0.4454,
+          "author_mean_mrr": 0.5352
+        },
+        "characters/only texts that may speak counted": {
+          "mrr": 0.5533,
+          "recall_at_1": 0.4435,
+          "author_mean_mrr": 0.5339
+        },
+        "meaning/the text in question counted": {
+          "mrr": 0.321,
+          "recall_at_1": 0.2208,
+          "author_mean_mrr": 0.3182
+        },
+        "meaning/only texts that may speak counted": {
+          "mrr": 0.3203,
+          "recall_at_1": 0.2199,
+          "author_mean_mrr": 0.3177
+        },
+        "joined/the text in question counted": {
+          "mrr": 0.5979,
+          "recall_at_1": 0.488,
+          "author_mean_mrr": 0.5786
+        },
+        "joined/only texts that may speak counted": {
+          "mrr": 0.5968,
+          "recall_at_1": 0.4872,
+          "author_mean_mrr": 0.5778
+        }
+      },
+      "published_minus_strict": [
+        {
+          "system": "words/the text in question counted",
+          "minus": "words/only texts that may speak counted",
+          "mrr_difference": 0.0014,
+          "ci95": [
+            0.0009,
+            0.0019
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0011,
+          "artist_mean_ci95": [
+            0.0004,
+            0.0018
+          ],
+          "artists_better": 94,
+          "artists_worse": 5
+        },
+        {
+          "system": "characters/the text in question counted",
+          "minus": "characters/only texts that may speak counted",
+          "mrr_difference": 0.0017,
+          "ci95": [
+            0.0011,
+            0.0023
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0013,
+          "artist_mean_ci95": [
+            0.0008,
+            0.0019
+          ],
+          "artists_better": 96,
+          "artists_worse": 6
+        },
+        {
+          "system": "meaning/the text in question counted",
+          "minus": "meaning/only texts that may speak counted",
+          "mrr_difference": 0.0007,
+          "ci95": [
+            0.0003,
+            0.0011
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0005,
+          "artist_mean_ci95": [
+            0.0002,
+            0.0008
+          ],
+          "artists_better": 74,
+          "artists_worse": 6
+        },
+        {
+          "system": "joined/the text in question counted",
+          "minus": "joined/only texts that may speak counted",
+          "mrr_difference": 0.0011,
+          "ci95": [
+            0.0007,
+            0.0016
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0008,
+          "artist_mean_ci95": [
+            0.0004,
+            0.0012
+          ],
+          "artists_better": 79,
+          "artists_worse": 3
+        }
+      ],
+      "texts_whose_right_author_changes_place": {
+        "words": 276,
+        "characters": 284,
+        "meaning": 148,
+        "joined": 194
+      }
+    },
+    "ci": {
+      "attributed": 9572,
+      "authors": 295,
+      "by_authors_above_the_median": 8594,
+      "systems": {
+        "words/the text in question counted": {
+          "mrr": 0.3967,
+          "recall_at_1": 0.3001,
+          "author_mean_mrr": 0.2372
+        },
+        "words/only texts that may speak counted": {
+          "mrr": 0.396,
+          "recall_at_1": 0.2995,
+          "author_mean_mrr": 0.2364
+        },
+        "characters/the text in question counted": {
+          "mrr": 0.5301,
+          "recall_at_1": 0.4307,
+          "author_mean_mrr": 0.3026
+        },
+        "characters/only texts that may speak counted": {
+          "mrr": 0.5292,
+          "recall_at_1": 0.4298,
+          "author_mean_mrr": 0.3013
+        },
+        "meaning/the text in question counted": {
+          "mrr": 0.2642,
+          "recall_at_1": 0.1691,
+          "author_mean_mrr": 0.1965
+        },
+        "meaning/only texts that may speak counted": {
+          "mrr": 0.2642,
+          "recall_at_1": 0.1691,
+          "author_mean_mrr": 0.1964
+        },
+        "joined/the text in question counted": {
+          "mrr": 0.5258,
+          "recall_at_1": 0.4248,
+          "author_mean_mrr": 0.3163
+        },
+        "joined/only texts that may speak counted": {
+          "mrr": 0.5253,
+          "recall_at_1": 0.4242,
+          "author_mean_mrr": 0.3157
+        }
+      },
+      "published_minus_strict": [
+        {
+          "system": "words/the text in question counted",
+          "minus": "words/only texts that may speak counted",
+          "mrr_difference": 0.0007,
+          "ci95": [
+            0.0004,
+            0.001
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0008,
+          "artist_mean_ci95": [
+            0.0004,
+            0.0012
+          ],
+          "artists_better": 109,
+          "artists_worse": 3
+        },
+        {
+          "system": "characters/the text in question counted",
+          "minus": "characters/only texts that may speak counted",
+          "mrr_difference": 0.0009,
+          "ci95": [
+            0.0006,
+            0.0012
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0013,
+          "artist_mean_ci95": [
+            0.0008,
+            0.0019
+          ],
+          "artists_better": 97,
+          "artists_worse": 1
+        },
+        {
+          "system": "meaning/the text in question counted",
+          "minus": "meaning/only texts that may speak counted",
+          "mrr_difference": 0.0001,
+          "ci95": [
+            0.0,
+            0.0001
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0001,
+          "artist_mean_ci95": [
+            0.0,
+            0.0001
+          ],
+          "artists_better": 71,
+          "artists_worse": 4
+        },
+        {
+          "system": "joined/the text in question counted",
+          "minus": "joined/only texts that may speak counted",
+          "mrr_difference": 0.0005,
+          "ci95": [
+            0.0003,
+            0.0008
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0006,
+          "artist_mean_ci95": [
+            0.0003,
+            0.001
+          ],
+          "artists_better": 102,
+          "artists_worse": 0
+        }
+      ],
+      "texts_whose_right_author_changes_place": {
+        "words": 328,
+        "characters": 331,
+        "meaning": 113,
+        "joined": 267
+      }
+    },
+    "songshi": {
+      "attributed": 11732,
+      "authors": 160,
+      "by_authors_above_the_median": 11055,
+      "systems": {
+        "words/the text in question counted": {
+          "mrr": 0.5265,
+          "recall_at_1": 0.4219,
+          "author_mean_mrr": 0.2601
+        },
+        "words/only texts that may speak counted": {
+          "mrr": 0.5257,
+          "recall_at_1": 0.421,
+          "author_mean_mrr": 0.2591
+        },
+        "characters/the text in question counted": {
+          "mrr": 0.6567,
+          "recall_at_1": 0.5639,
+          "author_mean_mrr": 0.3243
+        },
+        "characters/only texts that may speak counted": {
+          "mrr": 0.6554,
+          "recall_at_1": 0.5626,
+          "author_mean_mrr": 0.3227
+        },
+        "meaning/the text in question counted": {
+          "mrr": 0.3061,
+          "recall_at_1": 0.1944,
+          "author_mean_mrr": 0.2198
+        },
+        "meaning/only texts that may speak counted": {
+          "mrr": 0.3055,
+          "recall_at_1": 0.1937,
+          "author_mean_mrr": 0.2192
+        },
+        "joined/the text in question counted": {
+          "mrr": 0.648,
+          "recall_at_1": 0.5544,
+          "author_mean_mrr": 0.3384
+        },
+        "joined/only texts that may speak counted": {
+          "mrr": 0.6472,
+          "recall_at_1": 0.5535,
+          "author_mean_mrr": 0.3375
+        }
+      },
+      "published_minus_strict": [
+        {
+          "system": "words/the text in question counted",
+          "minus": "words/only texts that may speak counted",
+          "mrr_difference": 0.0008,
+          "ci95": [
+            0.0003,
+            0.0014
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0011,
+          "artist_mean_ci95": [
+            0.0004,
+            0.0018
+          ],
+          "artists_better": 62,
+          "artists_worse": 1
+        },
+        {
+          "system": "characters/the text in question counted",
+          "minus": "characters/only texts that may speak counted",
+          "mrr_difference": 0.0013,
+          "ci95": [
+            0.0007,
+            0.0021
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0016,
+          "artist_mean_ci95": [
+            0.0008,
+            0.0026
+          ],
+          "artists_better": 56,
+          "artists_worse": 0
+        },
+        {
+          "system": "meaning/the text in question counted",
+          "minus": "meaning/only texts that may speak counted",
+          "mrr_difference": 0.0006,
+          "ci95": [
+            0.0001,
+            0.0013
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0007,
+          "artist_mean_ci95": [
+            0.0002,
+            0.0014
+          ],
+          "artists_better": 45,
+          "artists_worse": 4
+        },
+        {
+          "system": "joined/the text in question counted",
+          "minus": "joined/only texts that may speak counted",
+          "mrr_difference": 0.0008,
+          "ci95": [
+            0.0003,
+            0.0018
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0009,
+          "artist_mean_ci95": [
+            0.0003,
+            0.0017
+          ],
+          "artists_better": 52,
+          "artists_worse": 0
+        }
+      ],
+      "texts_whose_right_author_changes_place": {
+        "words": 282,
+        "characters": 249,
+        "meaning": 135,
+        "joined": 201
+      }
+    },
+    "poems": {
+      "attributed": 13156,
+      "authors": 299,
+      "by_authors_above_the_median": 12020,
+      "systems": {
+        "words/the text in question counted": {
+          "mrr": 0.4438,
+          "recall_at_1": 0.3493,
+          "author_mean_mrr": 0.2232
+        },
+        "words/only texts that may speak counted": {
+          "mrr": 0.4432,
+          "recall_at_1": 0.3486,
+          "author_mean_mrr": 0.2224
+        },
+        "characters/the text in question counted": {
+          "mrr": 0.5908,
+          "recall_at_1": 0.496,
+          "author_mean_mrr": 0.2816
+        },
+        "characters/only texts that may speak counted": {
+          "mrr": 0.59,
+          "recall_at_1": 0.495,
+          "author_mean_mrr": 0.2805
+        },
+        "meaning/the text in question counted": {
+          "mrr": 0.2891,
+          "recall_at_1": 0.1907,
+          "author_mean_mrr": 0.1895
+        },
+        "meaning/only texts that may speak counted": {
+          "mrr": 0.289,
+          "recall_at_1": 0.1907,
+          "author_mean_mrr": 0.1894
+        },
+        "joined/the text in question counted": {
+          "mrr": 0.5767,
+          "recall_at_1": 0.4815,
+          "author_mean_mrr": 0.2923
+        },
+        "joined/only texts that may speak counted": {
+          "mrr": 0.5761,
+          "recall_at_1": 0.4809,
+          "author_mean_mrr": 0.2913
+        }
+      },
+      "published_minus_strict": [
+        {
+          "system": "words/the text in question counted",
+          "minus": "words/only texts that may speak counted",
+          "mrr_difference": 0.0005,
+          "ci95": [
+            0.0003,
+            0.0008
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0008,
+          "artist_mean_ci95": [
+            0.0003,
+            0.0014
+          ],
+          "artists_better": 127,
+          "artists_worse": 4
+        },
+        {
+          "system": "characters/the text in question counted",
+          "minus": "characters/only texts that may speak counted",
+          "mrr_difference": 0.0008,
+          "ci95": [
+            0.0005,
+            0.0012
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0011,
+          "artist_mean_ci95": [
+            0.0007,
+            0.0016
+          ],
+          "artists_better": 106,
+          "artists_worse": 1
+        },
+        {
+          "system": "meaning/the text in question counted",
+          "minus": "meaning/only texts that may speak counted",
+          "mrr_difference": 0.0001,
+          "ci95": [
+            0.0,
+            0.0001
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0001,
+          "artist_mean_ci95": [
+            0.0,
+            0.0001
+          ],
+          "artists_better": 79,
+          "artists_worse": 4
+        },
+        {
+          "system": "joined/the text in question counted",
+          "minus": "joined/only texts that may speak counted",
+          "mrr_difference": 0.0006,
+          "ci95": [
+            0.0004,
+            0.0009
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.001,
+          "artist_mean_ci95": [
+            0.0005,
+            0.0016
+          ],
+          "artists_better": 109,
+          "artists_worse": 4
+        }
+      ],
+      "texts_whose_right_author_changes_place": {
+        "words": 506,
+        "characters": 429,
+        "meaning": 173,
+        "joined": 365
+      }
+    }
+  },
+  "same_as_elsewhere": {
+    "lyrics": {
+      "figures_compared": 12,
+      "largest_difference": 0.0
+    },
+    "ci": {
+      "figures_compared": 12,
+      "largest_difference": 0.0
+    },
+    "songshi": {
+      "figures_compared": 12,
+      "largest_difference": 0.0
+    },
+    "poems": {
+      "figures_compared": 12,
+      "largest_difference": 0.0
+    }
+  },
+  "verdict": {
+    "E1_the_published_numbers_stand": {
+      "lyrics": {
+        "words": false,
+        "characters": false,
+        "meaning": true,
+        "joined": false
+      },
+      "ci": {
+        "words": true,
+        "characters": false,
+        "meaning": true,
+        "joined": true
+      },
+      "songshi": {
+        "words": false,
+        "characters": false,
+        "meaning": true,
+        "joined": true
+      },
+      "poems": {
+        "words": true,
+        "characters": false,
+        "meaning": true,
+        "joined": false
+      }
+    }
+  },
+  "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.",
+  "minutes": 23.57
+}
