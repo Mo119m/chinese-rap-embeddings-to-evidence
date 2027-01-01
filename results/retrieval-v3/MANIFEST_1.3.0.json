@@ -577,10 +577,10 @@
     "competing_exemplars_trained_together.json": {
       "arm": "competing exemplars against trained classifiers, careful search",
       "completed_in_pipeline": true,
-      "run": "2026-12-31, graphics card, 17 minutes",
-      "reading": "J1 to J3 in the docstring of src/competing_exemplars_trained_together_v3.py: over songs the strongest trained classifier is ahead by 0.009 and the competition is not as good; over artists it is as good as the strongest trained classifier",
-      "sha256": "f2931b80fbdb1605cdbc578826d72c5319d9920dc1cb6a4a2e45728feff28be9",
-      "written": "2026-12-31T18:15"
+      "run": "2026-12-31, graphics card, 17 minutes; run again the same evening with the block with_our_constant added, every other figure the same",
+      "reading": "J1 to J3 in the docstring of src/competing_exemplars_trained_together_v3.py: over songs the strongest trained classifier is ahead by 0.009 and the competition is not as good; over artists it is as good as the strongest trained classifier. The block with_our_constant (divided ridge classifier, ridge 1, nothing tuned) has no rule: joined, the two are not separated",
+      "sha256": "bc5405f069ba9fe0c91dc2105f4c84b1d8134bccc72cf250d58550e021e4470f",
+      "written": "2026-12-31T19:29"
     },
     "competing_exemplars_limits.json": {
       "arm": "other limits",
@@ -589,6 +589,14 @@
       "reading": "no rule: made after the even crowd had been fixed",
       "sha256": "79da11f15c0601c91b759cf303b3450a2d46f168c83d5cd383e756c4e845a22d",
       "written": "2026-12-31T18:51"
+    },
+    "competing_exemplars_simple_rules_fresh.json": {
+      "arm": "simple rules on the Song poems",
+      "completed_in_pipeline": true,
+      "run": "only run",
+      "reading": "S1-S4, as for the first run of the simple rules; known beforehand: the scores of the cosine and of the competition on this collection",
+      "sha256": "a2b0f2f601b1f6fc53ead83465221ff7779e9e039f9c4875490f294959f22cf4",
+      "written": "2026-12-31T19:27"
     }
   },
   "note": "the v2-era scripts do not write the corpus digest into their JSON; this manifest is their provenance",

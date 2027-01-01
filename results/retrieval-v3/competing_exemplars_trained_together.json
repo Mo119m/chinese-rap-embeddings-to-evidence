@@ -1999,6 +1999,207 @@
       }
     }
   },
+  "with_our_constant": {
+    "setting": "ridge 1, none",
+    "descriptions": {
+      "words": {
+        "systems": {
+          "competition": {
+            "mrr": 0.5392,
+            "recall_at_1": 0.4361,
+            "recall_at_5": 0.6531,
+            "artist_mean_mrr": 0.5262,
+            "mrr_artists_with_fewer_than_20_songs": 0.489,
+            "component_weighted_mrr": 0.5434
+          },
+          "ridge classifier, over its length": {
+            "mrr": 0.5428,
+            "recall_at_1": 0.4389,
+            "recall_at_5": 0.6571,
+            "artist_mean_mrr": 0.5228,
+            "mrr_artists_with_fewer_than_20_songs": 0.4711,
+            "component_weighted_mrr": 0.5433
+          }
+        },
+        "development_mrr": {
+          "competition": {
+            "songs": 0.5244,
+            "artists": 0.5302
+          },
+          "ridge classifier, over its length": {
+            "songs": 0.5304,
+            "artists": 0.5304
+          }
+        },
+        "differences": [
+          {
+            "system": "competition",
+            "minus": "ridge classifier, over its length",
+            "mrr_difference": -0.0036,
+            "ci95": [
+              -0.0074,
+              -0.0001
+            ],
+            "excludes_zero": true,
+            "artist_mean_difference": 0.0034,
+            "artist_mean_ci95": [
+              -0.0016,
+              0.0079
+            ],
+            "artists_better": 125,
+            "artists_worse": 98
+          }
+        ]
+      },
+      "characters": {
+        "systems": {
+          "competition": {
+            "mrr": 0.5211,
+            "recall_at_1": 0.4131,
+            "recall_at_5": 0.6433,
+            "artist_mean_mrr": 0.5047,
+            "mrr_artists_with_fewer_than_20_songs": 0.4554,
+            "component_weighted_mrr": 0.5263
+          },
+          "ridge classifier, over its length": {
+            "mrr": 0.529,
+            "recall_at_1": 0.4196,
+            "recall_at_5": 0.6528,
+            "artist_mean_mrr": 0.5069,
+            "mrr_artists_with_fewer_than_20_songs": 0.4506,
+            "component_weighted_mrr": 0.5301
+          }
+        },
+        "development_mrr": {
+          "competition": {
+            "songs": 0.5135,
+            "artists": 0.516
+          },
+          "ridge classifier, over its length": {
+            "songs": 0.5213,
+            "artists": 0.5176
+          }
+        },
+        "differences": [
+          {
+            "system": "competition",
+            "minus": "ridge classifier, over its length",
+            "mrr_difference": -0.0079,
+            "ci95": [
+              -0.0116,
+              -0.0043
+            ],
+            "excludes_zero": true,
+            "artist_mean_difference": -0.0022,
+            "artist_mean_ci95": [
+              -0.0069,
+              0.0021
+            ],
+            "artists_better": 120,
+            "artists_worse": 100
+          }
+        ]
+      },
+      "meaning": {
+        "systems": {
+          "competition": {
+            "mrr": 0.2933,
+            "recall_at_1": 0.1954,
+            "recall_at_5": 0.3899,
+            "artist_mean_mrr": 0.2916,
+            "mrr_artists_with_fewer_than_20_songs": 0.2913,
+            "component_weighted_mrr": 0.2952
+          },
+          "ridge classifier, over its length": {
+            "mrr": 0.2961,
+            "recall_at_1": 0.2,
+            "recall_at_5": 0.3866,
+            "artist_mean_mrr": 0.2876,
+            "mrr_artists_with_fewer_than_20_songs": 0.2684,
+            "component_weighted_mrr": 0.2969
+          }
+        },
+        "development_mrr": {
+          "competition": {
+            "songs": 0.3117,
+            "artists": 0.3092
+          },
+          "ridge classifier, over its length": {
+            "songs": 0.307,
+            "artists": 0.3003
+          }
+        },
+        "differences": [
+          {
+            "system": "competition",
+            "minus": "ridge classifier, over its length",
+            "mrr_difference": -0.0028,
+            "ci95": [
+              -0.0064,
+              0.0007
+            ],
+            "excludes_zero": false,
+            "artist_mean_difference": 0.0041,
+            "artist_mean_ci95": [
+              -0.0006,
+              0.0087
+            ],
+            "artists_better": 130,
+            "artists_worse": 95
+          }
+        ]
+      },
+      "joined": {
+        "systems": {
+          "competition": {
+            "mrr": 0.5673,
+            "recall_at_1": 0.4592,
+            "recall_at_5": 0.688,
+            "artist_mean_mrr": 0.5509,
+            "mrr_artists_with_fewer_than_20_songs": 0.4954,
+            "component_weighted_mrr": 0.5711
+          },
+          "ridge classifier, over its length": {
+            "mrr": 0.5702,
+            "recall_at_1": 0.4609,
+            "recall_at_5": 0.6923,
+            "artist_mean_mrr": 0.5478,
+            "mrr_artists_with_fewer_than_20_songs": 0.4864,
+            "component_weighted_mrr": 0.57
+          }
+        },
+        "development_mrr": {
+          "competition": {
+            "songs": 0.565,
+            "artists": 0.5656
+          },
+          "ridge classifier, over its length": {
+            "songs": 0.5636,
+            "artists": 0.5573
+          }
+        },
+        "differences": [
+          {
+            "system": "competition",
+            "minus": "ridge classifier, over its length",
+            "mrr_difference": -0.0029,
+            "ci95": [
+              -0.0067,
+              0.0006
+            ],
+            "excludes_zero": false,
+            "artist_mean_difference": 0.0031,
+            "artist_mean_ci95": [
+              -0.0018,
+              0.0074
+            ],
+            "artists_better": 128,
+            "artists_worse": 93
+          }
+        ]
+      }
+    }
+  },
   "largest_difference_to_the_earlier_program": {
     "competition": 0.0,
     "linear SVM": 0.0004,
@@ -2052,5 +2253,5 @@
     "J2, ridge classifier, over its length, mean over artists": "not separated"
   },
   "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
-  "minutes": 17.13
+  "minutes": 2.23
 }

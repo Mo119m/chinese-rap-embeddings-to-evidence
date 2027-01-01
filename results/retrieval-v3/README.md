@@ -2226,6 +2226,17 @@ Reading. J3, words, mean over songs: the best trained system on fold 0 is linear
 
 The fits were calculated on a graphics card (`src/trained_on_a_card.py`). Largest difference to the figures of the earlier program where both calculated the same: competition 0.0000, support vector machines 0.0004, ridge classifiers 0.0001.
 
+And without any tuning? Added on 31 December 2026 after the comparison had been read, without a rule: the divided ridge classifier with the constant of the method, ridge 1, and all songs weighted alike. Four folds known, the fifth attributed.
+
+| description | the competition: songs | artists | fewer than 20 songs | divided ridge classifier, ridge 1: songs | artists | fewer than 20 songs | the competition minus this, songs | artists |
+|---|---|---|---|---|---|---|---|---|
+| words | 0.5392 | 0.5262 | 0.4890 | 0.5428 | 0.5228 | 0.4711 | -0.0036 [-0.0074, -0.0001] | +0.0034 [-0.0016, 0.0079] |
+| characters | 0.5211 | 0.5047 | 0.4554 | 0.5290 | 0.5069 | 0.4506 | -0.0079 [-0.0116, -0.0043] | -0.0022 [-0.0069, 0.0021] |
+| meaning | 0.2933 | 0.2916 | 0.2913 | 0.2961 | 0.2876 | 0.2684 | -0.0028 [-0.0064, 0.0007] | +0.0041 [-0.0006, 0.0087] |
+| joined | 0.5673 | 0.5509 | 0.4954 | 0.5702 | 0.5478 | 0.4864 | -0.0029 [-0.0067, 0.0006] | +0.0031 [-0.0018, 0.0074] |
+
+For the joined score the two are not separated, neither over songs nor over artists; the method is a little behind over songs for words and characters.
+
 ### A fine-tuned encoder on equal terms (`competing_exemplars_tuned_encoder.json`)
 
 BGE-M3 as published and as fine-tuned on this collection in September (one adapter per fold), both reading the same text; four folds known, the fifth attributed, 5,788 songs of folds 1-4 (MRR).
@@ -2627,6 +2638,27 @@ ci, by the number of texts of the author, joined: MRR, in brackets how often a w
 | competition | even | 0.1591 (0.33) | 0.2424 (0.31) | 0.3773 (0.65) | 0.5004 (1.56) | 0.6640 (4.26) |
 
 S4, the ridge of an even crowd set to the average strength of its patterns instead of 1: poems: ridge words 0.2277, characters 0.2277, meaning 0.2277, MRR over texts words +0.0092 [0.0066, 0.0118], characters -0.0003 [-0.0024, 0.0020], meaning +0.0028 [0.0003, 0.0053], joined +0.0059 [0.0037, 0.0082], over authors words -0.0103 [-0.0150, -0.0058], characters -0.0176 [-0.0214, -0.0137], meaning -0.0048 [-0.0088, -0.0009], joined -0.0139 [-0.0180, -0.0098]; ci: ridge words 0.2838, characters 0.2838, meaning 0.2838, MRR over texts words +0.0042 [0.0015, 0.0069], characters -0.0001 [-0.0025, 0.0024], meaning +0.0002 [-0.0022, 0.0027], joined +0.0059 [0.0035, 0.0085], over authors words -0.0140 [-0.0192, -0.0092], characters -0.0148 [-0.0188, -0.0107], meaning -0.0049 [-0.0085, -0.0014], joined -0.0114 [-0.0161, -0.0069]. No difference (both intervals within 0.01): poems: meaning; ci: meaning.
+
+### The same rules on the Song poems (`competing_exemplars_simple_rules_fresh.json`)
+
+Run later on 31 December 2026, with the same program (`--only songshi`) and the same rules, because the first run had left this collection out. The part on the lyrics is the same as above. MRR over texts / mean over authors:
+
+| rule | crowd | setting from | words | characters | meaning | joined |
+|---|---|---|---|---|---|---|
+| strongest patterns dropped | as it is | the lyrics | 0.4055 / 0.2465 | 0.5866 / 0.3575 | 0.2313 / 0.1999 | 0.5637 / 0.3561 |
+| strongest patterns dropped | as it is | its own first fold | 0.5000 / 0.1895 | 0.5866 / 0.3575 | 0.2514 / 0.1828 | 0.6386 / 0.3351 |
+| strongest patterns dropped | even | the lyrics | 0.4469 / 0.2540 | 0.6172 / 0.3512 | 0.2324 / 0.2012 | 0.5915 / 0.3578 |
+| strongest patterns dropped | even | its own first fold | 0.5000 / 0.1895 | 0.6180 / 0.2223 | 0.2514 / 0.1828 | 0.6494 / 0.2423 |
+| strengths to a power | as it is | the lyrics | 0.4744 / 0.2599 | 0.6449 / 0.3323 | 0.3580 / 0.2256 | 0.6488 / 0.3435 |
+| strengths to a power | as it is | its own first fold | 0.5183 / 0.2406 | 0.6449 / 0.3323 | 0.3580 / 0.2256 | 0.6528 / 0.3291 |
+| strengths to a power | even | the lyrics | 0.5099 / 0.2784 | 0.6710 / 0.3797 | 0.3669 / 0.2136 | 0.6701 / 0.3741 |
+| strengths to a power | even | its own first fold | 0.5313 / 0.2603 | 0.6725 / 0.3766 | 0.3669 / 0.2136 | 0.6713 / 0.3590 |
+| competition | as it is | the lyrics | 0.3884 / 0.2518 | 0.5998 / 0.3573 | 0.2859 / 0.2198 | 0.5918 / 0.3627 |
+| competition | as it is | its own first fold | 0.5019 / 0.2456 | 0.6451 / 0.3473 | 0.2860 / 0.2216 | 0.6302 / 0.3421 |
+| competition | even | the lyrics | 0.5265 / 0.2601 | 0.6567 / 0.3243 | 0.3061 / 0.2198 | 0.6480 / 0.3384 |
+| competition | even | its own first fold | 0.5474 / 0.2416 | 0.6651 / 0.3129 | 0.3210 / 0.2082 | 0.6633 / 0.3270 |
+
+Reading. S2, the setting of the lyrics loses less than 0.01, the whole interval over texts: strongest patterns dropped: characters; strengths to a power: characters, meaning, joined; competition: meaning. S3, the competition against the two rules with the settings of the lyrics: strongest patterns dropped, crowd as it is: words not separated, characters not separated, meaning better, joined not separated; strongest patterns dropped, crowd even: words not separated, characters not separated, meaning better, joined not separated; strengths to a power, crowd as it is: words worse, characters not separated, meaning not separated, joined not separated; strengths to a power, crowd even: words not separated, characters worse, meaning not separated, joined worse. S4, the ridge of an even crowd makes no difference: nowhere.
 
 ### A second program (`competing_exemplars_second_program.json`)
 

@@ -1,0 +1,3576 @@
+{
+  "arm": "competing exemplars: everyday remedies on the lyrics, and simple rules with the settings of the lyrics on public collections",
+  "part_1_common_words": {
+    "corpus": {
+      "content_sha256": "cd51bf699ddbb42b313a334ca4a13534f166feb60ed488c6e3ea81fd7b164ca4",
+      "songs": 7211,
+      "artists": 226
+    },
+    "test_songs": 5815,
+    "words": {
+      "systems": {
+        "weights of the main run/cosine": {
+          "mrr": 0.4541,
+          "recall_at_1": 0.3601,
+          "recall_at_5": 0.55,
+          "artist_mean_mrr": 0.3938,
+          "mrr_artists_with_fewer_than_20_songs": 0.2036,
+          "component_weighted_mrr": 0.4584
+        },
+        "weights of the main run/competition": {
+          "mrr": 0.5655,
+          "recall_at_1": 0.4628,
+          "recall_at_5": 0.6822,
+          "artist_mean_mrr": 0.5572,
+          "mrr_artists_with_fewer_than_20_songs": 0.5296,
+          "component_weighted_mrr": 0.5706
+        },
+        "no floor/cosine": {
+          "mrr": 0.4727,
+          "recall_at_1": 0.3742,
+          "recall_at_5": 0.5751,
+          "artist_mean_mrr": 0.4198,
+          "mrr_artists_with_fewer_than_20_songs": 0.2479,
+          "component_weighted_mrr": 0.4771
+        },
+        "no floor/competition": {
+          "mrr": 0.5545,
+          "recall_at_1": 0.4514,
+          "recall_at_5": 0.6719,
+          "artist_mean_mrr": 0.5464,
+          "mrr_artists_with_fewer_than_20_songs": 0.5206,
+          "component_weighted_mrr": 0.56
+        },
+        "common dropped/cosine": {
+          "mrr": 0.4711,
+          "recall_at_1": 0.3713,
+          "recall_at_5": 0.5775,
+          "artist_mean_mrr": 0.4215,
+          "mrr_artists_with_fewer_than_20_songs": 0.2607,
+          "component_weighted_mrr": 0.4745
+        },
+        "common dropped/competition": {
+          "mrr": 0.5552,
+          "recall_at_1": 0.4526,
+          "recall_at_5": 0.6724,
+          "artist_mean_mrr": 0.5473,
+          "mrr_artists_with_fewer_than_20_songs": 0.5213,
+          "component_weighted_mrr": 0.5606
+        }
+      },
+      "common_dropped": {
+        "cosine": {
+          "share": 0.2,
+          "features_left_out": 136,
+          "development_mrr": {
+            "0.5": 0.4585,
+            "0.2": 0.4638,
+            "0.1": 0.4624,
+            "0.05": 0.4553,
+            "0.02": 0.4256,
+            "0.01": 0.4016
+          }
+        },
+        "competition": {
+          "share": 0.5,
+          "features_left_out": 31,
+          "development_mrr": {
+            "0.5": 0.546,
+            "0.2": 0.5262,
+            "0.1": 0.4953,
+            "0.05": 0.4636,
+            "0.02": 0.4165,
+            "0.01": 0.3859
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "weights of the main run/competition",
+          "minus": "no floor/cosine",
+          "mrr_difference": 0.0928,
+          "ci95": [
+            0.085,
+            0.1007
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.1375,
+          "artist_mean_ci95": [
+            0.1175,
+            0.1567
+          ],
+          "artists_better": 194,
+          "artists_worse": 31
+        },
+        {
+          "system": "weights of the main run/competition",
+          "minus": "common dropped/cosine",
+          "mrr_difference": 0.0944,
+          "ci95": [
+            0.0863,
+            0.1024
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.1357,
+          "artist_mean_ci95": [
+            0.118,
+            0.1546
+          ],
+          "artists_better": 195,
+          "artists_worse": 30
+        },
+        {
+          "system": "no floor/competition",
+          "minus": "weights of the main run/competition",
+          "mrr_difference": -0.011,
+          "ci95": [
+            -0.0137,
+            -0.0081
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0108,
+          "artist_mean_ci95": [
+            -0.015,
+            -0.0067
+          ],
+          "artists_better": 78,
+          "artists_worse": 144
+        },
+        {
+          "system": "common dropped/competition",
+          "minus": "weights of the main run/competition",
+          "mrr_difference": -0.0103,
+          "ci95": [
+            -0.0125,
+            -0.0082
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0099,
+          "artist_mean_ci95": [
+            -0.0134,
+            -0.0066
+          ],
+          "artists_better": 64,
+          "artists_worse": 154
+        }
+      ]
+    },
+    "characters": {
+      "systems": {
+        "weights of the main run/cosine": {
+          "mrr": 0.3284,
+          "recall_at_1": 0.2447,
+          "recall_at_5": 0.4067,
+          "artist_mean_mrr": 0.2822,
+          "mrr_artists_with_fewer_than_20_songs": 0.144,
+          "component_weighted_mrr": 0.3358
+        },
+        "weights of the main run/competition": {
+          "mrr": 0.5506,
+          "recall_at_1": 0.4428,
+          "recall_at_5": 0.6731,
+          "artist_mean_mrr": 0.538,
+          "mrr_artists_with_fewer_than_20_songs": 0.4939,
+          "component_weighted_mrr": 0.5572
+        },
+        "no floor/cosine": {
+          "mrr": 0.3472,
+          "recall_at_1": 0.2616,
+          "recall_at_5": 0.4229,
+          "artist_mean_mrr": 0.3041,
+          "mrr_artists_with_fewer_than_20_songs": 0.1751,
+          "component_weighted_mrr": 0.355
+        },
+        "no floor/competition": {
+          "mrr": 0.5405,
+          "recall_at_1": 0.4322,
+          "recall_at_5": 0.66,
+          "artist_mean_mrr": 0.5287,
+          "mrr_artists_with_fewer_than_20_songs": 0.4836,
+          "component_weighted_mrr": 0.5469
+        },
+        "common dropped/cosine": {
+          "mrr": 0.4517,
+          "recall_at_1": 0.3496,
+          "recall_at_5": 0.5577,
+          "artist_mean_mrr": 0.4175,
+          "mrr_artists_with_fewer_than_20_songs": 0.3042,
+          "component_weighted_mrr": 0.4577
+        },
+        "common dropped/competition": {
+          "mrr": 0.545,
+          "recall_at_1": 0.4373,
+          "recall_at_5": 0.6693,
+          "artist_mean_mrr": 0.5325,
+          "mrr_artists_with_fewer_than_20_songs": 0.4915,
+          "component_weighted_mrr": 0.5515
+        }
+      },
+      "common_dropped": {
+        "cosine": {
+          "share": 0.02,
+          "features_left_out": 7163,
+          "development_mrr": {
+            "0.5": 0.3477,
+            "0.2": 0.3746,
+            "0.1": 0.4009,
+            "0.05": 0.4232,
+            "0.02": 0.437,
+            "0.01": 0.433
+          }
+        },
+        "competition": {
+          "share": 0.5,
+          "features_left_out": 145,
+          "development_mrr": {
+            "0.5": 0.5329,
+            "0.2": 0.5268,
+            "0.1": 0.5083,
+            "0.05": 0.4959,
+            "0.02": 0.4616,
+            "0.01": 0.4298
+          }
+        }
+      },
+      "differences": [
+        {
+          "system": "weights of the main run/competition",
+          "minus": "no floor/cosine",
+          "mrr_difference": 0.2034,
+          "ci95": [
+            0.1938,
+            0.2132
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.2338,
+          "artist_mean_ci95": [
+            0.2146,
+            0.2545
+          ],
+          "artists_better": 217,
+          "artists_worse": 7
+        },
+        {
+          "system": "weights of the main run/competition",
+          "minus": "common dropped/cosine",
+          "mrr_difference": 0.0989,
+          "ci95": [
+            0.0917,
+            0.1063
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.1205,
+          "artist_mean_ci95": [
+            0.1062,
+            0.1346
+          ],
+          "artists_better": 207,
+          "artists_worse": 18
+        },
+        {
+          "system": "no floor/competition",
+          "minus": "weights of the main run/competition",
+          "mrr_difference": -0.0101,
+          "ci95": [
+            -0.0129,
+            -0.0072
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0093,
+          "artist_mean_ci95": [
+            -0.013,
+            -0.0054
+          ],
+          "artists_better": 74,
+          "artists_worse": 147
+        },
+        {
+          "system": "common dropped/competition",
+          "minus": "weights of the main run/competition",
+          "mrr_difference": -0.0056,
+          "ci95": [
+            -0.0075,
+            -0.0039
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0054,
+          "artist_mean_ci95": [
+            -0.0079,
+            -0.003
+          ],
+          "artists_better": 76,
+          "artists_worse": 142
+        }
+      ]
+    }
+  },
+  "part_2_and_3_public_collections": {
+    "songshi": {
+      "attributed": 11732,
+      "authors": 160,
+      "settings": {
+        "words/strongest patterns dropped/as it is": {
+          "of_the_lyrics": 3,
+          "own": 0,
+          "first_fold": {
+            "0": 0.487,
+            "1": 0.393,
+            "3": 0.3885,
+            "10": 0.3803,
+            "30": 0.3585,
+            "100": 0.2984,
+            "300": 0.1939
+          }
+        },
+        "words/power/as it is": {
+          "of_the_lyrics": 0.1,
+          "own": 0.5,
+          "first_fold": {
+            "0.01": 0.4512,
+            "0.03": 0.453,
+            "0.1": 0.4615,
+            "0.25": 0.4816,
+            "0.5": 0.5049,
+            "0.75": 0.5043,
+            "1": 0.487
+          }
+        },
+        "words/competition/as it is": {
+          "of_the_lyrics": 1.0,
+          "own": 30.0,
+          "first_fold": {
+            "0.03": 0.2867,
+            "0.1": 0.3024,
+            "0.3": 0.3279,
+            "1": 0.379,
+            "3": 0.422,
+            "10": 0.4641,
+            "30": 0.4831
+          }
+        },
+        "words/strongest patterns dropped/even": {
+          "of_the_lyrics": 3,
+          "own": 0,
+          "first_fold": {
+            "0": 0.487,
+            "1": 0.4285,
+            "3": 0.4335,
+            "10": 0.4319,
+            "30": 0.43,
+            "100": 0.4294,
+            "300": 0.4388
+          }
+        },
+        "words/power/even": {
+          "of_the_lyrics": 0.1,
+          "own": 0.5,
+          "first_fold": {
+            "0.01": 0.4902,
+            "0.03": 0.4919,
+            "0.1": 0.4971,
+            "0.25": 0.5055,
+            "0.5": 0.516,
+            "0.75": 0.5116,
+            "1": 0.487
+          }
+        },
+        "words/competition/even": {
+          "of_the_lyrics": 1.0,
+          "own": 0.1,
+          "first_fold": {
+            "0.03": 0.5253,
+            "0.1": 0.5344,
+            "0.3": 0.5308,
+            "1": 0.5116,
+            "3": 0.4982,
+            "10": 0.4966,
+            "30": 0.4915
+          }
+        },
+        "characters/strongest patterns dropped/as it is": {
+          "of_the_lyrics": 3,
+          "own": 3,
+          "first_fold": {
+            "0": 0.5438,
+            "1": 0.5556,
+            "3": 0.5694,
+            "10": 0.523,
+            "30": 0.4323,
+            "100": 0.3067,
+            "300": 0.163
+          }
+        },
+        "characters/power/as it is": {
+          "of_the_lyrics": 0.03,
+          "own": 0.03,
+          "first_fold": {
+            "0.01": 0.6412,
+            "0.03": 0.6414,
+            "0.1": 0.6397,
+            "0.25": 0.6352,
+            "0.5": 0.6044,
+            "0.75": 0.5649,
+            "1": 0.5438
+          }
+        },
+        "characters/competition/as it is": {
+          "of_the_lyrics": 1.0,
+          "own": 10.0,
+          "first_fold": {
+            "0.03": 0.5089,
+            "0.1": 0.5203,
+            "0.3": 0.5455,
+            "1": 0.5842,
+            "3": 0.6177,
+            "10": 0.6326,
+            "30": 0.6191
+          }
+        },
+        "characters/strongest patterns dropped/even": {
+          "of_the_lyrics": 3,
+          "own": 300,
+          "first_fold": {
+            "0": 0.5438,
+            "1": 0.5827,
+            "3": 0.6065,
+            "10": 0.6058,
+            "30": 0.6056,
+            "100": 0.6038,
+            "300": 0.611
+          }
+        },
+        "characters/power/even": {
+          "of_the_lyrics": 0.03,
+          "own": 0.1,
+          "first_fold": {
+            "0.01": 0.6667,
+            "0.03": 0.6675,
+            "0.1": 0.6684,
+            "0.25": 0.6677,
+            "0.5": 0.6524,
+            "0.75": 0.6016,
+            "1": 0.5438
+          }
+        },
+        "characters/competition/even": {
+          "of_the_lyrics": 1.0,
+          "own": 0.3,
+          "first_fold": {
+            "0.03": 0.6443,
+            "0.1": 0.6584,
+            "0.3": 0.6605,
+            "1": 0.6498,
+            "3": 0.6301,
+            "10": 0.6022,
+            "30": 0.5748
+          }
+        },
+        "meaning/strongest patterns dropped/as it is": {
+          "of_the_lyrics": 1,
+          "own": 0,
+          "first_fold": {
+            "0": 0.2424,
+            "1": 0.2214,
+            "3": 0.222,
+            "10": 0.2017,
+            "30": 0.1602,
+            "100": 0.1116,
+            "300": 0.0765
+          }
+        },
+        "meaning/power/as it is": {
+          "of_the_lyrics": 0.25,
+          "own": 0.25,
+          "first_fold": {
+            "0.01": 0.2487,
+            "0.03": 0.2608,
+            "0.1": 0.2988,
+            "0.25": 0.349,
+            "0.5": 0.3368,
+            "0.75": 0.2889,
+            "1": 0.2424
+          }
+        },
+        "meaning/competition/as it is": {
+          "of_the_lyrics": 1.0,
+          "own": 10.0,
+          "first_fold": {
+            "0.03": 0.2578,
+            "0.1": 0.2691,
+            "0.3": 0.2732,
+            "1": 0.2745,
+            "3": 0.275,
+            "10": 0.2751,
+            "30": 0.2706
+          }
+        },
+        "meaning/strongest patterns dropped/even": {
+          "of_the_lyrics": 1,
+          "own": 0,
+          "first_fold": {
+            "0": 0.2424,
+            "1": 0.2224,
+            "3": 0.2223,
+            "10": 0.2113,
+            "30": 0.1785,
+            "100": 0.1456,
+            "300": 0.0966
+          }
+        },
+        "meaning/power/even": {
+          "of_the_lyrics": 0.25,
+          "own": 0.25,
+          "first_fold": {
+            "0.01": 0.3001,
+            "0.03": 0.3077,
+            "0.1": 0.3337,
+            "0.25": 0.3614,
+            "0.5": 0.3416,
+            "0.75": 0.2904,
+            "1": 0.2424
+          }
+        },
+        "meaning/competition/even": {
+          "of_the_lyrics": 1.0,
+          "own": 0.03,
+          "first_fold": {
+            "0.03": 0.3199,
+            "0.1": 0.317,
+            "0.3": 0.3102,
+            "1": 0.3015,
+            "3": 0.2899,
+            "10": 0.2753,
+            "30": 0.2575
+          }
+        }
+      },
+      "systems": {
+        "characters/average text subtracted/as it is": {
+          "mrr": 0.5652,
+          "recall_at_1": 0.4631,
+          "author_mean_mrr": 0.3479,
+          "mrr_authors_with_fewer_than_20_texts": 0.2374
+        },
+        "characters/competition, own setting/as it is": {
+          "mrr": 0.6451,
+          "recall_at_1": 0.5495,
+          "author_mean_mrr": 0.3473,
+          "mrr_authors_with_fewer_than_20_texts": 0.2107
+        },
+        "characters/competition, own setting/even": {
+          "mrr": 0.6651,
+          "recall_at_1": 0.5759,
+          "author_mean_mrr": 0.3129,
+          "mrr_authors_with_fewer_than_20_texts": 0.1525
+        },
+        "characters/competition, ridge at the average/even": {
+          "mrr": 0.6653,
+          "recall_at_1": 0.5777,
+          "author_mean_mrr": 0.3041,
+          "mrr_authors_with_fewer_than_20_texts": 0.1408
+        },
+        "characters/competition/as it is": {
+          "mrr": 0.5998,
+          "recall_at_1": 0.4931,
+          "author_mean_mrr": 0.3573,
+          "mrr_authors_with_fewer_than_20_texts": 0.2517
+        },
+        "characters/competition/even": {
+          "mrr": 0.6567,
+          "recall_at_1": 0.5639,
+          "author_mean_mrr": 0.3243,
+          "mrr_authors_with_fewer_than_20_texts": 0.1725
+        },
+        "characters/cosine/as it is": {
+          "mrr": 0.5562,
+          "recall_at_1": 0.4602,
+          "author_mean_mrr": 0.172,
+          "mrr_authors_with_fewer_than_20_texts": 0.0323
+        },
+        "characters/power, own setting/as it is": {
+          "mrr": 0.6449,
+          "recall_at_1": 0.5514,
+          "author_mean_mrr": 0.3323,
+          "mrr_authors_with_fewer_than_20_texts": 0.205
+        },
+        "characters/power, own setting/even": {
+          "mrr": 0.6725,
+          "recall_at_1": 0.5865,
+          "author_mean_mrr": 0.3766,
+          "mrr_authors_with_fewer_than_20_texts": 0.2433
+        },
+        "characters/power/as it is": {
+          "mrr": 0.6449,
+          "recall_at_1": 0.5514,
+          "author_mean_mrr": 0.3323,
+          "mrr_authors_with_fewer_than_20_texts": 0.205
+        },
+        "characters/power/even": {
+          "mrr": 0.671,
+          "recall_at_1": 0.5851,
+          "author_mean_mrr": 0.3797,
+          "mrr_authors_with_fewer_than_20_texts": 0.2481
+        },
+        "characters/strongest patterns dropped, own setting/as it is": {
+          "mrr": 0.5866,
+          "recall_at_1": 0.4882,
+          "author_mean_mrr": 0.3575,
+          "mrr_authors_with_fewer_than_20_texts": 0.2465
+        },
+        "characters/strongest patterns dropped, own setting/even": {
+          "mrr": 0.618,
+          "recall_at_1": 0.5396,
+          "author_mean_mrr": 0.2223,
+          "mrr_authors_with_fewer_than_20_texts": 0.0183
+        },
+        "characters/strongest patterns dropped/as it is": {
+          "mrr": 0.5866,
+          "recall_at_1": 0.4882,
+          "author_mean_mrr": 0.3575,
+          "mrr_authors_with_fewer_than_20_texts": 0.2465
+        },
+        "characters/strongest patterns dropped/even": {
+          "mrr": 0.6172,
+          "recall_at_1": 0.52,
+          "author_mean_mrr": 0.3512,
+          "mrr_authors_with_fewer_than_20_texts": 0.227
+        },
+        "joined/average text subtracted/as it is": {
+          "mrr": 0.5365,
+          "recall_at_1": 0.4343,
+          "author_mean_mrr": 0.3426,
+          "mrr_authors_with_fewer_than_20_texts": 0.2393
+        },
+        "joined/competition, own setting/as it is": {
+          "mrr": 0.6302,
+          "recall_at_1": 0.5315,
+          "author_mean_mrr": 0.3421,
+          "mrr_authors_with_fewer_than_20_texts": 0.2049
+        },
+        "joined/competition, own setting/even": {
+          "mrr": 0.6633,
+          "recall_at_1": 0.5765,
+          "author_mean_mrr": 0.327,
+          "mrr_authors_with_fewer_than_20_texts": 0.1776
+        },
+        "joined/competition, ridge at the average/even": {
+          "mrr": 0.6654,
+          "recall_at_1": 0.5784,
+          "author_mean_mrr": 0.3271,
+          "mrr_authors_with_fewer_than_20_texts": 0.1765
+        },
+        "joined/competition/as it is": {
+          "mrr": 0.5918,
+          "recall_at_1": 0.4824,
+          "author_mean_mrr": 0.3627,
+          "mrr_authors_with_fewer_than_20_texts": 0.2554
+        },
+        "joined/competition/even": {
+          "mrr": 0.648,
+          "recall_at_1": 0.5544,
+          "author_mean_mrr": 0.3384,
+          "mrr_authors_with_fewer_than_20_texts": 0.1936
+        },
+        "joined/cosine/as it is": {
+          "mrr": 0.5603,
+          "recall_at_1": 0.4568,
+          "author_mean_mrr": 0.2092,
+          "mrr_authors_with_fewer_than_20_texts": 0.0674
+        },
+        "joined/power, own setting/as it is": {
+          "mrr": 0.6528,
+          "recall_at_1": 0.562,
+          "author_mean_mrr": 0.3291,
+          "mrr_authors_with_fewer_than_20_texts": 0.1905
+        },
+        "joined/power, own setting/even": {
+          "mrr": 0.6713,
+          "recall_at_1": 0.5851,
+          "author_mean_mrr": 0.359,
+          "mrr_authors_with_fewer_than_20_texts": 0.2112
+        },
+        "joined/power/as it is": {
+          "mrr": 0.6488,
+          "recall_at_1": 0.5561,
+          "author_mean_mrr": 0.3435,
+          "mrr_authors_with_fewer_than_20_texts": 0.2111
+        },
+        "joined/power/even": {
+          "mrr": 0.6701,
+          "recall_at_1": 0.5843,
+          "author_mean_mrr": 0.3741,
+          "mrr_authors_with_fewer_than_20_texts": 0.2319
+        },
+        "joined/strongest patterns dropped, own setting/as it is": {
+          "mrr": 0.6386,
+          "recall_at_1": 0.5385,
+          "author_mean_mrr": 0.3351,
+          "mrr_authors_with_fewer_than_20_texts": 0.1791
+        },
+        "joined/strongest patterns dropped, own setting/even": {
+          "mrr": 0.6494,
+          "recall_at_1": 0.5609,
+          "author_mean_mrr": 0.2423,
+          "mrr_authors_with_fewer_than_20_texts": 0.0169
+        },
+        "joined/strongest patterns dropped/as it is": {
+          "mrr": 0.5637,
+          "recall_at_1": 0.4631,
+          "author_mean_mrr": 0.3561,
+          "mrr_authors_with_fewer_than_20_texts": 0.2482
+        },
+        "joined/strongest patterns dropped/even": {
+          "mrr": 0.5915,
+          "recall_at_1": 0.4904,
+          "author_mean_mrr": 0.3578,
+          "mrr_authors_with_fewer_than_20_texts": 0.2456
+        },
+        "meaning/average text subtracted/as it is": {
+          "mrr": 0.2307,
+          "recall_at_1": 0.136,
+          "author_mean_mrr": 0.1993,
+          "mrr_authors_with_fewer_than_20_texts": 0.1759
+        },
+        "meaning/competition, own setting/as it is": {
+          "mrr": 0.286,
+          "recall_at_1": 0.1746,
+          "author_mean_mrr": 0.2216,
+          "mrr_authors_with_fewer_than_20_texts": 0.1834
+        },
+        "meaning/competition, own setting/even": {
+          "mrr": 0.321,
+          "recall_at_1": 0.2147,
+          "author_mean_mrr": 0.2082,
+          "mrr_authors_with_fewer_than_20_texts": 0.151
+        },
+        "meaning/competition, ridge at the average/even": {
+          "mrr": 0.3163,
+          "recall_at_1": 0.2084,
+          "author_mean_mrr": 0.211,
+          "mrr_authors_with_fewer_than_20_texts": 0.1571
+        },
+        "meaning/competition/as it is": {
+          "mrr": 0.2859,
+          "recall_at_1": 0.1775,
+          "author_mean_mrr": 0.2198,
+          "mrr_authors_with_fewer_than_20_texts": 0.1827
+        },
+        "meaning/competition/even": {
+          "mrr": 0.3061,
+          "recall_at_1": 0.1944,
+          "author_mean_mrr": 0.2198,
+          "mrr_authors_with_fewer_than_20_texts": 0.1763
+        },
+        "meaning/cosine/as it is": {
+          "mrr": 0.2514,
+          "recall_at_1": 0.1345,
+          "author_mean_mrr": 0.1828,
+          "mrr_authors_with_fewer_than_20_texts": 0.1274
+        },
+        "meaning/power, own setting/as it is": {
+          "mrr": 0.358,
+          "recall_at_1": 0.2343,
+          "author_mean_mrr": 0.2256,
+          "mrr_authors_with_fewer_than_20_texts": 0.1533
+        },
+        "meaning/power, own setting/even": {
+          "mrr": 0.3669,
+          "recall_at_1": 0.2466,
+          "author_mean_mrr": 0.2136,
+          "mrr_authors_with_fewer_than_20_texts": 0.1327
+        },
+        "meaning/power/as it is": {
+          "mrr": 0.358,
+          "recall_at_1": 0.2343,
+          "author_mean_mrr": 0.2256,
+          "mrr_authors_with_fewer_than_20_texts": 0.1533
+        },
+        "meaning/power/even": {
+          "mrr": 0.3669,
+          "recall_at_1": 0.2466,
+          "author_mean_mrr": 0.2136,
+          "mrr_authors_with_fewer_than_20_texts": 0.1327
+        },
+        "meaning/strongest patterns dropped, own setting/as it is": {
+          "mrr": 0.2514,
+          "recall_at_1": 0.1345,
+          "author_mean_mrr": 0.1828,
+          "mrr_authors_with_fewer_than_20_texts": 0.1274
+        },
+        "meaning/strongest patterns dropped, own setting/even": {
+          "mrr": 0.2514,
+          "recall_at_1": 0.1345,
+          "author_mean_mrr": 0.1828,
+          "mrr_authors_with_fewer_than_20_texts": 0.1274
+        },
+        "meaning/strongest patterns dropped/as it is": {
+          "mrr": 0.2313,
+          "recall_at_1": 0.1371,
+          "author_mean_mrr": 0.1999,
+          "mrr_authors_with_fewer_than_20_texts": 0.1766
+        },
+        "meaning/strongest patterns dropped/even": {
+          "mrr": 0.2324,
+          "recall_at_1": 0.1357,
+          "author_mean_mrr": 0.2012,
+          "mrr_authors_with_fewer_than_20_texts": 0.1779
+        },
+        "words/average text subtracted/as it is": {
+          "mrr": 0.4043,
+          "recall_at_1": 0.2944,
+          "author_mean_mrr": 0.2523,
+          "mrr_authors_with_fewer_than_20_texts": 0.1741
+        },
+        "words/competition, own setting/as it is": {
+          "mrr": 0.5019,
+          "recall_at_1": 0.3869,
+          "author_mean_mrr": 0.2456,
+          "mrr_authors_with_fewer_than_20_texts": 0.135
+        },
+        "words/competition, own setting/even": {
+          "mrr": 0.5474,
+          "recall_at_1": 0.4529,
+          "author_mean_mrr": 0.2416,
+          "mrr_authors_with_fewer_than_20_texts": 0.1197
+        },
+        "words/competition, ridge at the average/even": {
+          "mrr": 0.546,
+          "recall_at_1": 0.4488,
+          "author_mean_mrr": 0.2512,
+          "mrr_authors_with_fewer_than_20_texts": 0.1299
+        },
+        "words/competition/as it is": {
+          "mrr": 0.3884,
+          "recall_at_1": 0.259,
+          "author_mean_mrr": 0.2518,
+          "mrr_authors_with_fewer_than_20_texts": 0.1936
+        },
+        "words/competition/even": {
+          "mrr": 0.5265,
+          "recall_at_1": 0.4219,
+          "author_mean_mrr": 0.2601,
+          "mrr_authors_with_fewer_than_20_texts": 0.1434
+        },
+        "words/cosine/as it is": {
+          "mrr": 0.5,
+          "recall_at_1": 0.3878,
+          "author_mean_mrr": 0.1895,
+          "mrr_authors_with_fewer_than_20_texts": 0.0714
+        },
+        "words/power, own setting/as it is": {
+          "mrr": 0.5183,
+          "recall_at_1": 0.4079,
+          "author_mean_mrr": 0.2406,
+          "mrr_authors_with_fewer_than_20_texts": 0.1368
+        },
+        "words/power, own setting/even": {
+          "mrr": 0.5313,
+          "recall_at_1": 0.4272,
+          "author_mean_mrr": 0.2603,
+          "mrr_authors_with_fewer_than_20_texts": 0.1412
+        },
+        "words/power/as it is": {
+          "mrr": 0.4744,
+          "recall_at_1": 0.3566,
+          "author_mean_mrr": 0.2599,
+          "mrr_authors_with_fewer_than_20_texts": 0.1827
+        },
+        "words/power/even": {
+          "mrr": 0.5099,
+          "recall_at_1": 0.4069,
+          "author_mean_mrr": 0.2784,
+          "mrr_authors_with_fewer_than_20_texts": 0.1801
+        },
+        "words/strongest patterns dropped, own setting/as it is": {
+          "mrr": 0.5,
+          "recall_at_1": 0.3878,
+          "author_mean_mrr": 0.1895,
+          "mrr_authors_with_fewer_than_20_texts": 0.0715
+        },
+        "words/strongest patterns dropped, own setting/even": {
+          "mrr": 0.5,
+          "recall_at_1": 0.3878,
+          "author_mean_mrr": 0.1895,
+          "mrr_authors_with_fewer_than_20_texts": 0.0714
+        },
+        "words/strongest patterns dropped/as it is": {
+          "mrr": 0.4055,
+          "recall_at_1": 0.2964,
+          "author_mean_mrr": 0.2465,
+          "mrr_authors_with_fewer_than_20_texts": 0.1733
+        },
+        "words/strongest patterns dropped/even": {
+          "mrr": 0.4469,
+          "recall_at_1": 0.3354,
+          "author_mean_mrr": 0.254,
+          "mrr_authors_with_fewer_than_20_texts": 0.1746
+        }
+      },
+      "setting_of_the_lyrics_minus_own_setting": [
+        {
+          "system": "words/strongest patterns dropped/as it is",
+          "minus": "words/strongest patterns dropped, own setting/as it is",
+          "mrr_difference": -0.0945,
+          "ci95": [
+            -0.1008,
+            -0.0886
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.057,
+          "artist_mean_ci95": [
+            0.0364,
+            0.0763
+          ],
+          "artists_better": 132,
+          "artists_worse": 28
+        },
+        {
+          "system": "characters/strongest patterns dropped/as it is",
+          "minus": "characters/strongest patterns dropped, own setting/as it is",
+          "mrr_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0,
+          "artist_mean_ci95": [
+            0.0,
+            0.0
+          ],
+          "artists_better": 0,
+          "artists_worse": 0
+        },
+        {
+          "system": "meaning/strongest patterns dropped/as it is",
+          "minus": "meaning/strongest patterns dropped, own setting/as it is",
+          "mrr_difference": -0.0201,
+          "ci95": [
+            -0.0228,
+            -0.0174
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0171,
+          "artist_mean_ci95": [
+            0.0059,
+            0.029
+          ],
+          "artists_better": 82,
+          "artists_worse": 78
+        },
+        {
+          "system": "joined/strongest patterns dropped/as it is",
+          "minus": "joined/strongest patterns dropped, own setting/as it is",
+          "mrr_difference": -0.0749,
+          "ci95": [
+            -0.0793,
+            -0.0706
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0211,
+          "artist_mean_ci95": [
+            0.0082,
+            0.0344
+          ],
+          "artists_better": 103,
+          "artists_worse": 56
+        },
+        {
+          "system": "words/power/as it is",
+          "minus": "words/power, own setting/as it is",
+          "mrr_difference": -0.044,
+          "ci95": [
+            -0.0476,
+            -0.0404
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0192,
+          "artist_mean_ci95": [
+            0.0096,
+            0.0294
+          ],
+          "artists_better": 115,
+          "artists_worse": 45
+        },
+        {
+          "system": "characters/power/as it is",
+          "minus": "characters/power, own setting/as it is",
+          "mrr_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0,
+          "artist_mean_ci95": [
+            0.0,
+            0.0
+          ],
+          "artists_better": 0,
+          "artists_worse": 0
+        },
+        {
+          "system": "meaning/power/as it is",
+          "minus": "meaning/power, own setting/as it is",
+          "mrr_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0,
+          "artist_mean_ci95": [
+            0.0,
+            0.0
+          ],
+          "artists_better": 0,
+          "artists_worse": 0
+        },
+        {
+          "system": "joined/power/as it is",
+          "minus": "joined/power, own setting/as it is",
+          "mrr_difference": -0.0039,
+          "ci95": [
+            -0.0059,
+            -0.0019
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0143,
+          "artist_mean_ci95": [
+            0.0101,
+            0.019
+          ],
+          "artists_better": 122,
+          "artists_worse": 37
+        },
+        {
+          "system": "words/competition/as it is",
+          "minus": "words/competition, own setting/as it is",
+          "mrr_difference": -0.1135,
+          "ci95": [
+            -0.1191,
+            -0.108
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0062,
+          "artist_mean_ci95": [
+            -0.01,
+            0.0219
+          ],
+          "artists_better": 91,
+          "artists_worse": 69
+        },
+        {
+          "system": "characters/competition/as it is",
+          "minus": "characters/competition, own setting/as it is",
+          "mrr_difference": -0.0453,
+          "ci95": [
+            -0.0494,
+            -0.041
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.01,
+          "artist_mean_ci95": [
+            0.0009,
+            0.0198
+          ],
+          "artists_better": 95,
+          "artists_worse": 64
+        },
+        {
+          "system": "meaning/competition/as it is",
+          "minus": "meaning/competition, own setting/as it is",
+          "mrr_difference": -0.0001,
+          "ci95": [
+            -0.0036,
+            0.0033
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": -0.0019,
+          "artist_mean_ci95": [
+            -0.0081,
+            0.0048
+          ],
+          "artists_better": 75,
+          "artists_worse": 84
+        },
+        {
+          "system": "joined/competition/as it is",
+          "minus": "joined/competition, own setting/as it is",
+          "mrr_difference": -0.0384,
+          "ci95": [
+            -0.0426,
+            -0.0342
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0206,
+          "artist_mean_ci95": [
+            0.0097,
+            0.033
+          ],
+          "artists_better": 101,
+          "artists_worse": 58
+        },
+        {
+          "system": "words/strongest patterns dropped/even",
+          "minus": "words/strongest patterns dropped, own setting/even",
+          "mrr_difference": -0.0531,
+          "ci95": [
+            -0.0586,
+            -0.0478
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0646,
+          "artist_mean_ci95": [
+            0.0477,
+            0.0831
+          ],
+          "artists_better": 134,
+          "artists_worse": 26
+        },
+        {
+          "system": "characters/strongest patterns dropped/even",
+          "minus": "characters/strongest patterns dropped, own setting/even",
+          "mrr_difference": -0.0008,
+          "ci95": [
+            -0.0062,
+            0.0045
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.1288,
+          "artist_mean_ci95": [
+            0.0994,
+            0.1616
+          ],
+          "artists_better": 117,
+          "artists_worse": 43
+        },
+        {
+          "system": "meaning/strongest patterns dropped/even",
+          "minus": "meaning/strongest patterns dropped, own setting/even",
+          "mrr_difference": -0.019,
+          "ci95": [
+            -0.0216,
+            -0.0163
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0184,
+          "artist_mean_ci95": [
+            0.0068,
+            0.0322
+          ],
+          "artists_better": 83,
+          "artists_worse": 77
+        },
+        {
+          "system": "joined/strongest patterns dropped/even",
+          "minus": "joined/strongest patterns dropped, own setting/even",
+          "mrr_difference": -0.0579,
+          "ci95": [
+            -0.0635,
+            -0.0526
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.1155,
+          "artist_mean_ci95": [
+            0.0841,
+            0.1498
+          ],
+          "artists_better": 117,
+          "artists_worse": 43
+        },
+        {
+          "system": "words/power/even",
+          "minus": "words/power, own setting/even",
+          "mrr_difference": -0.0214,
+          "ci95": [
+            -0.0244,
+            -0.0185
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0181,
+          "artist_mean_ci95": [
+            0.0103,
+            0.0262
+          ],
+          "artists_better": 113,
+          "artists_worse": 47
+        },
+        {
+          "system": "characters/power/even",
+          "minus": "characters/power, own setting/even",
+          "mrr_difference": -0.0015,
+          "ci95": [
+            -0.0025,
+            -0.0005
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0031,
+          "artist_mean_ci95": [
+            0.0014,
+            0.005
+          ],
+          "artists_better": 109,
+          "artists_worse": 48
+        },
+        {
+          "system": "meaning/power/even",
+          "minus": "meaning/power, own setting/even",
+          "mrr_difference": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0,
+          "artist_mean_ci95": [
+            0.0,
+            0.0
+          ],
+          "artists_better": 0,
+          "artists_worse": 0
+        },
+        {
+          "system": "joined/power/even",
+          "minus": "joined/power, own setting/even",
+          "mrr_difference": -0.0012,
+          "ci95": [
+            -0.0032,
+            0.0007
+          ],
+          "excludes_zero": false,
+          "artist_mean_difference": 0.0151,
+          "artist_mean_ci95": [
+            0.0111,
+            0.0194
+          ],
+          "artists_better": 132,
+          "artists_worse": 26
+        },
+        {
+          "system": "words/competition/even",
+          "minus": "words/competition, own setting/even",
+          "mrr_difference": -0.0209,
+          "ci95": [
+            -0.0247,
+            -0.0171
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0185,
+          "artist_mean_ci95": [
+            0.0109,
+            0.0264
+          ],
+          "artists_better": 91,
+          "artists_worse": 69
+        },
+        {
+          "system": "characters/competition/even",
+          "minus": "characters/competition, own setting/even",
+          "mrr_difference": -0.0084,
+          "ci95": [
+            -0.0107,
+            -0.0059
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0114,
+          "artist_mean_ci95": [
+            0.0071,
+            0.0161
+          ],
+          "artists_better": 100,
+          "artists_worse": 59
+        },
+        {
+          "system": "meaning/competition/even",
+          "minus": "meaning/competition, own setting/even",
+          "mrr_difference": -0.0149,
+          "ci95": [
+            -0.0193,
+            -0.0108
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0116,
+          "artist_mean_ci95": [
+            0.0017,
+            0.0213
+          ],
+          "artists_better": 93,
+          "artists_worse": 66
+        },
+        {
+          "system": "joined/competition/even",
+          "minus": "joined/competition, own setting/even",
+          "mrr_difference": -0.0153,
+          "ci95": [
+            -0.0187,
+            -0.0121
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0114,
+          "artist_mean_ci95": [
+            0.0046,
+            0.0186
+          ],
+          "artists_better": 88,
+          "artists_worse": 70
+        }
+      ],
+      "competition_minus_simple_rule": [
+        {
+          "system": "words/competition/as it is",
+          "minus": "words/strongest patterns dropped/as it is",
+          "mrr_difference": -0.0171,
+          "ci95": [
+            -0.0221,
+            -0.0125
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0053,
+          "artist_mean_ci95": [
+            -0.0051,
+            0.0164
+          ],
+          "artists_better": 69,
+          "artists_worse": 91
+        },
+        {
+          "system": "characters/competition/as it is",
+          "minus": "characters/strongest patterns dropped/as it is",
+          "mrr_difference": 0.0132,
+          "ci95": [
+            0.0082,
+            0.0185
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0002,
+          "artist_mean_ci95": [
+            -0.0086,
+            0.0086
+          ],
+          "artists_better": 75,
+          "artists_worse": 83
+        },
+        {
+          "system": "meaning/competition/as it is",
+          "minus": "meaning/strongest patterns dropped/as it is",
+          "mrr_difference": 0.0546,
+          "ci95": [
+            0.049,
+            0.0602
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0199,
+          "artist_mean_ci95": [
+            0.0056,
+            0.0332
+          ],
+          "artists_better": 93,
+          "artists_worse": 66
+        },
+        {
+          "system": "joined/competition/as it is",
+          "minus": "joined/strongest patterns dropped/as it is",
+          "mrr_difference": 0.028,
+          "ci95": [
+            0.0232,
+            0.0328
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0066,
+          "artist_mean_ci95": [
+            -0.0038,
+            0.0175
+          ],
+          "artists_better": 76,
+          "artists_worse": 83
+        },
+        {
+          "system": "words/competition/as it is",
+          "minus": "words/power/as it is",
+          "mrr_difference": -0.086,
+          "ci95": [
+            -0.0899,
+            -0.0823
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0081,
+          "artist_mean_ci95": [
+            -0.0154,
+            -0.0013
+          ],
+          "artists_better": 104,
+          "artists_worse": 56
+        },
+        {
+          "system": "characters/competition/as it is",
+          "minus": "characters/power/as it is",
+          "mrr_difference": -0.045,
+          "ci95": [
+            -0.049,
+            -0.0411
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.025,
+          "artist_mean_ci95": [
+            0.016,
+            0.0337
+          ],
+          "artists_better": 129,
+          "artists_worse": 30
+        },
+        {
+          "system": "meaning/competition/as it is",
+          "minus": "meaning/power/as it is",
+          "mrr_difference": -0.0721,
+          "ci95": [
+            -0.0754,
+            -0.0688
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0058,
+          "artist_mean_ci95": [
+            -0.0151,
+            0.0032
+          ],
+          "artists_better": 83,
+          "artists_worse": 76
+        },
+        {
+          "system": "joined/competition/as it is",
+          "minus": "joined/power/as it is",
+          "mrr_difference": -0.057,
+          "ci95": [
+            -0.061,
+            -0.0531
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0192,
+          "artist_mean_ci95": [
+            0.0101,
+            0.0278
+          ],
+          "artists_better": 120,
+          "artists_worse": 39
+        },
+        {
+          "system": "words/competition/even",
+          "minus": "words/strongest patterns dropped/even",
+          "mrr_difference": 0.0796,
+          "ci95": [
+            0.0756,
+            0.0836
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0061,
+          "artist_mean_ci95": [
+            -0.0051,
+            0.018
+          ],
+          "artists_better": 74,
+          "artists_worse": 86
+        },
+        {
+          "system": "characters/competition/even",
+          "minus": "characters/strongest patterns dropped/even",
+          "mrr_difference": 0.0396,
+          "ci95": [
+            0.0357,
+            0.0436
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0269,
+          "artist_mean_ci95": [
+            -0.039,
+            -0.0159
+          ],
+          "artists_better": 53,
+          "artists_worse": 106
+        },
+        {
+          "system": "meaning/competition/even",
+          "minus": "meaning/strongest patterns dropped/even",
+          "mrr_difference": 0.0737,
+          "ci95": [
+            0.0683,
+            0.079
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0186,
+          "artist_mean_ci95": [
+            0.0038,
+            0.0333
+          ],
+          "artists_better": 104,
+          "artists_worse": 55
+        },
+        {
+          "system": "joined/competition/even",
+          "minus": "joined/strongest patterns dropped/even",
+          "mrr_difference": 0.0565,
+          "ci95": [
+            0.0526,
+            0.0607
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0194,
+          "artist_mean_ci95": [
+            -0.0307,
+            -0.0087
+          ],
+          "artists_better": 55,
+          "artists_worse": 104
+        },
+        {
+          "system": "words/competition/even",
+          "minus": "words/power/even",
+          "mrr_difference": 0.0167,
+          "ci95": [
+            0.0133,
+            0.0202
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0183,
+          "artist_mean_ci95": [
+            -0.0257,
+            -0.0113
+          ],
+          "artists_better": 54,
+          "artists_worse": 106
+        },
+        {
+          "system": "characters/competition/even",
+          "minus": "characters/power/even",
+          "mrr_difference": -0.0143,
+          "ci95": [
+            -0.0177,
+            -0.0109
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0554,
+          "artist_mean_ci95": [
+            -0.0668,
+            -0.0451
+          ],
+          "artists_better": 26,
+          "artists_worse": 132
+        },
+        {
+          "system": "meaning/competition/even",
+          "minus": "meaning/power/even",
+          "mrr_difference": -0.0608,
+          "ci95": [
+            -0.0642,
+            -0.0574
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0062,
+          "artist_mean_ci95": [
+            -0.0034,
+            0.0159
+          ],
+          "artists_better": 91,
+          "artists_worse": 68
+        },
+        {
+          "system": "joined/competition/even",
+          "minus": "joined/power/even",
+          "mrr_difference": -0.0221,
+          "ci95": [
+            -0.0251,
+            -0.019
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0356,
+          "artist_mean_ci95": [
+            -0.0436,
+            -0.028
+          ],
+          "artists_better": 38,
+          "artists_worse": 121
+        },
+        {
+          "system": "words/competition/as it is",
+          "minus": "words/average text subtracted/as it is",
+          "mrr_difference": -0.0159,
+          "ci95": [
+            -0.021,
+            -0.0108
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0005,
+          "artist_mean_ci95": [
+            -0.0104,
+            0.0106
+          ],
+          "artists_better": 64,
+          "artists_worse": 95
+        },
+        {
+          "system": "characters/competition/as it is",
+          "minus": "characters/average text subtracted/as it is",
+          "mrr_difference": 0.0347,
+          "ci95": [
+            0.0295,
+            0.0403
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0094,
+          "artist_mean_ci95": [
+            -0.0012,
+            0.0207
+          ],
+          "artists_better": 79,
+          "artists_worse": 80
+        },
+        {
+          "system": "meaning/competition/as it is",
+          "minus": "meaning/average text subtracted/as it is",
+          "mrr_difference": 0.0552,
+          "ci95": [
+            0.0496,
+            0.0606
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0204,
+          "artist_mean_ci95": [
+            0.0062,
+            0.0345
+          ],
+          "artists_better": 93,
+          "artists_worse": 66
+        },
+        {
+          "system": "joined/competition/as it is",
+          "minus": "joined/average text subtracted/as it is",
+          "mrr_difference": 0.0553,
+          "ci95": [
+            0.0499,
+            0.0609
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0201,
+          "artist_mean_ci95": [
+            0.0082,
+            0.0321
+          ],
+          "artists_better": 84,
+          "artists_worse": 74
+        },
+        {
+          "system": "words/competition/even",
+          "minus": "words/average text subtracted/as it is",
+          "mrr_difference": 0.1223,
+          "ci95": [
+            0.1172,
+            0.1274
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0078,
+          "artist_mean_ci95": [
+            -0.0032,
+            0.02
+          ],
+          "artists_better": 62,
+          "artists_worse": 98
+        },
+        {
+          "system": "characters/competition/even",
+          "minus": "characters/average text subtracted/as it is",
+          "mrr_difference": 0.0916,
+          "ci95": [
+            0.0862,
+            0.0969
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0236,
+          "artist_mean_ci95": [
+            -0.0383,
+            -0.0103
+          ],
+          "artists_better": 48,
+          "artists_worse": 111
+        },
+        {
+          "system": "meaning/competition/even",
+          "minus": "meaning/average text subtracted/as it is",
+          "mrr_difference": 0.0753,
+          "ci95": [
+            0.0699,
+            0.0807
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": 0.0205,
+          "artist_mean_ci95": [
+            0.0069,
+            0.0337
+          ],
+          "artists_better": 102,
+          "artists_worse": 57
+        },
+        {
+          "system": "joined/competition/even",
+          "minus": "joined/average text subtracted/as it is",
+          "mrr_difference": 0.1116,
+          "ci95": [
+            0.1062,
+            0.1171
+          ],
+          "excludes_zero": true,
+          "artist_mean_difference": -0.0042,
+          "artist_mean_ci95": [
+            -0.0173,
+            0.0099
+          ],
+          "artists_better": 59,
+          "artists_worse": 100
+        }
+      ],
+      "ridge_at_the_average_of_an_even_crowd": {
+        "ridge": {
+          "words": 0.1838,
+          "characters": 0.1838,
+          "meaning": 0.1838
+        },
+        "minus_ridge_1": [
+          {
+            "system": "words/competition, ridge at the average/even",
+            "minus": "words/competition/even",
+            "mrr_difference": 0.0195,
+            "ci95": [
+              0.0163,
+              0.0227
+            ],
+            "excludes_zero": true,
+            "artist_mean_difference": -0.0089,
+            "artist_mean_ci95": [
+              -0.0149,
+              -0.0032
+            ],
+            "artists_better": 71,
+            "artists_worse": 89
+          },
+          {
+            "system": "characters/competition, ridge at the average/even",
+            "minus": "characters/competition/even",
+            "mrr_difference": 0.0085,
+            "ci95": [
+              0.0056,
+              0.0114
+            ],
+            "excludes_zero": true,
+            "artist_mean_difference": -0.0202,
+            "artist_mean_ci95": [
+              -0.0275,
+              -0.0136
+            ],
+            "artists_better": 55,
+            "artists_worse": 104
+          },
+          {
+            "system": "meaning/competition, ridge at the average/even",
+            "minus": "meaning/competition/even",
+            "mrr_difference": 0.0102,
+            "ci95": [
+              0.0073,
+              0.0132
+            ],
+            "excludes_zero": true,
+            "artist_mean_difference": -0.0089,
+            "artist_mean_ci95": [
+              -0.0151,
+              -0.0026
+            ],
+            "artists_better": 69,
+            "artists_worse": 89
+          },
+          {
+            "system": "joined/competition, ridge at the average/even",
+            "minus": "joined/competition/even",
+            "mrr_difference": 0.0174,
+            "ci95": [
+              0.0144,
+              0.0205
+            ],
+            "excludes_zero": true,
+            "artist_mean_difference": -0.0114,
+            "artist_mean_ci95": [
+              -0.018,
+              -0.0051
+            ],
+            "artists_better": 59,
+            "artists_worse": 99
+          }
+        ]
+      },
+      "by_number_of_texts": {
+        "5-9": {
+          "authors": 41,
+          "attributed": 204,
+          "characters/average text subtracted/as it is": 0.1629,
+          "characters/competition/as it is": 0.1678,
+          "characters/competition/even": 0.1132,
+          "characters/cosine/as it is": 0.0109,
+          "characters/power/as it is": 0.1352,
+          "characters/power/even": 0.1484,
+          "characters/strongest patterns dropped/as it is": 0.1742,
+          "characters/strongest patterns dropped/even": 0.1557,
+          "joined/average text subtracted/as it is": 0.1777,
+          "joined/competition/as it is": 0.1917,
+          "joined/competition/even": 0.1446,
+          "joined/cosine/as it is": 0.041,
+          "joined/power/as it is": 0.152,
+          "joined/power/even": 0.1545,
+          "joined/strongest patterns dropped/as it is": 0.1841,
+          "joined/strongest patterns dropped/even": 0.1845,
+          "meaning/average text subtracted/as it is": 0.1366,
+          "meaning/competition/as it is": 0.1288,
+          "meaning/competition/even": 0.1261,
+          "meaning/cosine/as it is": 0.0692,
+          "meaning/power/as it is": 0.0898,
+          "meaning/power/even": 0.0731,
+          "meaning/strongest patterns dropped/as it is": 0.1392,
+          "meaning/strongest patterns dropped/even": 0.1466,
+          "words/average text subtracted/as it is": 0.1503,
+          "words/competition/as it is": 0.1653,
+          "words/competition/even": 0.1269,
+          "words/cosine/as it is": 0.0534,
+          "words/power/as it is": 0.1505,
+          "words/power/even": 0.1453,
+          "words/strongest patterns dropped/as it is": 0.1464,
+          "words/strongest patterns dropped/even": 0.1503
+        },
+        "10-19": {
+          "authors": 32,
+          "attributed": 351,
+          "characters/average text subtracted/as it is": 0.2807,
+          "characters/competition/as it is": 0.3004,
+          "characters/competition/even": 0.207,
+          "characters/cosine/as it is": 0.0447,
+          "characters/power/as it is": 0.2455,
+          "characters/power/even": 0.306,
+          "characters/strongest patterns dropped/as it is": 0.2884,
+          "characters/strongest patterns dropped/even": 0.2684,
+          "joined/average text subtracted/as it is": 0.275,
+          "joined/competition/as it is": 0.2925,
+          "joined/competition/even": 0.222,
+          "joined/cosine/as it is": 0.0827,
+          "joined/power/as it is": 0.2454,
+          "joined/power/even": 0.2768,
+          "joined/strongest patterns dropped/as it is": 0.2855,
+          "joined/strongest patterns dropped/even": 0.2811,
+          "meaning/average text subtracted/as it is": 0.1987,
+          "meaning/competition/as it is": 0.214,
+          "meaning/competition/even": 0.2055,
+          "meaning/cosine/as it is": 0.1612,
+          "meaning/power/as it is": 0.1902,
+          "meaning/power/even": 0.1674,
+          "meaning/strongest patterns dropped/as it is": 0.1983,
+          "meaning/strongest patterns dropped/even": 0.1961,
+          "words/average text subtracted/as it is": 0.1879,
+          "words/competition/as it is": 0.2101,
+          "words/competition/even": 0.1529,
+          "words/cosine/as it is": 0.0819,
+          "words/power/as it is": 0.2015,
+          "words/power/even": 0.2004,
+          "words/strongest patterns dropped/as it is": 0.189,
+          "words/strongest patterns dropped/even": 0.1887
+        },
+        "20-49": {
+          "authors": 22,
+          "attributed": 480,
+          "characters/average text subtracted/as it is": 0.3024,
+          "characters/competition/as it is": 0.3096,
+          "characters/competition/even": 0.2075,
+          "characters/cosine/as it is": 0.0514,
+          "characters/power/as it is": 0.2469,
+          "characters/power/even": 0.3531,
+          "characters/strongest patterns dropped/as it is": 0.3075,
+          "characters/strongest patterns dropped/even": 0.2774,
+          "joined/average text subtracted/as it is": 0.2984,
+          "joined/competition/as it is": 0.3109,
+          "joined/competition/even": 0.2284,
+          "joined/cosine/as it is": 0.0829,
+          "joined/power/as it is": 0.252,
+          "joined/power/even": 0.3261,
+          "joined/strongest patterns dropped/as it is": 0.3224,
+          "joined/strongest patterns dropped/even": 0.2939,
+          "meaning/average text subtracted/as it is": 0.1586,
+          "meaning/competition/as it is": 0.1708,
+          "meaning/competition/even": 0.1578,
+          "meaning/cosine/as it is": 0.1651,
+          "meaning/power/as it is": 0.1635,
+          "meaning/power/even": 0.1439,
+          "meaning/strongest patterns dropped/as it is": 0.1569,
+          "meaning/strongest patterns dropped/even": 0.1569,
+          "words/average text subtracted/as it is": 0.2103,
+          "words/competition/as it is": 0.2178,
+          "words/competition/even": 0.1679,
+          "words/cosine/as it is": 0.1041,
+          "words/power/as it is": 0.2004,
+          "words/power/even": 0.2355,
+          "words/strongest patterns dropped/as it is": 0.2064,
+          "words/strongest patterns dropped/even": 0.183
+        },
+        "50-99": {
+          "authors": 28,
+          "attributed": 1547,
+          "characters/average text subtracted/as it is": 0.4488,
+          "characters/competition/as it is": 0.437,
+          "characters/competition/even": 0.4217,
+          "characters/cosine/as it is": 0.1817,
+          "characters/power/as it is": 0.4037,
+          "characters/power/even": 0.4754,
+          "characters/strongest patterns dropped/as it is": 0.4487,
+          "characters/strongest patterns dropped/even": 0.4458,
+          "joined/average text subtracted/as it is": 0.4436,
+          "joined/competition/as it is": 0.4429,
+          "joined/competition/even": 0.4337,
+          "joined/cosine/as it is": 0.2495,
+          "joined/power/as it is": 0.4256,
+          "joined/power/even": 0.4769,
+          "joined/strongest patterns dropped/as it is": 0.4479,
+          "joined/strongest patterns dropped/even": 0.4444,
+          "meaning/average text subtracted/as it is": 0.2522,
+          "meaning/competition/as it is": 0.2644,
+          "meaning/competition/even": 0.2718,
+          "meaning/cosine/as it is": 0.2786,
+          "meaning/power/as it is": 0.2978,
+          "meaning/power/even": 0.292,
+          "meaning/strongest patterns dropped/as it is": 0.2532,
+          "meaning/strongest patterns dropped/even": 0.2533,
+          "words/average text subtracted/as it is": 0.3135,
+          "words/competition/as it is": 0.2811,
+          "words/competition/even": 0.3186,
+          "words/cosine/as it is": 0.2072,
+          "words/power/as it is": 0.2884,
+          "words/power/even": 0.3246,
+          "words/strongest patterns dropped/as it is": 0.3056,
+          "words/strongest patterns dropped/even": 0.3084
+        },
+        "100 or more": {
+          "authors": 37,
+          "attributed": 9150,
+          "characters/average text subtracted/as it is": 0.6185,
+          "characters/competition/as it is": 0.6637,
+          "characters/competition/even": 0.7494,
+          "characters/cosine/as it is": 0.6778,
+          "characters/power/as it is": 0.7332,
+          "characters/power/even": 0.7464,
+          "characters/strongest patterns dropped/as it is": 0.6452,
+          "characters/strongest patterns dropped/even": 0.6876,
+          "joined/average text subtracted/as it is": 0.5827,
+          "joined/competition/as it is": 0.6521,
+          "joined/competition/even": 0.7339,
+          "joined/cosine/as it is": 0.6678,
+          "joined/power/as it is": 0.734,
+          "joined/power/even": 0.7474,
+          "joined/strongest patterns dropped/as it is": 0.6151,
+          "joined/strongest patterns dropped/even": 0.653,
+          "meaning/average text subtracted/as it is": 0.2342,
+          "meaning/competition/as it is": 0.3018,
+          "meaning/competition/even": 0.3275,
+          "meaning/cosine/as it is": 0.2588,
+          "meaning/power/as it is": 0.3908,
+          "meaning/power/even": 0.4054,
+          "meaning/strongest patterns dropped/as it is": 0.2348,
+          "meaning/strongest patterns dropped/even": 0.2361,
+          "words/average text subtracted/as it is": 0.4438,
+          "words/competition/as it is": 0.4273,
+          "words/competition/even": 0.6037,
+          "words/cosine/as it is": 0.5963,
+          "words/power/as it is": 0.5379,
+          "words/power/even": 0.5756,
+          "words/strongest patterns dropped/as it is": 0.447,
+          "words/strongest patterns dropped/even": 0.5007
+        }
+      },
+      "wrong_authors_by_number_of_texts": {
+        "words/cosine/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.2431,
+            "ci95": [
+              0.2263,
+              0.261
+            ],
+            "first_as_a_multiple_of_their_share": 0.088
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.3387,
+            "ci95": [
+              0.3166,
+              0.3619
+            ],
+            "first_as_a_multiple_of_their_share": 0.1
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4767,
+            "ci95": [
+              0.4387,
+              0.5126
+            ],
+            "first_as_a_multiple_of_their_share": 0.175
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.6388,
+            "ci95": [
+              0.6117,
+              0.6687
+            ],
+            "first_as_a_multiple_of_their_share": 0.302
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.8415,
+            "ci95": [
+              0.8188,
+              0.864
+            ],
+            "first_as_a_multiple_of_their_share": 3.864
+          }
+        },
+        "words/average text subtracted/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5092,
+            "ci95": [
+              0.5069,
+              0.5115
+            ],
+            "first_as_a_multiple_of_their_share": 1.027
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5082,
+            "ci95": [
+              0.5063,
+              0.51
+            ],
+            "first_as_a_multiple_of_their_share": 0.873
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5049,
+            "ci95": [
+              0.4991,
+              0.5089
+            ],
+            "first_as_a_multiple_of_their_share": 0.836
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.504,
+            "ci95": [
+              0.5007,
+              0.5071
+            ],
+            "first_as_a_multiple_of_their_share": 0.884
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.4759,
+            "ci95": [
+              0.4676,
+              0.4836
+            ],
+            "first_as_a_multiple_of_their_share": 1.27
+          }
+        },
+        "words/strongest patterns dropped/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5039,
+            "ci95": [
+              0.5014,
+              0.5063
+            ],
+            "first_as_a_multiple_of_their_share": 1.156
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5046,
+            "ci95": [
+              0.5022,
+              0.5069
+            ],
+            "first_as_a_multiple_of_their_share": 0.999
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.507,
+            "ci95": [
+              0.5049,
+              0.5093
+            ],
+            "first_as_a_multiple_of_their_share": 0.853
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5045,
+            "ci95": [
+              0.5007,
+              0.5079
+            ],
+            "first_as_a_multiple_of_their_share": 0.893
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.4835,
+            "ci95": [
+              0.4766,
+              0.4902
+            ],
+            "first_as_a_multiple_of_their_share": 0.996
+          }
+        },
+        "words/power/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.429,
+            "ci95": [
+              0.4262,
+              0.4319
+            ],
+            "first_as_a_multiple_of_their_share": 1.11
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4493,
+            "ci95": [
+              0.4454,
+              0.4534
+            ],
+            "first_as_a_multiple_of_their_share": 0.905
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4793,
+            "ci95": [
+              0.4713,
+              0.4873
+            ],
+            "first_as_a_multiple_of_their_share": 0.724
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5221,
+            "ci95": [
+              0.5143,
+              0.5302
+            ],
+            "first_as_a_multiple_of_their_share": 0.659
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6217,
+            "ci95": [
+              0.6036,
+              0.6417
+            ],
+            "first_as_a_multiple_of_their_share": 1.389
+          }
+        },
+        "words/competition/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4648,
+            "ci95": [
+              0.463,
+              0.4663
+            ],
+            "first_as_a_multiple_of_their_share": 1.478
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4758,
+            "ci95": [
+              0.4738,
+              0.4779
+            ],
+            "first_as_a_multiple_of_their_share": 1.173
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.492,
+            "ci95": [
+              0.4879,
+              0.4961
+            ],
+            "first_as_a_multiple_of_their_share": 0.905
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5135,
+            "ci95": [
+              0.5097,
+              0.5178
+            ],
+            "first_as_a_multiple_of_their_share": 0.709
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5561,
+            "ci95": [
+              0.5488,
+              0.564
+            ],
+            "first_as_a_multiple_of_their_share": 0.588
+          }
+        },
+        "words/strongest patterns dropped/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4798,
+            "ci95": [
+              0.4764,
+              0.4828
+            ],
+            "first_as_a_multiple_of_their_share": 0.956
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4754,
+            "ci95": [
+              0.4717,
+              0.4788
+            ],
+            "first_as_a_multiple_of_their_share": 0.819
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4823,
+            "ci95": [
+              0.4766,
+              0.4886
+            ],
+            "first_as_a_multiple_of_their_share": 0.667
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5128,
+            "ci95": [
+              0.5059,
+              0.5194
+            ],
+            "first_as_a_multiple_of_their_share": 0.835
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5457,
+            "ci95": [
+              0.5379,
+              0.5536
+            ],
+            "first_as_a_multiple_of_their_share": 1.538
+          }
+        },
+        "words/power/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4372,
+            "ci95": [
+              0.4329,
+              0.4418
+            ],
+            "first_as_a_multiple_of_their_share": 0.842
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4654,
+            "ci95": [
+              0.4595,
+              0.4717
+            ],
+            "first_as_a_multiple_of_their_share": 0.691
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5012,
+            "ci95": [
+              0.4911,
+              0.5107
+            ],
+            "first_as_a_multiple_of_their_share": 0.689
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.528,
+            "ci95": [
+              0.5197,
+              0.5367
+            ],
+            "first_as_a_multiple_of_their_share": 0.956
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5798,
+            "ci95": [
+              0.5697,
+              0.5897
+            ],
+            "first_as_a_multiple_of_their_share": 1.674
+          }
+        },
+        "words/competition/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4226,
+            "ci95": [
+              0.4195,
+              0.426
+            ],
+            "first_as_a_multiple_of_their_share": 0.487
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4433,
+            "ci95": [
+              0.4386,
+              0.4482
+            ],
+            "first_as_a_multiple_of_their_share": 0.381
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4768,
+            "ci95": [
+              0.4664,
+              0.4876
+            ],
+            "first_as_a_multiple_of_their_share": 0.399
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5288,
+            "ci95": [
+              0.5187,
+              0.5395
+            ],
+            "first_as_a_multiple_of_their_share": 0.821
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6303,
+            "ci95": [
+              0.6134,
+              0.6477
+            ],
+            "first_as_a_multiple_of_their_share": 2.628
+          }
+        },
+        "characters/cosine/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.1786,
+            "ci95": [
+              0.1589,
+              0.1998
+            ],
+            "first_as_a_multiple_of_their_share": 0.001
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.3318,
+            "ci95": [
+              0.2986,
+              0.366
+            ],
+            "first_as_a_multiple_of_their_share": 0.001
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5044,
+            "ci95": [
+              0.4612,
+              0.5449
+            ],
+            "first_as_a_multiple_of_their_share": 0.016
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.6796,
+            "ci95": [
+              0.6529,
+              0.707
+            ],
+            "first_as_a_multiple_of_their_share": 0.044
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.8723,
+            "ci95": [
+              0.851,
+              0.8931
+            ],
+            "first_as_a_multiple_of_their_share": 4.345
+          }
+        },
+        "characters/average text subtracted/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5158,
+            "ci95": [
+              0.5141,
+              0.5173
+            ],
+            "first_as_a_multiple_of_their_share": 0.463
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5113,
+            "ci95": [
+              0.5088,
+              0.5136
+            ],
+            "first_as_a_multiple_of_their_share": 0.523
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5058,
+            "ci95": [
+              0.5014,
+              0.5094
+            ],
+            "first_as_a_multiple_of_their_share": 0.623
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.4975,
+            "ci95": [
+              0.4935,
+              0.5014
+            ],
+            "first_as_a_multiple_of_their_share": 1.059
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.4701,
+            "ci95": [
+              0.462,
+              0.4779
+            ],
+            "first_as_a_multiple_of_their_share": 2.212
+          }
+        },
+        "characters/strongest patterns dropped/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5137,
+            "ci95": [
+              0.5127,
+              0.5146
+            ],
+            "first_as_a_multiple_of_their_share": 0.645
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5111,
+            "ci95": [
+              0.5091,
+              0.5126
+            ],
+            "first_as_a_multiple_of_their_share": 0.705
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5088,
+            "ci95": [
+              0.5074,
+              0.5102
+            ],
+            "first_as_a_multiple_of_their_share": 0.647
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.4999,
+            "ci95": [
+              0.4979,
+              0.5018
+            ],
+            "first_as_a_multiple_of_their_share": 0.903
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.469,
+            "ci95": [
+              0.4601,
+              0.477
+            ],
+            "first_as_a_multiple_of_their_share": 1.951
+          }
+        },
+        "characters/power/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4075,
+            "ci95": [
+              0.4043,
+              0.4108
+            ],
+            "first_as_a_multiple_of_their_share": 0.466
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4341,
+            "ci95": [
+              0.4283,
+              0.4398
+            ],
+            "first_as_a_multiple_of_their_share": 0.432
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4729,
+            "ci95": [
+              0.4622,
+              0.4832
+            ],
+            "first_as_a_multiple_of_their_share": 0.421
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5312,
+            "ci95": [
+              0.5214,
+              0.5415
+            ],
+            "first_as_a_multiple_of_their_share": 0.546
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6566,
+            "ci95": [
+              0.6348,
+              0.68
+            ],
+            "first_as_a_multiple_of_their_share": 2.806
+          }
+        },
+        "characters/competition/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4604,
+            "ci95": [
+              0.4587,
+              0.4621
+            ],
+            "first_as_a_multiple_of_their_share": 1.032
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.473,
+            "ci95": [
+              0.4702,
+              0.4758
+            ],
+            "first_as_a_multiple_of_their_share": 0.914
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4915,
+            "ci95": [
+              0.4864,
+              0.4963
+            ],
+            "first_as_a_multiple_of_their_share": 0.821
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5153,
+            "ci95": [
+              0.5107,
+              0.5201
+            ],
+            "first_as_a_multiple_of_their_share": 0.87
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5624,
+            "ci95": [
+              0.5545,
+              0.5708
+            ],
+            "first_as_a_multiple_of_their_share": 1.249
+          }
+        },
+        "characters/strongest patterns dropped/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4897,
+            "ci95": [
+              0.4872,
+              0.4917
+            ],
+            "first_as_a_multiple_of_their_share": 0.44
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4721,
+            "ci95": [
+              0.4678,
+              0.4761
+            ],
+            "first_as_a_multiple_of_their_share": 0.49
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4777,
+            "ci95": [
+              0.4699,
+              0.4861
+            ],
+            "first_as_a_multiple_of_their_share": 0.414
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5084,
+            "ci95": [
+              0.5004,
+              0.5164
+            ],
+            "first_as_a_multiple_of_their_share": 0.757
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5437,
+            "ci95": [
+              0.5337,
+              0.5533
+            ],
+            "first_as_a_multiple_of_their_share": 2.625
+          }
+        },
+        "characters/power/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4184,
+            "ci95": [
+              0.4135,
+              0.4233
+            ],
+            "first_as_a_multiple_of_their_share": 0.423
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4568,
+            "ci95": [
+              0.4483,
+              0.4653
+            ],
+            "first_as_a_multiple_of_their_share": 0.44
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.506,
+            "ci95": [
+              0.4925,
+              0.5191
+            ],
+            "first_as_a_multiple_of_their_share": 0.573
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5402,
+            "ci95": [
+              0.5302,
+              0.5505
+            ],
+            "first_as_a_multiple_of_their_share": 1.005
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5963,
+            "ci95": [
+              0.5853,
+              0.6067
+            ],
+            "first_as_a_multiple_of_their_share": 2.402
+          }
+        },
+        "characters/competition/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4042,
+            "ci95": [
+              0.4007,
+              0.4079
+            ],
+            "first_as_a_multiple_of_their_share": 0.136
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4281,
+            "ci95": [
+              0.4218,
+              0.4345
+            ],
+            "first_as_a_multiple_of_their_share": 0.128
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4719,
+            "ci95": [
+              0.458,
+              0.4864
+            ],
+            "first_as_a_multiple_of_their_share": 0.157
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5416,
+            "ci95": [
+              0.5291,
+              0.5549
+            ],
+            "first_as_a_multiple_of_their_share": 0.553
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6577,
+            "ci95": [
+              0.6392,
+              0.6767
+            ],
+            "first_as_a_multiple_of_their_share": 3.602
+          }
+        },
+        "meaning/cosine/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.2367,
+            "ci95": [
+              0.2113,
+              0.2626
+            ],
+            "first_as_a_multiple_of_their_share": 0.124
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.3842,
+            "ci95": [
+              0.3308,
+              0.4288
+            ],
+            "first_as_a_multiple_of_their_share": 0.387
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5536,
+            "ci95": [
+              0.4933,
+              0.6046
+            ],
+            "first_as_a_multiple_of_their_share": 1.062
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.6469,
+            "ci95": [
+              0.6006,
+              0.6896
+            ],
+            "first_as_a_multiple_of_their_share": 1.806
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.7549,
+            "ci95": [
+              0.7372,
+              0.7718
+            ],
+            "first_as_a_multiple_of_their_share": 1.875
+          }
+        },
+        "meaning/average text subtracted/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5033,
+            "ci95": [
+              0.5018,
+              0.505
+            ],
+            "first_as_a_multiple_of_their_share": 0.479
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5006,
+            "ci95": [
+              0.4975,
+              0.5034
+            ],
+            "first_as_a_multiple_of_their_share": 0.63
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4993,
+            "ci95": [
+              0.4949,
+              0.5034
+            ],
+            "first_as_a_multiple_of_their_share": 0.934
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5,
+            "ci95": [
+              0.4959,
+              0.5038
+            ],
+            "first_as_a_multiple_of_their_share": 1.396
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.4961,
+            "ci95": [
+              0.4929,
+              0.4992
+            ],
+            "first_as_a_multiple_of_their_share": 1.652
+          }
+        },
+        "meaning/strongest patterns dropped/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5033,
+            "ci95": [
+              0.5022,
+              0.5045
+            ],
+            "first_as_a_multiple_of_their_share": 0.489
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5014,
+            "ci95": [
+              0.4991,
+              0.5035
+            ],
+            "first_as_a_multiple_of_their_share": 0.632
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5,
+            "ci95": [
+              0.4968,
+              0.5028
+            ],
+            "first_as_a_multiple_of_their_share": 0.933
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.4999,
+            "ci95": [
+              0.4969,
+              0.5028
+            ],
+            "first_as_a_multiple_of_their_share": 1.399
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.495,
+            "ci95": [
+              0.4922,
+              0.4977
+            ],
+            "first_as_a_multiple_of_their_share": 1.637
+          }
+        },
+        "meaning/power/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.3614,
+            "ci95": [
+              0.3556,
+              0.3675
+            ],
+            "first_as_a_multiple_of_their_share": 0.295
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4081,
+            "ci95": [
+              0.3941,
+              0.4205
+            ],
+            "first_as_a_multiple_of_their_share": 0.457
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.487,
+            "ci95": [
+              0.4653,
+              0.507
+            ],
+            "first_as_a_multiple_of_their_share": 0.735
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5713,
+            "ci95": [
+              0.5504,
+              0.592
+            ],
+            "first_as_a_multiple_of_their_share": 1.388
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6918,
+            "ci95": [
+              0.6732,
+              0.71
+            ],
+            "first_as_a_multiple_of_their_share": 2.138
+          }
+        },
+        "meaning/competition/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4626,
+            "ci95": [
+              0.461,
+              0.4644
+            ],
+            "first_as_a_multiple_of_their_share": 0.774
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4733,
+            "ci95": [
+              0.469,
+              0.4771
+            ],
+            "first_as_a_multiple_of_their_share": 0.876
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4949,
+            "ci95": [
+              0.4886,
+              0.5009
+            ],
+            "first_as_a_multiple_of_their_share": 0.999
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5169,
+            "ci95": [
+              0.5104,
+              0.5232
+            ],
+            "first_as_a_multiple_of_their_share": 1.185
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5561,
+            "ci95": [
+              0.5489,
+              0.5634
+            ],
+            "first_as_a_multiple_of_their_share": 1.224
+          }
+        },
+        "meaning/strongest patterns dropped/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4898,
+            "ci95": [
+              0.4845,
+              0.4955
+            ],
+            "first_as_a_multiple_of_their_share": 0.478
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4909,
+            "ci95": [
+              0.484,
+              0.498
+            ],
+            "first_as_a_multiple_of_their_share": 0.613
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5,
+            "ci95": [
+              0.4902,
+              0.5099
+            ],
+            "first_as_a_multiple_of_their_share": 0.9
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5045,
+            "ci95": [
+              0.4949,
+              0.5141
+            ],
+            "first_as_a_multiple_of_their_share": 1.409
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5161,
+            "ci95": [
+              0.5078,
+              0.5237
+            ],
+            "first_as_a_multiple_of_their_share": 1.678
+          }
+        },
+        "meaning/power/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.3597,
+            "ci95": [
+              0.3532,
+              0.3669
+            ],
+            "first_as_a_multiple_of_their_share": 0.213
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4115,
+            "ci95": [
+              0.3967,
+              0.4241
+            ],
+            "first_as_a_multiple_of_their_share": 0.318
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4949,
+            "ci95": [
+              0.4721,
+              0.5162
+            ],
+            "first_as_a_multiple_of_their_share": 0.599
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5724,
+            "ci95": [
+              0.5512,
+              0.5935
+            ],
+            "first_as_a_multiple_of_their_share": 1.353
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6848,
+            "ci95": [
+              0.6659,
+              0.7029
+            ],
+            "first_as_a_multiple_of_their_share": 2.464
+          }
+        },
+        "meaning/competition/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4442,
+            "ci95": [
+              0.4409,
+              0.4478
+            ],
+            "first_as_a_multiple_of_their_share": 0.55
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4601,
+            "ci95": [
+              0.4535,
+              0.4662
+            ],
+            "first_as_a_multiple_of_their_share": 0.641
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4945,
+            "ci95": [
+              0.4826,
+              0.5055
+            ],
+            "first_as_a_multiple_of_their_share": 0.817
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5265,
+            "ci95": [
+              0.5149,
+              0.5375
+            ],
+            "first_as_a_multiple_of_their_share": 1.279
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5816,
+            "ci95": [
+              0.5704,
+              0.5923
+            ],
+            "first_as_a_multiple_of_their_share": 1.722
+          }
+        },
+        "joined/cosine/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.1978,
+            "ci95": [
+              0.1794,
+              0.2173
+            ],
+            "first_as_a_multiple_of_their_share": 0.005
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.3356,
+            "ci95": [
+              0.2948,
+              0.3715
+            ],
+            "first_as_a_multiple_of_their_share": 0.008
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5053,
+            "ci95": [
+              0.4524,
+              0.5496
+            ],
+            "first_as_a_multiple_of_their_share": 0.049
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.6642,
+            "ci95": [
+              0.6311,
+              0.6967
+            ],
+            "first_as_a_multiple_of_their_share": 0.186
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.8585,
+            "ci95": [
+              0.8376,
+              0.8786
+            ],
+            "first_as_a_multiple_of_their_share": 4.204
+          }
+        },
+        "joined/strongest patterns dropped/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.484,
+            "ci95": [
+              0.4804,
+              0.4876
+            ],
+            "first_as_a_multiple_of_their_share": 0.522
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4745,
+            "ci95": [
+              0.4696,
+              0.4791
+            ],
+            "first_as_a_multiple_of_their_share": 0.52
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4828,
+            "ci95": [
+              0.473,
+              0.4928
+            ],
+            "first_as_a_multiple_of_their_share": 0.505
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5097,
+            "ci95": [
+              0.4998,
+              0.5196
+            ],
+            "first_as_a_multiple_of_their_share": 0.927
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5437,
+            "ci95": [
+              0.534,
+              0.5532
+            ],
+            "first_as_a_multiple_of_their_share": 2.321
+          }
+        },
+        "joined/competition/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4037,
+            "ci95": [
+              0.3998,
+              0.4077
+            ],
+            "first_as_a_multiple_of_their_share": 0.197
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4289,
+            "ci95": [
+              0.4217,
+              0.436
+            ],
+            "first_as_a_multiple_of_their_share": 0.184
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4763,
+            "ci95": [
+              0.4609,
+              0.4916
+            ],
+            "first_as_a_multiple_of_their_share": 0.245
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5419,
+            "ci95": [
+              0.528,
+              0.5559
+            ],
+            "first_as_a_multiple_of_their_share": 0.738
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6546,
+            "ci95": [
+              0.6363,
+              0.6732
+            ],
+            "first_as_a_multiple_of_their_share": 3.289
+          }
+        },
+        "joined/power/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.3696,
+            "ci95": [
+              0.3651,
+              0.3744
+            ],
+            "first_as_a_multiple_of_their_share": 0.405
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4123,
+            "ci95": [
+              0.4018,
+              0.4219
+            ],
+            "first_as_a_multiple_of_their_share": 0.427
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4778,
+            "ci95": [
+              0.4599,
+              0.4947
+            ],
+            "first_as_a_multiple_of_their_share": 0.449
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5576,
+            "ci95": [
+              0.5418,
+              0.5734
+            ],
+            "first_as_a_multiple_of_their_share": 0.685
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6951,
+            "ci95": [
+              0.674,
+              0.717
+            ],
+            "first_as_a_multiple_of_their_share": 2.756
+          }
+        },
+        "joined/strongest patterns dropped/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5108,
+            "ci95": [
+              0.5095,
+              0.5121
+            ],
+            "first_as_a_multiple_of_their_share": 0.717
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.5085,
+            "ci95": [
+              0.5065,
+              0.5103
+            ],
+            "first_as_a_multiple_of_their_share": 0.737
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5064,
+            "ci95": [
+              0.5044,
+              0.5083
+            ],
+            "first_as_a_multiple_of_their_share": 0.769
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5004,
+            "ci95": [
+              0.4971,
+              0.5034
+            ],
+            "first_as_a_multiple_of_their_share": 1.061
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.4757,
+            "ci95": [
+              0.4681,
+              0.4826
+            ],
+            "first_as_a_multiple_of_their_share": 1.646
+          }
+        },
+        "joined/average text subtracted/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.5129,
+            "ci95": [
+              0.5113,
+              0.5144
+            ],
+            "first_as_a_multiple_of_their_share": 0.56
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.509,
+            "ci95": [
+              0.5063,
+              0.5112
+            ],
+            "first_as_a_multiple_of_their_share": 0.571
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5034,
+            "ci95": [
+              0.4975,
+              0.5079
+            ],
+            "first_as_a_multiple_of_their_share": 0.722
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.4997,
+            "ci95": [
+              0.4951,
+              0.5041
+            ],
+            "first_as_a_multiple_of_their_share": 1.145
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.4752,
+            "ci95": [
+              0.4676,
+              0.4823
+            ],
+            "first_as_a_multiple_of_their_share": 1.933
+          }
+        },
+        "joined/competition/as it is": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.4516,
+            "ci95": [
+              0.4497,
+              0.4535
+            ],
+            "first_as_a_multiple_of_their_share": 1.001
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.467,
+            "ci95": [
+              0.4628,
+              0.4707
+            ],
+            "first_as_a_multiple_of_their_share": 0.908
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.4911,
+            "ci95": [
+              0.4843,
+              0.4977
+            ],
+            "first_as_a_multiple_of_their_share": 0.842
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5204,
+            "ci95": [
+              0.5138,
+              0.527
+            ],
+            "first_as_a_multiple_of_their_share": 0.912
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.5741,
+            "ci95": [
+              0.5651,
+              0.5837
+            ],
+            "first_as_a_multiple_of_their_share": 1.243
+          }
+        },
+        "joined/power/even": {
+          "5-9": {
+            "authors": 41,
+            "ahead_of": 0.375,
+            "ci95": [
+              0.3688,
+              0.3811
+            ],
+            "first_as_a_multiple_of_their_share": 0.333
+          },
+          "10-19": {
+            "authors": 32,
+            "ahead_of": 0.4283,
+            "ci95": [
+              0.4158,
+              0.44
+            ],
+            "first_as_a_multiple_of_their_share": 0.374
+          },
+          "20-49": {
+            "authors": 22,
+            "ahead_of": 0.5033,
+            "ci95": [
+              0.4823,
+              0.5225
+            ],
+            "first_as_a_multiple_of_their_share": 0.531
+          },
+          "50-99": {
+            "authors": 28,
+            "ahead_of": 0.5647,
+            "ci95": [
+              0.5486,
+              0.5804
+            ],
+            "first_as_a_multiple_of_their_share": 1.011
+          },
+          "100 or more": {
+            "authors": 37,
+            "ahead_of": 0.6535,
+            "ci95": [
+              0.6386,
+              0.6679
+            ],
+            "first_as_a_multiple_of_their_share": 2.583
+          }
+        }
+      }
+    }
+  },
+  "margin": 0.01,
+  "verdict": {
+    "S1_competition_better_than": {
+      "words": {
+        "no floor": true,
+        "common dropped": true
+      },
+      "characters": {
+        "no floor": true,
+        "common dropped": true
+      }
+    },
+    "S1_remedy_helps_the_competition": {
+      "words": {
+        "no floor": false,
+        "common dropped": false
+      },
+      "characters": {
+        "no floor": false,
+        "common dropped": false
+      }
+    },
+    "S2_setting_of_the_lyrics_travels": {
+      "strongest patterns dropped": {
+        "songshi": [
+          "characters"
+        ]
+      },
+      "power": {
+        "songshi": [
+          "characters",
+          "meaning",
+          "joined"
+        ]
+      },
+      "competition": {
+        "songshi": [
+          "meaning"
+        ]
+      }
+    },
+    "S3_competition_is": {
+      "songshi": {
+        "as it is, strongest patterns dropped, words": "not separated",
+        "as it is, strongest patterns dropped, characters": "not separated",
+        "as it is, strongest patterns dropped, meaning": "better",
+        "as it is, strongest patterns dropped, joined": "not separated",
+        "as it is, power, words": "worse",
+        "as it is, power, characters": "not separated",
+        "as it is, power, meaning": "not separated",
+        "as it is, power, joined": "not separated",
+        "even, strongest patterns dropped, words": "not separated",
+        "even, strongest patterns dropped, characters": "not separated",
+        "even, strongest patterns dropped, meaning": "better",
+        "even, strongest patterns dropped, joined": "not separated",
+        "even, power, words": "not separated",
+        "even, power, characters": "worse",
+        "even, power, meaning": "not separated",
+        "even, power, joined": "worse",
+        "as it is, average text subtracted, words": "not separated",
+        "as it is, average text subtracted, characters": "not separated",
+        "as it is, average text subtracted, meaning": "better",
+        "as it is, average text subtracted, joined": "better",
+        "even, average text subtracted, words": "not separated",
+        "even, average text subtracted, characters": "not separated",
+        "even, average text subtracted, meaning": "better",
+        "even, average text subtracted, joined": "not separated"
+      }
+    },
+    "S4_ridge_of_an_even_crowd_makes_no_difference": {
+      "songshi": {
+        "words": false,
+        "characters": false,
+        "meaning": false,
+        "joined": false
+      }
+    }
+  },
+  "privacy": "Aggregate scores; no text, title or name of a song, a poem or an author.",
+  "minutes": 36.32
+}
