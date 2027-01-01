@@ -92,18 +92,25 @@ class PowerTests(unittest.TestCase):
         X, d = invented(columns=12)
         labels, groups, weights, L, fold = (d[k] for k in ("labels", "groups", "weights", "label_count", "fold"))
         K = X @ X.T
-        a = study.power_in_an_even_crowd(K, None, labels, groups, weights, L, fold, 0.3)
-        b = study.power_in_an_even_crowd(K, X, labels, groups, weights, L, fold, 0.3)
-        for k in (1, 4):
-            at, known = np.flatnonzero((fold == k) & ~np.isin(groups, groups[fold != k])), np.flatnonzero(fold != k)
-            np.testing.assert_allclose(a[at], b[at], atol=1e-4)
-            m = np.bincount(labels[known], minlength=L)
-            Z = X * np.where(fold != k, np.sqrt(np.minimum(1, np.median(m) / m))[labels], 1.0)[:, None]
-            v, V = np.linalg.eigh(Z[known].T @ Z[known])
-            Y = Z @ V * np.sqrt(v ** 0.3 / v)                                               # the strength v of a pattern becomes v to the power 0.3
-            Y[known] = unit(Y[known])
-            sums = np.stack([(weights[known, None] * (labels[known] == l)[:, None] * Y[known]).sum(0) for l in range(L)])
-            np.testing.assert_allclose(a[at], Y[at] @ unit(sums).T, atol=1e-4)
+        for crowd in (study.EVEN, study.PLAIN):
+            a = study.power_of_the_patterns(K, None, labels, groups, weights, L, fold, 0.3, crowd)
+            b = study.power_of_the_patterns(K, X, labels, groups, weights, L, fold, 0.3, crowd)
+            for k in (1, 4):
+                at, known = np.flatnonzero((fold == k) & ~np.isin(groups, groups[fold != k])), np.flatnonzero(fold != k)
+                np.testing.assert_allclose(a[at], b[at], atol=1e-4)
+                m = np.bincount(labels[known], minlength=L)
+                root = np.sqrt(np.minimum(1, np.median(m) / m))[labels[known]] if crowd == study.EVEN else np.ones(len(known))
+                v, V = np.linalg.eigh(K[np.ix_(known, known)] * root[:, None] * root[None, :])
+                there = v > 1e-6 * v.max()
+                among = (V[:, there] * v[there] ** 0.3) @ V[:, there].T                      # the strength v of a pattern becomes v to the power 0.3
+                W = np.zeros((len(known), L))
+                W[np.arange(len(known)), labels[known]] = weights[known] / np.sqrt(np.diag(among))
+                for q in at:                                                                 # the text in question joins the crowd with the weight one
+                    everyone, r = np.r_[known, q], np.r_[root, 1.0]
+                    v, V = np.linalg.eigh(K[np.ix_(everyone, everyone)] * r[:, None] * r[None, :])
+                    there = v > 1e-6 * v.max()
+                    credit = (V[:, there] * v[there] ** 0.3) @ V[-1, there]
+                    np.testing.assert_allclose(a[q], credit[:-1] @ W / np.sqrt(np.einsum("ia,ij,ja->a", W, among, W)), atol=1e-4)
 
 
 class ReadingTests(unittest.TestCase):
@@ -115,7 +122,8 @@ class ReadingTests(unittest.TestCase):
         first = self.rows((study.EVEN, both, study.SOFT), study.PLAIN, {study.EVEN: [0.01, 0.02], both: [0.01, 0.02], study.SOFT: [-0.001, 0.02]},
                           {study.EVEN: [-0.012, 0.0], both: [-0.009, 0.01], study.SOFT: [0.001, 0.01]})
         few = self.rows((both, study.SOFT), study.PLAIN, {both: [0, 0], study.SOFT: [0, 0]}, {both: [-0.02, 0.1], study.SOFT: [-0.009, 0.1]})
-        others = [r for minus, texts, authors in ((study.SOFT, [0.001, 0.02], [-0.02, 0.01]), (study.COSINE, [0.001, 0.1], [0.001, 0.1]), (study.POWER, [-0.02, -0.01], [-0.005, 0.01]))
+        others = [r for minus, texts, authors in ((study.SOFT, [0.001, 0.02], [-0.02, 0.01]), (study.COSINE, [0.001, 0.1], [0.001, 0.1]), (study.POWER, [-0.02, -0.01], [-0.005, 0.01]),
+                                                  (study.POWER_PLAIN, [-0.02, 0.01], [0.005, 0.01]))
                   for r in self.rows((both,), minus, {both: texts}, {both: authors})]
         got = study.reading({"minus_the_crowd_as_it_is": first, "authors_with_fewer_than_20_texts_minus_the_crowd_as_it_is": few, "other_differences": others,
                              "systems": {f"joined/{study.POWER}": {}}})
@@ -124,6 +132,7 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual({w: set(x.values()) for w, x in got["N4_authors_with_few_texts_pay_nothing"].items()}, {both: {False}, study.SOFT: {True}})
         self.assertEqual(got["N6_average_first_against_the_softer_limit"]["joined"], {"texts": "better", "authors": "open"})
         self.assertEqual(got["N7_average_first_against_the_power"]["words"], {"texts": "worse", "authors": "as good"})
+        self.assertEqual(got["N7_average_first_against_the_power_with_the_crowd_as_it_is"]["meaning"], {"texts": "open", "authors": "better"})
 
     def test_a_whole_collection(self):
         made = {s: invented(seed=i) for i, s in enumerate(study.SPACES)}
@@ -132,8 +141,10 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual((b["attributed"], b["authors"], b["authors_with_fewer_than_20_texts"]), (int((d["fold"] > 0).sum()), 9, 7))
         self.assertEqual(sum(x["attributed"] for x in b["by_number_of_texts"].values()), b["attributed"])
         self.assertIn("joined/" + study.POWER, b["systems"])
+        self.assertIn("joined/" + study.POWER_PLAIN, b["systems"])
         self.assertEqual(set(study.reading(b)), {"N1_even_crowd_repairs", "N2_even_crowd_after_the_average_repairs", "N3_softer_limit_repairs", "N4_authors_with_few_texts_pay_nothing",
-                                                 "N5_more_than_the_cosine", "N6_average_first_against_the_softer_limit", "N7_average_first_against_the_power"})
+                                                 "N5_more_than_the_cosine", "N6_average_first_against_the_softer_limit", "N7_average_first_against_the_power",
+                                                 "N7_average_first_against_the_power_with_the_crowd_as_it_is"})
         lyrics = study.study(lambda s: made[s][0] @ made[s][0].T, d, lambda what: None, "lyrics")
         self.assertNotIn("by_number_of_texts", lyrics)                                      # not to be published for the artists
         self.assertNotIn("joined/" + study.POWER, lyrics["systems"])

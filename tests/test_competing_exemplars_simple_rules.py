@@ -75,6 +75,119 @@ class PatternTests(unittest.TestCase):
         got = study.scores_of_strangers(v, U, study.strengths(study.DROPPED, 0, v), self.K[np.ix_(queries, known)], self.labels, self.groups, self.weights, self.L, queries, known)
         np.testing.assert_allclose(got, author_scores(self.K, self.labels, self.groups, self.weights, self.L, queries, support), atol=1e-7)
 
+    def test_a_power_with_the_text_in_question_in_the_crowd(self):
+        rng = np.random.default_rng(8)
+        wide = rng.gamma(0.5, size=(self.n, 150))
+        wide[40] = wide[3]                                                      # a text in question that is a copy of a known one
+        wide /= np.linalg.norm(wide, axis=1, keepdims=True)
+        queries = np.asarray([1, 5, 8, 12, 40, 41])
+        known = np.setdiff1d(np.arange(self.n), queries)
+        for K in (self.K, wide @ wide.T):                                       # fewer columns than texts, and more
+            for root in (np.ones(len(known)), np.sqrt(even_weights(self.labels[known]))):
+                v, U = study.patterns_of(K[np.ix_(known, known)] * root[:, None] * root[None, :])
+                near = K[np.ix_(queries, known)] * root
+                for p in study.POWER[:-1]:
+                    got = study.with_the_text_in_the_crowd(v, near @ U, p) @ U.T
+                    f = study.strengths(study.FLAT, p, v)
+                    among = (U * f) @ U.T
+                    scores = study.scores_of_strangers(v, U, f, near, self.labels, np.arange(self.n), self.weights, self.L, queries, known, p)
+                    for i, q in enumerate(queries):
+                        everyone, r = np.r_[known, q], np.r_[root, 1.0]
+                        b, V = study.patterns_of(K[np.ix_(everyone, everyone)] * r[:, None] * r[None, :])
+                        credit = (V * study.strengths(study.FLAT, p, b)) @ V[-1]
+                        np.testing.assert_allclose(got[i], credit[:-1], atol=1e-6)
+                        for l in np.unique(self.labels[known]):
+                            w = np.where(self.labels[known] == l, self.weights[known], 0.0) / np.sqrt(np.diag(among))
+                            self.assertAlmostEqual(scores[i, l], credit[:-1] @ w / np.sqrt(w @ among @ w), places=5)
+                # with a ridge the text in the crowd only multiplies its own row
+                for i, q in enumerate(queries):
+                    everyone, r = np.r_[known, q], np.r_[root, 1.0]
+                    b, V = study.patterns_of(K[np.ix_(everyone, everyone)] * r[:, None] * r[None, :])
+                    inside, outside = ((V * study.strengths(study.OURS, 1.0, b)) @ V[-1])[:-1], U @ ((near @ U)[i] / (v + 1.0))
+                    np.testing.assert_allclose(inside / np.linalg.norm(inside), outside / np.linalg.norm(outside), atol=1e-8)
+
+    def test_portions_and_products_at_hand(self):
+        queries, known = np.arange(0, self.n, 4), np.setdiff1d(np.arange(self.n), np.arange(0, self.n, 4))
+        v, U = study.patterns_of(self.K[np.ix_(known, known)])
+        near, f, before = self.K[np.ix_(queries, known)], study.strengths(study.FLAT, 0.1, v), study.PORTION
+        rest = (self.labels, self.groups, self.weights, self.L, queries, known, 0.1)
+        want = study.scores_of_strangers(v, U, f, near, *rest)
+        try:
+            for study.PORTION in (1, 4):
+                np.testing.assert_allclose(study.scores_of_strangers(v, U, f, None, *rest, Z=near @ U), want, atol=1e-12)
+        finally:
+            study.PORTION = before
+
+
+class TaskTests(unittest.TestCase):
+    """One whole question, in the two designs."""
+    SIZES = (5, 6, 8, 30, 45)
+
+    def made(self, sizes):
+        rng, X = np.random.default_rng(2), {}
+        labels = np.repeat(np.arange(len(sizes)), sizes)
+        for s, width in (("words", 160), ("characters", 190), ("meaning", 20)):
+            x = np.abs(rng.normal(size=(len(labels), width)) + 0.9 * rng.normal(size=(len(sizes), width))[labels])
+            x /= np.linalg.norm(x, axis=1, keepdims=True)
+            X[s] = x if s == "meaning" else sparse.csr_matrix(x)
+        groups = np.arange(len(labels))
+        groups[[6, 7]] = 6                                                      # near-copies lie in one fold
+        fold = groups % 5
+        return X, {"labels": labels, "groups": groups, "weights": np.where(np.isin(np.arange(len(labels)), (6, 7)), 0.5, 1.0), "label_count": len(sizes), "fold": fold}
+
+    def run_it(self, sizes):
+        X, c = self.made(sizes)
+        everything = np.arange(len(c["labels"]))
+        lyrics = {(study.OURS, s): 1.0 for s in study.SPACES} | {(study.DROPPED, s): 3 for s in study.SPACES} | {(study.FLAT, s): 0.1 for s in study.SPACES}
+        return X, c, study.task(X, c, everything, np.ones(len(everything), bool), c["fold"] == 0, lyrics, lambda what: None, "toy")
+
+    def test_four_folds_known_where_the_numbers_differ(self):
+        X, c, b = self.run_it(self.SIZES)
+        self.assertEqual(b["known"], "four folds, the fifth attributed")
+        labels, fold, parts = c["labels"], c["fold"], {}
+        for s in study.SPACES:
+            K = study.cosines(X[s])
+            for crowd in ("as it is", "even"):
+                x = np.zeros((len(labels), 5))
+                for k in range(5):
+                    x[fold == k] = scores_of_the_known(K, np.flatnonzero(fold != k), labels, c["groups"], c["weights"], 5, np.flatnonzero(fold == k), even=crowd == "even")
+                parts[s, crowd] = x
+                want = study.reciprocal_ranks(x, labels)[fold > 0].mean()
+                self.assertAlmostEqual(b["systems"][f"{s}/{study.OURS}/{crowd}"]["mrr"], want, places=3)
+        for crowd in ("as it is", "even"):
+            x = sum(study.zscore_rows(parts[s, crowd]) for s in study.SPACES)
+            self.assertAlmostEqual(b["systems"][f"joined/{study.OURS}/{crowd}"]["mrr"], study.reciprocal_ranks(x, labels)[fold > 0].mean(), places=3)
+        self.assertIn("competition_in_an_even_crowd_minus_simple_rule_with_the_crowd_as_it_is", b)
+        self.assertEqual(sum(x["attributed"] for x in b["by_number_of_texts"].values()), int((fold > 0).sum()))
+        got = study.reading(None, {"toy": b})                                  # a file without the lyrics
+        self.assertEqual(set(got), {"S2_setting_of_the_lyrics_travels", "S3_competition_is", "S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is",
+                                    "S4_ridge_of_an_even_crowd_makes_no_difference"})
+        self.assertEqual(len(got["S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is"]["toy"]), 16)   # two rules, two settings, four descriptions
+        self.assertTrue(all(k.startswith("even, ") for k in got["S3_competition_in_an_even_crowd_against_rules_with_the_crowd_as_it_is"]["toy"]))
+        there = study.json.loads(study.LIMITS.read_text(encoding="utf-8"))["collections"]["ci"]["systems"]
+        fake = {"known": b["known"], "systems": {f"{s}/{study.OURS}/{crowd}": dict(there[f"{s}/{rule}"]) for s in (*study.SPACES, "joined")
+                                                 for crowd, rule in (("as it is", "no limit"), ("even", "median"))}}
+        fake["systems"][f"words/{study.OURS}/even"]["mrr"] += 0.002
+        self.assertEqual(study.same_as_elsewhere({"ci": fake, "toy": b}), {"ci": 0.002})
+
+    def test_all_others_known_where_they_do_not(self):
+        _, c, b = self.run_it((10, 10, 10, 10))
+        self.assertEqual(b["known"], "all other texts")
+        self.assertEqual({k.split("/")[2] for k in b["systems"]}, {"as it is"})
+        self.assertNotIn("ridge_at_the_average_of_an_even_crowd", b)
+
+    def test_who_is_known(self):
+        _, c = self.made(self.SIZES)
+        n = len(c["labels"])
+        rounds = study.rounds_of(c, np.arange(n), np.ones(n, bool))
+        np.testing.assert_array_equal(np.sort(np.concatenate([at for at, _ in rounds])), np.arange(n))
+        for at, known in rounds:
+            self.assertFalse(np.isin(c["groups"][at], c["groups"][known]).any())
+        some = np.arange(n) % 2 == 0                                           # only some texts may speak: one round, whatever their numbers
+        (at, known), = study.rounds_of(c, np.flatnonzero(~some), some)
+        np.testing.assert_array_equal(at, np.arange(int((~some).sum())))
+        np.testing.assert_array_equal(known, np.flatnonzero(some))
+
 
 class CommonWordTests(unittest.TestCase):
     TEXTS = ["a b c", "a b d d", "a c e", "a e f f", "a b f g", "a g h h", "a h c"]

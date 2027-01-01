@@ -2,7 +2,7 @@
 
 Tested for the rules that are not trained, in the hardest case: every text is attributed in turn and all others are known, so that the
 text in question stands among them. Where four folds are known and the fifth is attributed, it does not, and its author cannot enter.
-The two exceptions known are written down at the end.
+One exception is known: a number that corrects a rival is estimated from all texts.
 """
 import sys
 import unittest
@@ -76,7 +76,7 @@ class Blind(unittest.TestCase):
             return {k: x[0] for k, x in public.untrained(K, labels, GROUPS, weights, L, queries, EVERYTHING, np.arange(len(queries)) > 0)[0].items()}
         got = self.keeps(rules, but=("noise-corrected average",))
         self.assertEqual(len(got), 5)
-        # exception 1, a rival: the noise of one text is a single number, estimated from all pairs of texts by one author
+        # the exception, a rival: the noise of one text is a single number, estimated from all pairs of texts by one author
         self.assertLess(got["noise-corrected average"], 0.05)
 
     def test_the_average_text_subtracted_first(self):
@@ -97,12 +97,12 @@ class Blind(unittest.TestCase):
         strengths = {"dropped": simple.strengths(simple.DROPPED, 3, v), "power": simple.strengths(simple.FLAT, 0.3, v), "ridge": simple.strengths(simple.OURS, 1.0, v)}
         self.keeps(lambda labels, weights, q: {k: simple.scores_from_patterns(v, U, f, labels, GROUPS, weights, L)[q] for k, f in strengths.items()})
 
-        # exception 2: the even crowd of this program counts the text in question for its author, as the program says at its top
-        def in_an_even_crowd(labels, weights, q):
-            root = np.sqrt(simple.crowds_of(labels, np.arange(N))["even"])
-            v, U = simple.patterns_of(K * root[:, None] * root[None, :])
-            return {"ridge": simple.scores_from_patterns(v, U, simple.strengths(simple.OURS, 1.0, v), labels, GROUPS, weights, L)[q]}
-        self.assertGreater(largest_change(in_an_even_crowd)["ridge"], 1e-3)
+        # in an even crowd these rules know four folds, and no text in question or near-copy of it is among them
+        fold = GROUPS % 5
+        rounds = simple.rounds_of({"labels": LABELS, "fold": fold}, np.arange(N), EVERYTHING)
+        self.assertEqual(len(rounds), 5)
+        for at, known in rounds:
+            self.assertFalse(np.isin(GROUPS[at], GROUPS[known]).any())
 
 
 if __name__ == "__main__":

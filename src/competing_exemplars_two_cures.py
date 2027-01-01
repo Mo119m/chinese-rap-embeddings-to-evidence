@@ -34,6 +34,10 @@ KNOWN BEFOREHAND. Joined MRR over texts / over authors of the rival with the set
 0.5494. Ours had been read on these collections with all other texts known, where it lost up to 0.007 over texts against the plain even crowd
 and gained 0.021 to 0.030 over poets and 0.008 over artists. We had not compared the two cures with each other, nor looked at the results of
 the rival with one setting for both means.
+(Added on 1 January 2027, when the four older collections had been calculated and no poem of the new poets had been scored. With all other
+texts known, the average of an even crowd counted the text in question for its author, see src/competing_exemplars_strict_limit.py. In this
+program four folds are known and nothing can know the author; here ours gains 0.011 to 0.017 over poets and 0.003 over artists against the
+plain even crowd, and loses 0.007 to 0.009 over poems. The rules stay as they are.)
 
 The scores of both must be those of the two earlier programs where these have them ("same_as_elsewhere"). The result file is written after
 every collection; with --only the collections that stand in it already are kept.

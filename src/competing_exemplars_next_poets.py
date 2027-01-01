@@ -42,6 +42,18 @@ RULES, fixed before the new poets are scored. Each is read for words, characters
 Expected from the collections that had been read: N1 holds for words and meaning only; N2, N3 and N5 hold for all four, N4 at least for the
 way of N3; N6 better over poems; N7 as good or worse. Whatever comes out is reported. The even crowd of the other programs stays as it is.
 
+CORRECTED BEFORE THE RUN (1 January 2027; no poem of the new poets had been scored). Two things above rest on programs in which all other
+texts are known and an even crowd counted the text in question for its author (rule E1 in src/competing_exemplars_strict_limit.py).
+  the average first     With four folds known, where nothing can know the author, the way of N2 gains 0.012, 0.011 and 0.017 over poets
+                        against the plain even crowd in poems, ci and songshi (joined score; src/competing_exemplars_two_cures.py), not 0.022,
+                        0.021 and 0.030, and the poets with few poems get a third to a half of what the limit took back, not most of it
+  the power             Its good results in an even crowd rested on that knowledge (see src/competing_exemplars_simple_rules.py). Its exponents
+                        were found on the lyrics with the text in question in the crowd; so here, too, each text in question stands in the
+                        crowd by itself, with the weight one, whoever wrote it. Before, the program treated it as a stranger to the patterns
+Without that knowledge an even crowd no longer suits the power: it does better with the crowd as it is, where no result rested on it. So N7
+is read against the power with either crowd. Apart from that the rules N1 to N7 stay as they are. What we expect now: N2 holds for words and
+meaning and may fail for characters and the joined score; N7 better over poems against the power in an even crowd, as good against the other.
+
     python src/competing_exemplars_public.py --root <root> --stage embed --only songshi_next          vectors of BGE-M3 (GPU)
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_next_poets.py --private-root <root> --root <public root>
 
@@ -78,7 +90,7 @@ NEW, READ_BEFORE = "songshi_next", ("poems", "ci", "songshi", "lyrics")
 PLAIN, EVEN, SOFT, FIRST = "as it is", "even", "softer limit", ", average first"
 CROWDS = {PLAIN: "no limit", EVEN: "median", SOFT: WORTH}                  # the names of the rules in competing_exemplars_limits
 WAYS = tuple(crowd + tail for crowd in CROWDS for tail in ("", FIRST))
-COSINE, POWER = "cosine", "power, even"
+COSINE, POWER, POWER_PLAIN = "cosine", "power, even", "power, as it is"
 EVERYTHING, FEW, MARGIN = (*SPACES, "joined"), 20, 0.01
 
 
@@ -114,13 +126,14 @@ def four_folds_known(K, labels, groups, weights, L, fold, r, tell=lambda what: N
     return out
 
 
-def power_in_an_even_crowd(K, X, labels, groups, weights, L, fold, exponent, tell=lambda what: None):
-    """The strengths of the patterns of an even crowd to the power `exponent`, as in src/competing_exemplars_simple_rules.py. X: the vectors,
-    used instead of the similarities where they have fewer columns than there are known texts."""
+def power_of_the_patterns(K, X, labels, groups, weights, L, fold, exponent, crowd=EVEN, tell=lambda what: None):
+    """The strengths of the patterns of a crowd to the power `exponent`, as in src/competing_exemplars_simple_rules.py: each text in question
+    stands in the crowd by itself, with the weight one. X: the vectors, used instead of the similarities where they have fewer columns than
+    there are known texts."""
     out = np.zeros((len(labels), L), np.float32)
     for k in FOLDS:
         at, known = np.flatnonzero(fold == k), np.flatnonzero(fold != k)
-        root = np.sqrt(counts(CROWDS[EVEN], labels[known]))
+        root = np.sqrt(counts(CROWDS[crowd], labels[known]))
         if X is not None and X.shape[1] < len(known):
             v, U = patterns_of(X=np.asarray(X, np.float64)[known] * root[:, None])
         else:
@@ -129,9 +142,9 @@ def power_in_an_even_crowd(K, X, labels, groups, weights, L, fold, exponent, tel
             A *= root[None, :]
             v, U = patterns_of(A)
             del A
-        out[at] = scores_of_strangers(v, U, strengths(FLAT, exponent, v), K[np.ix_(at, known)] * root, labels, groups, weights, L, at, known)
+        out[at] = scores_of_strangers(v, U, strengths(FLAT, exponent, v), K[np.ix_(at, known)] * root, labels, groups, weights, L, at, known, exponent)
         del v, U                                                            # before the patterns of the next fold are looked for
-        tell(f"power, fold {k}")
+        tell(f"power, crowd {crowd}, fold {k}")
     return out
 
 
@@ -139,12 +152,12 @@ def power_in_an_even_crowd(K, X, labels, groups, weights, L, fold, exponent, tel
 def pairs_of(ways):
     against_plain = [(f"{s}/{w}", f"{s}/{PLAIN}") for w in WAYS if w != PLAIN for s in EVERYTHING]
     others = [(EVEN + FIRST, EVEN), (EVEN + FIRST, SOFT), (EVEN + FIRST, COSINE), (EVEN, COSINE), (SOFT, COSINE), (PLAIN, COSINE)]
-    others += [(w, POWER) for w in (EVEN + FIRST, EVEN, SOFT)] if POWER in ways else []
+    others += [(w, p) for p in (POWER, POWER_PLAIN) if p in ways for w in (EVEN + FIRST, EVEN, SOFT)]
     return against_plain, [(f"{s}/{a}", f"{s}/{b}") for a, b in others for s in EVERYTHING]
 
 
 def study(get, d, clock, name, vectors=None, exponents=None):
-    """get(description) -> similarities. `exponents`: with the power of the patterns in an even crowd, too."""
+    """get(description) -> similarities. `exponents`: with the power of the patterns, too, in an even crowd and with the crowd as it is."""
     labels, groups, weights, L, fold = d["labels"], d["groups"], d["weights"], d["label_count"], d["fold"]
     sizes, test, scores, agree = np.bincount(labels, minlength=L), np.isin(fold, FOLDS), {}, {}
     for s in SPACES:
@@ -155,7 +168,8 @@ def study(get, d, clock, name, vectors=None, exponents=None):
             clock(f"{name}, {s}: {what}")
         scores |= {(s, w): x[test] for w, x in four_folds_known(K, labels, groups, weights, L, fold, agree[s], tell).items()}
         if exponents:
-            scores[s, POWER] = power_in_an_even_crowd(K, vectors if s == "meaning" else None, labels, groups, weights, L, fold, exponents[s], tell)[test]
+            for w, crowd in ((POWER, EVEN), (POWER_PLAIN, PLAIN)):
+                scores[s, w] = power_of_the_patterns(K, vectors if s == "meaning" else None, labels, groups, weights, L, fold, exponents[s], crowd, tell)[test]
         del K
     for w in {w for _, w in scores}:
         scores["joined", w] = sum(zscore_rows(scores[s, w].astype(np.float64)) for s in SPACES)
@@ -206,6 +220,7 @@ def reading(b):
     out["N6_average_first_against_the_softer_limit"] = both(EVEN + FIRST, SOFT)
     if f"joined/{POWER}" in b["systems"]:
         out["N7_average_first_against_the_power"] = both(EVEN + FIRST, POWER)
+        out["N7_average_first_against_the_power_with_the_crowd_as_it_is"] = both(EVEN + FIRST, POWER_PLAIN)
     return out
 
 
@@ -237,7 +252,7 @@ def main() -> int:
                               "rules": "N1 to N7, published before the new poets were scored"},
                    "design": {"known": "four folds, the fifth attributed; results from folds 1 to 4", PLAIN: "every text counts one", EVEN: "min(1, median / m)", SOFT: "1 / (1 + (m - 1) r)",
                               "average first": "the average of the known texts, counted as in the crowd, subtracted from every text before the rebuild",
-                              POWER: {"exponents_of_the_lyrics": exponents}},
+                              "power": {"exponents_of_the_lyrics": exponents, "the text in question": "stands in the crowd by itself, with the weight one"}},
                    "corpus": {"content_sha256": V3_CONTENT_SHA256}, "about_the_new_collection": about, "margin": MARGIN, "collections": blocks,
                    "verdict": {n: reading(b) for n, b in blocks.items()}, "largest_difference_to_the_comparison_of_limits": same_as_elsewhere(blocks),
                    "privacy": "Aggregate scores only: no text, song identifier, per-author value, vector or similarity.", "minutes": round(before.get("minutes", 0.0) + (time.time() - started) / 60, 2)}
