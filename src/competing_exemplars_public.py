@@ -25,7 +25,8 @@ third one (1 January 2027) before the fourth.
     src/competing_exemplars.py). The rules are read as they were written.
  4. Intervals from 100,000 resamples instead of 2,000, and a noise correction that may also take nothing off. In part 2 its share had been
     the one of part 1, where everybody is known from about a hundred texts and the share makes no difference. Now it is chosen in the
-    design of part 2. In part 1 a second share is chosen for the mean over authors.
+    design of part 2. In part 1 a second share is chosen for the mean over authors. And of texts that share a leakage group without being
+    copies the noise correction now takes off less (private_part in src/text_baselines_v3.py).
 The trained classifiers are tried with C up to 10 and ridges down to 0.03, and the ends of these ranges are often the best values.
 src/competing_exemplars_public_trained.py searches further: rule P4 is to be read there. In part 3, C = 1 is fixed and not chosen.
 
@@ -93,7 +94,7 @@ from competing_exemplars_v3 import (  # noqa: E402
     above, artist_means, character_vectors, compare, cosines, ends, intervals, into_words, word_vectors, wrong_authors_by_size)
 from lyrics_as_sung_v3 import digest, fold as one_form, plain, run_together  # noqa: E402
 from public_corpora import FILES, FIRST_FOUR, SEED, archive, collection, news  # noqa: E402
-from text_baselines_v3 import TAKEN_OFF, noise_corrected, own_part_of_a_song  # noqa: E402
+from text_baselines_v3 import TAKEN_OFF, noise_corrected, own_part_of_a_song, private_part  # noqa: E402
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -186,12 +187,13 @@ def untrained(K, labels, groups, weights, L, queries, support, develop, for_auth
     out = {"cosine": author_scores(K, labels, groups, weights, L, queries, support),
            "average text subtracted": author_scores(subtracted(K), labels, groups, weights, L, queries, support)}
     sums, own = author_sums(K, labels, groups, weights, L, queries, support), own_part_of_a_song(K, labels, groups, known)
-    rr = {t: reciprocal_ranks(noise_corrected(*sums, own, t)[develop], truth[develop]) for t in TAKEN_OFF}
+    private = private_part(K, labels, groups, weights, L, own, queries, support)
+    rr = {t: reciprocal_ranks(noise_corrected(*sums, private, t)[develop], truth[develop]) for t in TAKEN_OFF}
     tried, by_author = {t: float(x.mean()) for t, x in rr.items()}, {t: float(np.nanmean(artist_means(x, truth[develop], L))) for t, x in rr.items()}
     best, best_by_author = max(tried, key=tried.get), max(by_author, key=by_author.get)
-    out["noise-corrected average"] = noise_corrected(*sums, own, best)
+    out["noise-corrected average"] = noise_corrected(*sums, private, best)
     if for_authors is not None:
-        for_authors.append(noise_corrected(*sums, own, best_by_author))
+        for_authors.append(noise_corrected(*sums, private, best_by_author))
     out["competition"], out[EVEN] = competitions(K, labels, groups, weights, L, queries, support)
     return out, {"taken_off": best, "taken_off_for_the_mean_over_authors": best_by_author, "development_mrr": {str(t): round(x, 4) for t, x in tried.items()},
                  "development_author_mean_mrr": {str(t): round(x, 4) for t, x in by_author.items()}, "own_part_of_a_text": round(own, 4)}
@@ -384,7 +386,7 @@ def share_in_this_design(K, labels, groups, L, first, rng):
                 part = whole[np.ix_(use, use)].astype(np.float64)
                 sums, own = author_sums(part, lab, gr, np.ones(len(use)), L, queries, support), own_part_of_a_song(part, lab, gr, np.flatnonzero(support))
                 for t in TAKEN_OFF:
-                    got[s][t].append(float(np.nanmean(artist_means(reciprocal_ranks(noise_corrected(*sums, own, t), lab[queries]), lab[queries], L))))
+                    got[s][t].append(float(np.nanmean(artist_means(reciprocal_ranks(noise_corrected(*sums, own * sums[2], t), lab[queries]), lab[queries], L))))
     mrr = {s: {t: float(np.mean(x)) for t, x in tried.items()} for s, tried in got.items()}
     return {s: (max(x, key=x.get), {str(t): round(v, 4) for t, v in x.items()}) for s, x in mrr.items()}
 
@@ -399,7 +401,7 @@ def one_setting(K, labels, groups, L, asked, known, number, taken_off):
         part = whole[np.ix_(use, use)].astype(np.float64)
         sums, own = author_sums(part, lab, gr, one, L, queries, support), own_part_of_a_song(part, lab, gr, np.flatnonzero(support))
         out[s, "cosine"] = author_scores(part, lab, gr, one, L, queries, support)
-        out[s, "noise-corrected average"] = noise_corrected(*sums, own, taken_off[s])
+        out[s, "noise-corrected average"] = noise_corrected(*sums, own * sums[2], taken_off[s])          # one text of every leakage group
         out[s, "competition"], out[s, EVEN] = competitions(part, lab, gr, one, L, queries, support)
     for r in ("cosine", "noise-corrected average", "competition", EVEN):
         out["joined", r] = sum(zscore_rows(out[s, r]) for s in K)
@@ -514,7 +516,7 @@ def main() -> int:
         "design": {"changed_for_these_collections": "nothing: features, encoder, ridge 1 and the joined score are those of the lyrics",
                    "changed_since_the_first_run": "only known texts compete; the even crowd as an additional rule (see the top of the program)",
                    "changed_since_the_second_run": "the limit of an even crowd does not count the text in question",
-                   "changed_since_the_third_run": "intervals from 100,000 resamples; the noise correction may take nothing off, and in part 2 its share is chosen in the design of part 2",
+                   "changed_since_the_third_run": "intervals from 100,000 resamples; the noise correction may take nothing off, takes less off for texts that share a leakage group without being copies, and in part 2 its share is chosen in the design of part 2",
                    "trained_classifiers": "C up to 10, ridges down to 0.03; competing_exemplars_public_trained.json searches further, and rule P4 is to be read there",
                    "settings_of_rivals": "best on the first fold, whose texts are not in the results of parts 1 and 4; part 2 attributes texts of all folds", "resampling": "leakage groups; authors",
                    "archives": {k: {"file": FILES[k][0].split("/")[1], "sha256": FILES[k][1]} for k in FIRST_FOUR}},

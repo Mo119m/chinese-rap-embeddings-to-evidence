@@ -52,11 +52,15 @@ CHANGED ON 1 JANUARY 2027, after the results had been read; all parts were then 
      rules; a reader of the manuscript found it. Now the song and its near-copies are left out there, too (normalised in
      src/text_baselines_v3.py). CSLS may also take 500, 1,000, 3,000 or all songs as neighbours, because 200, the last number tried
      before, had been the best one for two descriptions.
- (b) A rule may be switched off: no pattern dropped, the power 1, no noise taken off. For meaning every number of patterns dropped and every
-     share of the noise taken off had been worse than the plain cosine. A language model that read the programs independently found it.
- (c) In this program the noise correction may take off 0.95 and 0.98 of the noise, too, because after the competition 0.9, the largest share
-     in src/text_baselines_v3.py, had been the best for two descriptions. A language model that read the programs independently found this after (a) and (b)
-     had been calculated, so the program ran once more.
+ (b) A rule may be switched off: no pattern dropped, the power 1, no noise taken off. For meaning every number of patterns dropped had been
+     worse than the plain cosine, and so had taking the noise off (from the share 0.1 on, nearly all of it is gone there). A language model
+     that read the programs independently found it.
+ (c) In this program the noise correction may take off up to 0.95 and 0.98 of the squared length of an artist's sum, too, because after the
+     competition 0.9, the largest share in src/text_baselines_v3.py, had been the best for two descriptions. A language model that read the
+     programs independently found this after (a) and (b) had been calculated, so the program ran once more.
+ (d) The noise correction had taken the whole private part of a song off for every leakage group, as if its songs were always copies. Of songs that
+     have only a stanza in common it now takes off less (private_part in src/text_baselines_v3.py). Found in the same way, before the program ran
+     once more.
 
 READING RULES, fixed before the run.
  C1 On folds 1-4 the competition is called better than a rule only where both intervals of the difference, over songs and
@@ -94,7 +98,7 @@ from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, artist_means, compa
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import SEED  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
-    TAKEN_OFF, bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, votes_of_songs)
+    TAKEN_OFF, bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, private_part, votes_of_songs)
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -372,8 +376,8 @@ def main() -> int:
                 tuned("CSLS", {k or "all": (lambda k=k: made["CSLS", k]) for k in NEIGHBOURS})
                 scores["mutual proximity"] = made["mutual proximity"]
             scores[name + "Z-norm"] = made["Z-norm"]
-            sums, own = author_sums(A, li, gi, w, L), own_part_of_a_song(A, li, gi, np.flatnonzero(develop))
-            tuned(name + "noise-corrected average", {t: (lambda t=t: noise_corrected(*sums, own, t)) for t in (*TAKEN_OFF, 0.95, 0.98)})
+            sums, private = author_sums(A, li, gi, w, L), private_part(A, li, gi, w, L, own_part_of_a_song(A, li, gi, np.flatnonzero(develop)))
+            tuned(name + "noise-corrected average", {t: (lambda t=t: noise_corrected(*sums, private, t)) for t in (*TAKEN_OFF, 0.95, 0.98)})
         ridge[space] = {}
         for lam in RIDGES:
             r = reciprocal_ranks(scored(rebuilt(v, U, v / (v + lam))), li)

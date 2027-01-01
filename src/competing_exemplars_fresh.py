@@ -40,7 +40,8 @@ The even crowd was scored again on 1 January 2027. Where all other texts of a co
 in question for its author, which tells a little about the answer (rule E1 in src/competing_exemplars_strict_limit.py). Now only the
 other texts are counted, and the text in question takes part with the weight one (scores_with_an_even_crowd in
 src/competing_exemplars.py). Since that day intervals come from 100,000 resamples instead of 2,000, the noise correction may also take
-nothing off, and for the poems a second share is chosen for the mean over authors. The rules are read as they were written. The trained
+nothing off and takes less off for texts that share a leakage group without being copies (private_part in src/text_baselines_v3.py), and for
+the poems a second share is chosen for the mean over authors. The rules are read as they were written. The trained
 classifiers are tried with C up to 10, often the best value; src/competing_exemplars_public_trained.py searches further, and F5 is to be
 read there.
 

@@ -14,7 +14,7 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
 import competing_exemplars_controls_v3 as program  # noqa: E402
 from competing_exemplars import author_scores, author_sums, reciprocal_ranks, unit_diagonal  # noqa: E402
 from test_competing_exemplars import corpus, unit  # noqa: E402
-from text_baselines_v3 import noise_corrected, own_part_of_a_song  # noqa: E402
+from text_baselines_v3 import noise_corrected, own_part_of_a_song, private_part  # noqa: E402
 
 
 def test_controls_keep_the_scores_of_either_setting_apart():
@@ -24,6 +24,10 @@ def test_controls_keep_the_scores_of_either_setting_apart():
     x = unit(x + 14.0 * np.abs(rng.normal(size=(len(labels), 4)) + 0.6 * rng.normal(size=(L, 4))[labels]) @ unit(rng.normal(size=(4, 400))))
     groups, weights = np.arange(len(labels)), np.ones(len(labels))
     fold = np.arange(len(labels)) % 5
+    first = np.r_[0, np.cumsum(sizes)[:-1]]
+    for a in first[4:]:                                                      # songs 0 and 5 of these artists have a part in common: one leakage group, one vote
+        groups[a + 5], weights[[a, a + 5]], fold[a + 5] = groups[a], 0.5, fold[a]
+        x[a + 5] = unit((x[a] + x[a + 5])[None])[0]
     d = {"labels": labels, "groups": groups, "weights": weights, "label_count": L, "fold": fold}
     parts = {"words": x, "characters": unit(x[:, ::2]), "meaning": unit(x[:, 1::2])}
     K = {s: v @ v.T for s, v in parts.items()}
@@ -49,13 +53,14 @@ def test_controls_keep_the_scores_of_either_setting_apart():
         v, U = np.maximum(v[::-1], 0.0), U[:, ::-1]
         there = v > 1e-6 * v[0]
         make = {"strongest patterns dropped": lambda k: np.where(np.arange(len(v)) < k, 0.0, v), "power": lambda p: np.where(there, np.maximum(v, 1e-12) ** p, 0.0)}
-        sums, own = author_sums(K[s], labels, groups, weights, L), own_part_of_a_song(K[s], labels, groups, np.flatnonzero(fold == 0))
+        sums = author_sums(K[s], labels, groups, weights, L)
+        private = private_part(K[s], labels, groups, weights, L, own_part_of_a_song(K[s], labels, groups, np.flatnonzero(fold == 0)))
         for rule in (*make, "noise-corrected average"):
             note = out["other_corrections"][s]["settings_chosen_on_fold_0"][rule]
             pair = note["setting"], note["for_the_mean_over_artists"]["setting"]
             differ += pair[0] != pair[1]
             for setting, got, what in ((pair[0], out["other_corrections"][s]["systems"][rule], "mrr"), (pair[1], out["a_setting_for_either_mean"][s]["artists"]["systems"][rule], "artist_mean_mrr")):
-                y = noise_corrected(*sums, own, setting) if rule not in make else author_scores(unit_diagonal((U * make[rule](setting)) @ U.T), labels, groups, weights, L)
+                y = noise_corrected(*sums, private, setting) if rule not in make else author_scores(unit_diagonal((U * make[rule](setting)) @ U.T), labels, groups, weights, L)
                 rr = reciprocal_ranks(y, labels)
                 want = rr[test].mean() if what == "mrr" else np.mean([rr[test & (labels == a)].mean() for a in range(L) if (test & (labels == a)).any()])
                 assert abs(got[what] - want) < 6e-5, (s, rule, setting, what, got[what], want)

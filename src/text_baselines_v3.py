@@ -2,9 +2,10 @@
 """Rules a reader would expect next to a cosine: direct cures of its size effect and of hubs, and three rules of text retrieval.
 
   noise-corrected average   The average of k songs has the squared length |m|^2 + e/k, where e is what a single song has of
-                            its own. The cosine divides by all of it; here e/k is taken off first, never more than a
-                            chosen share of |m|^2. e is one number for the corpus, one minus the mean similarity of two songs
-                            by one artist.
+                            its own. The cosine divides by the root of all of it; here e/k is taken off first, but never more than a
+                            chosen share of the whole, |m|^2 + e/k. e is one number for the corpus, one minus the mean similarity of two
+                            songs by one artist. Songs of one leakage group share one vote. If they are copies, this vote is as noisy as
+                            that of a single song; if they have only a stanza in common, it is less so, and less is taken off.
   Z-norm                    Every artist's scores are standardised by the scores of songs by OTHER artists, taken from the
                             other folds (Auckenthaler et al. 2000): whoever is close to everybody is no longer favoured.
   CSLS, mutual proximity    Two cures of hubs (Conneau et al. 2018; Schnitzer et al. 2012): the score of a song against an artist is
@@ -18,7 +19,8 @@
 All of them leave the leakage group of the song to be attributed out of what is known about an artist. Settings are
 chosen by the caller. The three normalisations compare a song with other songs, and so these, too, have to meet the artist without
 the leakage group of the song in question. Until 1 January 2027 they did not: only the right artist was read next to scores that
-the song in question had helped to make, which told against these three rules.
+the song in question had helped to make, which told against these three rules. Until that day, too, the noise correction took the whole of
+e off for every leakage group, as if its songs were always copies; a language model that read the program independently found it.
 """
 
 from __future__ import annotations
@@ -50,9 +52,31 @@ def own_part_of_a_song(S, labels, groups, songs):
 TAKEN_OFF = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9)                                 # the shares that are tried; with 0 nothing is taken off
 
 
-def noise_corrected(credit, square, count, own_part, at_most):
-    """Summed similarity over the length of the sum without the part that single songs add to it."""
-    length2 = np.maximum(square - own_part * count, (1.0 - at_most) * square)
+def private_part(S, labels, groups, weights, label_count, own_part, queries=None, support=None):
+    """What single songs add to the squared length of every artist's sum; rows, columns and the missing leakage group as in author_sums.
+
+    A song that shares a leakage group with no other song of the artist adds own_part. Songs of one group have one vote together and add what
+    w'Sw is within the group, less what it would be if they were as alike as two songs by one artist are on average, (1 - own_part) (sum w)^2."""
+    n = len(labels)
+    queries = np.arange(n) if queries is None else np.asarray(queries)
+    w = np.where(np.ones(n, bool) if support is None else support, weights, 0.0).astype(np.float64)
+    row_of = {int(q): r for r, q in enumerate(queries.tolist())}
+    total, missing = np.zeros(label_count), np.zeros((len(queries), label_count))
+    for m in members_of(groups):
+        rows = [row_of[q] for q in m.tolist() if q in row_of]
+        for l in np.unique(labels[m]):
+            own = m[(labels[m] == l) & (w[m] > 0)]
+            if len(own):
+                adds = float(w[own] @ S[np.ix_(own, own)] @ w[own]) - (1.0 - own_part) * float(w[own].sum()) ** 2
+                total[l] += adds
+                missing[rows, l] = adds
+    return total - missing
+
+
+def noise_corrected(credit, square, count, private, at_most):
+    """Summed similarity over the length of the sum without the part that single songs add to it: `private`, from private_part, or
+    own_part * count where no two songs of an artist share a leakage group."""
+    length2 = np.maximum(square - private, (1.0 - at_most) * square)
     out = credit / np.sqrt(np.maximum(length2, 1e-12))
     out[count < 1e-9] = -np.inf
     return out

@@ -186,6 +186,12 @@ class ExperimentTests(unittest.TestCase):
                 m = crowd[lab == l]
                 by_hand[:, l] = S[np.ix_(q, m)].sum(1) / np.sqrt(S[np.ix_(m, m)].sum())
             np.testing.assert_allclose(got["words", rule], by_hand, atol=1e-10)
+        alike = np.mean([np.mean([part[i, j] for i in crowd[lab == l] for j in crowd[lab == l] if i != j]) for l in range(self.L)])
+        for l in range(self.L):
+            m = crowd[lab == l]
+            length2 = part[np.ix_(m, m)].sum()
+            by_hand = part[np.ix_(q, m)].sum(1) / np.sqrt(max(length2 - (1.0 - alike) * len(m), 0.5 * length2))
+            np.testing.assert_allclose(got["words", "noise-corrected average"][:, l], by_hand, atol=1e-10)
         np.testing.assert_array_equal(truth, self.labels[use[q]])
 
     def test_the_share_of_part_2_is_chosen_with_texts_of_the_first_fold(self):
@@ -253,7 +259,16 @@ class ExperimentTests(unittest.TestCase):
         np.testing.assert_allclose(got["cosine"], author_scores(self.K["words"], self.labels, self.groups, np.ones(n), self.L))
         np.testing.assert_allclose(got["competition"], author_scores(compete(self.K["words"]), self.labels, self.groups, np.ones(n), self.L))
         np.testing.assert_array_equal(got[study.EVEN], got["competition"])                                  # everybody has equally many texts
-        self.assertIn(note["taken_off"], study.TAKEN_OFF)
+        share, pairs = note["taken_off"], self.groups[:, None] != self.groups
+        self.assertIn(share, study.TAKEN_OFF)
+        K, same = self.K["words"], self.labels[:, None] == self.labels
+        e = 1.0 - np.mean([K[same & pairs & (self.labels == l)].mean() for l in range(self.L)])
+        for q in (0, 1, 50):
+            for l in range(self.L):
+                m = np.flatnonzero((self.labels == l) & (self.groups != self.groups[q]))
+                length2 = K[np.ix_(m, m)].sum()
+                single = sum(K[i, j] - (1.0 - e) for i in m for j in m if self.groups[i] == self.groups[j])     # songs 0 and 1 share a group
+                self.assertAlmostEqual(got["noise-corrected average"][q, l], K[q, m].sum() / np.sqrt(max(length2 - single, (1.0 - share) * length2)), places=10)
         X = np.random.default_rng(0).normal(size=(12, 5))
         X /= np.linalg.norm(X, axis=1, keepdims=True)
         Z = X - X.mean(0)

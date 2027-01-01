@@ -19,6 +19,10 @@ MEASURES, with one threshold for all songs and artists.
 Both are computed with every song counting the same and with every artist counting the same. Intervals: 2,000 resamples of
 leakage groups for the first, of artists for the second; the threshold is set anew in every resample.
 
+On 1 January 2027 the program ran again with the newly cleaned lyrics (src/lyrics_as_sung_v3.py), and once more on the same day or the next:
+the noise-corrected average, one of the two rivals, now takes less off for songs that share a leakage group without being copies
+(private_part in src/text_baselines_v3.py).
+
 READING RULES, fixed before the run (added on 30 December 2026, after the other analyses had been read; no score of this kind
 had been computed).
  O1 the competition is better at noticing that an artist is not in the list if its area under the curve is larger than that of

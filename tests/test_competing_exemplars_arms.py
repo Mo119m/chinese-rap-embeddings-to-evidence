@@ -42,7 +42,7 @@ from embed_as_sung_v3 import pieces, read_all  # noqa: E402
 from lyrics_as_sung_v3 import run_together  # noqa: E402
 from test_competing_exemplars import corpus, one_inversion_for_every_text, uneven, unit  # noqa: E402
 from text_baselines_v3 import (  # noqa: E402
-    bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, votes_of_songs)
+    bm25_artist, bm25_songs, language_model, noise_corrected, normalised, own_part_of_a_song, private_part, votes_of_songs)
 
 AUTHORS = 12
 
@@ -256,13 +256,17 @@ def test_noise_correction():
         means.append(np.mean([S[i, j] for i in m for j in m if groups[i] != groups[j]]))
     assert abs(e - (1 - np.mean(means))) < 1e-12
     np.testing.assert_allclose(noise_corrected(*sums, 0.0, 0.9), author_scores(S, labels, groups, weights, AUTHORS), atol=1e-12)
-    got = noise_corrected(*sums, e, 0.5)
+    got, shared = noise_corrected(*sums, private_part(S, labels, groups, weights, AUTHORS, e), 0.5), 0
     for q in (0, 9, 33):
         for l in range(AUTHORS):
             m = np.flatnonzero((labels == l) & (groups != groups[q]))
             w = weights[m]
             length2 = w @ S[np.ix_(m, m)] @ w
-            assert abs(got[q, l] - w @ S[q, m] / np.sqrt(max(length2 - e * w.sum(), 0.5 * length2))) < 1e-10
+            # taken off: what the songs of one leakage group have in common beyond what two songs by one artist have in common on average
+            single = sum(w[i] * w[j] * (S[m[i], m[j]] - (1.0 - e)) for i in range(len(m)) for j in range(len(m)) if groups[m[i]] == groups[m[j]])
+            shared += len(np.unique(groups[m])) < len(m)
+            assert abs(got[q, l] - w @ S[q, m] / np.sqrt(max(length2 - single, 0.5 * length2))) < 1e-10
+    assert shared                                                          # some artists do have such songs here
 
 
 def test_z_norm_csls_and_mutual_proximity_meet_every_artist_without_the_song():
@@ -916,20 +920,23 @@ def test_the_share_of_the_noise_correction_is_chosen_where_it_is_used():
         K[s] = X @ X.T
     d = {"labels": li, "groups": gi, "weights": w, "label_count": L, "fold": fold}
     cut, whole = size.Cutting(d, K, few_known=True), size.Cutting(d, K)
-    corrected = lambda s, t: noise_corrected(*author_sums(K[s], li, gi, w, L), cut.own_part[s], t)
+    sums = {s: author_sums(K[s], li, gi, w, L) for s in size.SPACES}
+    corrected = lambda s, t: noise_corrected(*sums[s], cut.own_part[s] * sums[s][2], t)     # no two songs here share a leakage group
     for s in size.SPACES:
-        assert list(cut.tried[s]) == list(size.TAKEN_OFF) and cut.tried[s][cut.share[s]] == max(cut.tried[s].values())
+        assert list(cut.tried[s]) == list(size.SHARES) and cut.tried[s][cut.share[s]] == max(cut.tried[s].values())
+        assert list(whole.tried[s]) == list(size.TAKEN_OFF)
         np.testing.assert_allclose(cut.whole[s, "noise-corrected average"], corrected(s, cut.share[s]))
+        np.testing.assert_allclose(cut.uncut[s, "noise-corrected average"], corrected(s, cut.share_uncut[s]))
         np.testing.assert_allclose(whole.whole[s, "noise-corrected average"], corrected(s, whole.share[s]))
         np.testing.assert_allclose(whole.tried[s][whole.share[s]], reciprocal_ranks(corrected(s, whole.share[s])[fold == 0], li[fold == 0]).mean())
     # what was counted for a share is the MRR that part 4 gives with this share on the songs of the first fold
     s, seen = size.SPACES[0], set()
-    for t in size.TAKEN_OFF:
+    for t in size.SHARES:
         cut.share[s], cut.whole[s, "noise-corrected average"] = t, corrected(s, t)
         draw, found = np.random.default_rng(size.SEED), []
         for q in np.flatnonzero(fold == 0):
             same = np.flatnonzero((li == li[q]) & (gi != gi[q]))
-            order = cut.one_of_every_group(same, draw)
+            order = size.one_of_every_group(same, gi, draw)
             for k in size.KNOWN if len(order) >= max(size.KNOWN) else ():
                 row = cut.rows(q, li[q], order[:k], np.setdiff1d(same, order[:k]))[s, "noise-corrected average"]
                 found.append(reciprocal_ranks(row[None, :], li[[q]])[0])
