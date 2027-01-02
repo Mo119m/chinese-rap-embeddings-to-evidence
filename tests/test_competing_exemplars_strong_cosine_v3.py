@@ -89,6 +89,13 @@ class StrongCosineTests(unittest.TestCase):
             self.assertAlmostEqual(seen[got["alone"][s]["way"]], reciprocal_ranks(self.scores(x), self.labels)[develop].mean(), places=4)
             other = got["alone"][s]["for_the_mean_over_artists"]
             self.assertEqual(other["development_mrr"][other["way"]], max(other["development_mrr"].values()))
+            for block in (got["alone"][s], other):                          # the method minus the cosine in this way
+                row, = block["differences"]
+                self.assertEqual((row["system"], row["minus"]), (program.OURS, program.BEST))
+                mine = reciprocal_ranks(self.scores(compete(self.K[s])), self.labels)[test]
+                self.assertAlmostEqual(row["mrr_difference"], mine.mean() - block["system"]["mrr"], places=3)
+                self.assertAlmostEqual(row["artist_mean_difference"], np.mean([mine[self.labels[test] == a].mean() for a in np.unique(self.labels[test])]) - block["system"]["artist_mean_mrr"], places=3)
+                self.assertTrue(row["ci95"][0] <= row["mrr_difference"] <= row["ci95"][1])
         self.assertEqual({(r["system"], r["minus"]) for r in got["joined"]["differences"]},
                          {(program.OURS, program.BEST), (program.BEST, program.COSINE), (program.SAME, program.BEST), (program.SAME, program.OURS)})
 

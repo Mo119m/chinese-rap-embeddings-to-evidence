@@ -19,7 +19,9 @@ A description alone gets the way with the highest MRR of the cosine on the devel
 artists, and the results over artists are read with these as well ("for_the_mean_over_artists").
 
 COMPARED on folds 1-4, with the three descriptions joined: the cosine of the main run, the cosine at its best, the competition
-among the vectors that suit the cosine best, and the method as published (the competition among the vectors of the main run).
+among the vectors that suit the cosine best, and the method as published (the competition among the vectors of the main run). Every
+description alone: the method minus the cosine in its best way, for either mean (added before the run of 1 January 2027, for the table of
+the article, in which every rival has the setting that is best for the mean of the column; no reading rule rests on it).
 
 READING RULES, fixed before the run.
  B1 The method is better than the cosine at its best if both intervals of the difference, over songs and over artists, lie above
@@ -100,9 +102,9 @@ def study(K, vectors, labels, groups, weights, L, fold, clock=lambda what: None)
 
     def scored(A):
         return author_scores(A, labels, groups, weights, L)
-    z, alone = {s: {} for s in SPACES}, {}
+    z, alone, competed = {s: {} for s in SPACES}, {}, {}
     for s in SPACES:
-        seen = {}
+        seen, competed[s] = {}, scored(compete(K[s]))
         for name, make in prepared[s].items():
             x = scored(make())
             z[s][name], rr = standardised(x).astype(np.float32), reciprocal_ranks(x, labels)
@@ -111,18 +113,23 @@ def study(K, vectors, labels, groups, weights, L, fold, clock=lambda what: None)
         best = max(seen, key=lambda k: seen[k][0])
         over_artists = {k: by_aim(rr[develop], labels[develop], L)["artists"] for k, (_, rr) in seen.items()}
         other = max(over_artists, key=over_artists.get)
+        ours = reciprocal_ranks(competed[s], labels)
+
+        def system_and_difference(way):
+            return {"system": summary(seen[way][1][test], labels[test], L, weights[test], small[test]),
+                    "differences": compare({OURS: ours, BEST: seen[way][1]}, [(OURS, BEST)], groups, test, labels, L)}
         alone[s] = {"way": best, "development_mrr": {k: round(x, 4) for k, (x, _) in seen.items()},
-                    "mrr": {k: round(float(rr[test].mean()), 4) for k, (_, rr) in seen.items()}, "system": summary(seen[best][1][test], labels[test], L, weights[test], small[test]),
-                    "for_the_mean_over_artists": {"way": other, "development_mrr": over_artists, "system": summary(seen[other][1][test], labels[test], L, weights[test], small[test])}}
+                    "mrr": {k: round(float(rr[test].mean()), 4) for k, (_, rr) in seen.items()}, **system_and_difference(best),
+                    "for_the_mean_over_artists": {"way": other, "development_mrr": over_artists, **system_and_difference(other)}}
     on_fold_0 = {s: {k: x[develop] for k, x in z[s].items()} for s in SPACES}
     chosen, tried = best_combination(on_fold_0, labels[develop])
     there, there_mrr = chosen_together(on_fold_0, labels[develop], L)[0]["artists"]
     there = tuple(there[s] for s in SPACES)
     clock("joined: " + ", ".join(chosen) + "; for the mean over artists: " + ", ".join(there))
     joined = {COSINE: together(z, (MAIN,) * 3), BEST: together(z, chosen)}
-    for name, combination in ((SAME, chosen), (OURS, (MAIN,) * 3)):
-        joined[name] = sum(standardised(scored(compete(prepared[s][way]()))) for s, way in zip(SPACES, combination))
-        clock(name)
+    joined[SAME] = sum(standardised(scored(compete(prepared[s][way]()))) for s, way in zip(SPACES, chosen))
+    clock(SAME)
+    joined[OURS] = sum(standardised(x) for x in competed.values())
     rr = {k: reciprocal_ranks(x, labels) for k, x in joined.items()}
     rr2 = dict(rr) if there == chosen else rr | {
         BEST: reciprocal_ranks(together(z, there), labels),

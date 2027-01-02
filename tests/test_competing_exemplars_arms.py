@@ -25,7 +25,7 @@ from competing_exemplars_absent_v3 import FALSE_ALARMS, OpenList, evidence, resa
 from competing_exemplars_anatomy_v3 import between_share  # noqa: E402
 from competing_exemplars_controls_v3 import (  # noqa: E402
     JGAAP_RIDGE, correspondence, cosine_delta, each_feature_on_its_own, jgaap_mahalanobis, partial_correlation, patterns, rebuilt)
-from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, split_into_centres  # noqa: E402
+from competing_exemplars_models_v3 import ARTIST_RIDGE, LEAN, NEAREST, RHO, artist_scores, closeness, every_rule, split_into_centres  # noqa: E402
 from competing_exemplars_robustness_v3 import (  # noqa: E402
     GUEST, average_without, competition_of_the_kept, edges_off, kept_songs, shared_passages, units)
 import competing_exemplars_controls_v3 as controls  # noqa: E402
@@ -66,8 +66,8 @@ def test_every_artist_model_equals_its_definition():
             mean = a @ x[m]
             assert abs(got["average"][r, l] - cosine(x[q], mean)) < 1e-10
             assert abs(got["nearest song"][r, l] - s.max()) < 1e-10
-            for k in NEAREST:
-                assert abs(got[f"nearest {k}"][r, l] - np.sort(s)[::-1][:k].mean()) < 1e-10
+            for k in NEAREST:                                              # None: all known songs
+                assert abs(got[f"nearest {k or 'all'}"][r, l] - np.sort(s)[::-1][:k].mean()) < 1e-10
             for b in LEAN:
                 e = a * np.exp(b * s / scale)
                 assert abs(got[f"weighted {b:g}"][r, l] - cosine(x[q], e @ x[m])) < 1e-9
@@ -76,13 +76,24 @@ def test_every_artist_model_equals_its_definition():
                 pull = k * rho / (k * rho + 1 - rho)                      # how far the artist's average is believed
                 spread = (1 - rho) + rho * (1 - rho) / (k * rho + 1 - rho)
                 expect = -np.log(spread) - ((x[q] - pull * mean) ** 2).sum() / spread
-                assert abs(got[f"hierarchy {rho:g}"][r, l] - expect) < 1e-9
+                assert abs(got[f"hierarchy {rho:g}"][r, l] - (1 + expect)) < 1e-9
     means = unit(np.stack([weights[m] @ x[m] for m in (support[labels[support] == l] for l in range(AUTHORS))]))
     both = np.vstack([x[queries], means])                                 # the artists' averages are the crowd
     for ridge in ARTIST_RIDGE:
         S2 = compete_with_crowd(both @ both.T, np.arange(len(queries), len(both)), ridge)[:len(queries), len(queries):]
         ours = got[f"artists compete {ridge:g}"]
         np.testing.assert_allclose(ours / np.linalg.norm(ours, axis=1, keepdims=True), S2 / np.linalg.norm(S2, axis=1, keepdims=True), atol=1e-8)
+
+
+def test_the_hierarchy_keeps_small_differences_in_32_bits():
+    """With a small share every artist's likelihood is close to that of every other. What is kept is small, too, so that 32 bits hold its differences."""
+    x, labels, groups, weights = corpus(2, seed=3)
+    queries, support = np.arange(0, len(x), 5), np.setdiff1d(np.arange(len(x)), np.arange(0, len(x), 5))
+    got = artist_scores(x @ x.T, queries, support, labels, weights, AUTHORS)
+    for rho in (RHO[0], RHO[2]):
+        y = got[f"hierarchy {rho:g}"]
+        assert np.abs(y).max() < 40 * rho                                                     # twice the number of known songs, and not a number close to -1
+        np.testing.assert_array_equal(reciprocal_ranks(y.astype(np.float32), labels[queries]), reciprocal_ranks(y, labels[queries]))
 
 
 def test_richer_pictures_get_a_setting_for_either_mean():
@@ -109,8 +120,8 @@ def test_richer_pictures_get_a_setting_for_either_mean():
             program.load_spaces, sys.argv = kept, arguments
     models, develop = out["pictures_of_an_artist"], fold == 0
     for s in ("words", "characters", "meaning"):
-        S, scores = compete_with_crowd(K[s], np.flatnonzero(fold != 0)), {}
-        for name, v in artist_scores(S, np.flatnonzero(develop), np.flatnonzero(~develop), labels, weights, AUTHORS).items():
+        S, scores, known = compete_with_crowd(K[s], np.flatnonzero(fold != 0)), {}, np.flatnonzero(~develop)
+        for name, v in program.every_rule(S[np.ix_(develop, known)], S[np.ix_(known, known)], labels[known], weights[known], AUTHORS, plain=K[s][np.ix_(known, known)]).items():
             rr = reciprocal_ranks(v, labels[develop])
             scores[name] = np.mean([rr[labels[develop] == l].mean() for l in np.unique(labels[develop])])
         for family in ("nearest k songs", "weighted songs", "several centres", "artists compete"):
@@ -118,7 +129,7 @@ def test_richer_pictures_get_a_setting_for_either_mean():
             assert abs(scores[chosen] - max(scores[o] for o in program.FAMILIES[family])) < 1e-9
     joined = models["joined"]["a_setting_for_either_mean"]
     for aim in ("songs", "artists"):
-        assert joined[aim]["combinations_tried"]["nearest k songs/cosine"] == len(NEAREST) ** 3
+        assert joined[aim]["combinations_tried"]["nearest k songs/cosine"] == (2 * len(NEAREST)) ** 3      # with the genre's average and without it
         assert joined[aim]["systems"]["average/competition"] == models["joined"]["systems"]["average/competition"]      # nothing to choose there
     assert set(out["verdict"]["against_the_average_with_a_setting_for_either_mean"]) == {"words", "characters", "meaning", "joined"}
 
@@ -138,10 +149,58 @@ def test_several_centres_find_artists_with_two_styles():
     for r, q in enumerate(queries):
         for l in range(4):
             here = support[labels[support] == l]
-            assert abs(got["centres 2"][r, l] - max(cosine(x[q], x[here[style[here] == k]].sum(0)) for k in (0, 1))) < 1e-10
-    few = np.concatenate([support[labels[support] == l][:9] for l in range(4)])       # nine songs are too few for two centres
+            assert abs(got["centres 2, one for every 5"][r, l] - max(cosine(x[q], x[here[style[here] == k]].sum(0)) for k in (0, 1))) < 1e-10
+    few = np.concatenate([support[labels[support] == l][:9] for l in range(4)])       # nine songs are too few for two centres of five, not for four of two
     got = artist_scores(A, queries, few, labels, weights, 4)
-    np.testing.assert_allclose(got["centres 4"], got["average"], atol=1e-12)
+    np.testing.assert_allclose(got["centres 4, one for every 5"], got["average"], atol=1e-12)
+    assert np.abs(got["centres 4, one for every 2"] - got["average"]).max() > 1e-3
+    np.testing.assert_allclose(got["centres 3, one for every 2"], artist_scores(A, queries, few, labels, weights, 4, only={"centres 3, one for every 2"})["centres 3, one for every 2"])
+
+
+def test_several_centres_find_the_styles_after_the_competition():
+    """Two styles with 100 songs each, alike by 0.3 within a style and 0.15 between. In the credits after the competition a song earns so much from
+    itself that it stays where it was put; in the plain cosines the styles are found, and the centres are those of the credits."""
+    rng, n = np.random.default_rng(1), 200
+    style = np.arange(n) % 2
+    x = unit(0.42 * rng.normal(size=300) + 0.42 * rng.normal(size=(2, 300))[style] + rng.normal(size=(n, 300)))
+    K, known, asked = x @ x.T, np.arange(160), np.arange(160, 200)
+    S = compete_with_crowd(K, known)
+
+    def found(A, itself):
+        right = (split_into_centres(A, np.ones(len(A)), 2, np.random.default_rng(0), itself) == style[:len(A)]).mean()
+        return max(right, 1 - right)
+    assert found(K, True) > 0.95 and found(K, False) > 0.95 and found(unit_diagonal(S[np.ix_(known, known)]), True) < 0.8
+    got = every_rule(S[np.ix_(asked, known)], S[np.ix_(known, known)], np.zeros(160, int), np.ones(160), 1, plain=K[np.ix_(known, known)])
+    H = np.stack([style[known] == 0, style[known] == 1], 1).astype(float)
+    want = (S[np.ix_(asked, known)] @ H / np.sqrt(np.einsum("ic,ij,jc->c", H, S[np.ix_(known, known)], H))).max(1)
+    for name in ("centres 2, one for every 5", "centres up to 2, one for every 5"):
+        assert np.corrcoef(got[name][:, 0], want)[0, 1] > 0.95
+    # one style only: clusters may merge, and "up to" says so
+    y = unit(0.6 * rng.normal(size=300) + rng.normal(size=(60, 300)))
+    assert len(set(split_into_centres(y @ y.T, np.ones(60), 4, np.random.default_rng(0)))) == 4
+    assert len(set(split_into_centres(y @ y.T, np.ones(60), 4, np.random.default_rng(0), False))) < 4
+
+
+def test_closeness_to_a_cluster():
+    """With the song itself and without, against the definition."""
+    rng = np.random.default_rng(5)
+    x = unit(0.5 * rng.normal(size=40) + rng.normal(size=(12, 40)))
+    part, w = rng.integers(0, 3, size=(2, 12)), np.where(np.arange(12) < 2, 0.5, 1.0)
+    for itself in (True, False):
+        got = closeness(x @ x.T, w, part, 4, itself)
+        for run, song, cluster in np.ndindex(2, 12, 4):
+            m = np.flatnonzero((part[run] == cluster) & (itself | (np.arange(12) != song)))
+            assert got[run, song, cluster] == -np.inf if not len(m) else abs(got[run, song, cluster] - cosine(x[song], w[m] @ x[m])) < 1e-9
+
+
+def test_the_ends_of_a_range():
+    """Every range has two ends; to take all known songs is none, because there is nothing beyond."""
+    import competing_exemplars_models_v3 as program
+    off = program.REMOVED
+    assert program.ends_of(program.FAMILIES["nearest k songs"]) == {"nearest 3", "nearest 3" + off}
+    assert program.ends_of(program.FAMILIES["hierarchy"]) == {x + o for x in ("hierarchy 0.0001", "hierarchy 0.995") for o in ("", off)}
+    assert program.ends_of(program.FAMILIES["several centres"]) == {f"centres {way}{c}, one for every {p}{o}" for way in ("", "up to ") for c in (2, 4) for p in (5, 2) for o in ("", off)}
+    assert program.ends_of(program.FAMILIES["nearest song"]) == program.ends_of(program.FAMILIES["average"]) == set()      # one or two settings are no range
 
 
 def test_leaving_out_the_closest_in_topic():
@@ -347,6 +406,38 @@ def test_settings_chosen_together_for_either_mean():
     alone = controls.words_of_c4({"words": got["songs"]}, {"words": {"artists": got["artists"]}})["words"]      # one description: the mean over songs is in part 1
     assert alone == words
     assert [controls.in_a_word(*x) for x in ((0.01, 0.02), (-0.02, -0.01), (-0.005, 0.009), (-0.02, 0.01))] == ["better", "worse", "level", "not separated"]
+
+
+def test_one_setting_for_everything():
+    """Part 6 of the arm on corrections: the same setting in all three descriptions. A description with fewer patterns than a setting asks for
+    keeps all it has."""
+    x, labels, groups, weights = corpus(2)
+    d, rng = {"labels": labels, "groups": groups, "weights": weights, "label_count": AUTHORS, "fold": groups % 5}, np.random.default_rng(6)
+    begun = author_scores(x @ x.T, labels, groups, weights, AUTHORS)
+    tried = {rule: {s: {k: (begun + rng.normal(size=begun.shape) * 0.3).astype(np.float32) for k in names if s != "meaning" or k not in (30, 40)} for s in controls.SPACES}
+             for rule, names in (("power", (0.1, 0.5, 1.0)), ("strongest patterns only", (10, 20, 30, 40, "all")))}
+    develop = d["fold"] == 0
+    for first in (develop, ~develop):                                                      # two settings of two folds: the first fold chooses, whatever it is
+        d["fold"] = np.where(first, 0, 1)
+        got = controls.one_for_everything(tried, begun, d)
+        for rule, names in (("power", (0.1, 0.5, 1.0)), ("strongest patterns only", (10, 20, 30, 40, "all"))):
+            every = {k: reciprocal_ranks(sum(zscore_rows(tried[rule][s]["all" if s == "meaning" and k in (30, 40) else k].astype(np.float64)) for s in controls.SPACES), labels) for k in names}
+            figure = {"songs": lambda rr, m: rr[m].mean(), "artists": lambda rr, m: np.mean([rr[m & (labels == l)].mean() for l in np.unique(labels[m])])}
+            for aim, what in (("songs", "mrr"), ("artists", "artist_mean_mrr")):
+                seen = {k: figure[aim](rr, first) for k, rr in every.items()}
+                best = got[aim]["settings"][rule]
+                assert seen[best] >= max(seen.values()) - 1e-4 and set(got[aim]["development_mrr"][rule]) == set(map(str, names))
+                assert all(abs(got[aim]["development_mrr"][rule][str(k)] - v) < 1e-4 for k, v in seen.items())
+                assert abs(got[aim]["systems"][rule][what] - figure[aim](every[best], ~first)) < 1e-4
+                assert got[aim]["first_or_last_of_its_grid"][rule] == (best in ((0.1,) if rule == "power" else (10,)))      # the power 1 switches the rule off, and nothing is left beyond all patterns
+    words = controls.words_of_c4({}, {"joined": got})["joined"]
+    assert set(words) == set(tried) and all(set(x) == {"songs", "artists"} for x in words.values())
+    del tried["strongest patterns only"]["meaning"]["all"]                                 # a description that lacks settings and has no "all"
+    try:
+        controls.one_for_everything(tried, begun, d)
+    except SystemExit:
+        return
+    raise AssertionError("settings that do not fit together must stop the program")
 
 
 def test_bm25_and_the_language_model_against_their_formulas():

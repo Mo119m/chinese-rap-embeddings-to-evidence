@@ -12,19 +12,32 @@ artists, and for the joined score the settings of the three descriptions are cho
 ("a_setting_for_either_mean"; the grids are named below, and a setting at their end is not marked there). On that day two grids became longer, because their last values had been the best ones. Only the songs of the four folds that are known compete, and the genre's average is taken
 over them. In the first run of this arm (30 December 2026) the silent songs of the fifth fold competed as well and took credit from
 the known songs of the same artists (src/competing_exemplars.py); this was corrected after its results had been read, and the JSON
-keeps what the first run gave under "first_run".
+keeps what the first run gave under "first_run". The same rules on the public collections: src/competing_exemplars_models_public.py.
+CHANGED AGAIN after the results of 1 January 2027 had been read, before the program ran once more; each change gives a richer picture a better
+chance. Language models that had read the programs independently found the first two.
+ (a) Several centres. After the competition the clusters had been sought in the credits that the songs of an artist give each other. There a song
+     as a rule earns more from itself than from all others together, so it hardly ever left the cluster that it was given at the start, and the
+     centres were close to chance. Now they are sought in the plain cosines for every kind of similarity. In a second way of dividing ("up to"), a
+     song is compared with its own cluster without itself; clusters may then merge, and where the songs of an artist do not fall into groups, few
+     are left. And there may be one centre for every two songs, where five had been the least. Fold 0 chooses. (These ways had been tried on the
+     songs of fold 0 before.)
+ (b) The genre's average song may be taken off under every richer picture, not under the hierarchy alone. Before the competition this helps.
+ (c) The nearest k songs may be all.
+ (d) In the hierarchy with a small share the scores of all artists are close to -1, and kept in 32 bits they had lost some of the differences
+     between them. Now the distance from -1 is kept.
   average                the weighted average song (the prototype)
   nearest song           the closest single song (one exemplar)
-  nearest k songs        the mean of the k closest songs, k in 3, 5, 10, 20, 30, 50
+  nearest k songs        the mean of the k closest songs, k in 3, 5, 10, 20, 30, 50, or of all
   weighted songs         an average that leans toward the songs closest to the query (attention over exemplars):
                          weights softmax(b x similarity / its standard deviation), b from 0.02 to 4
-  several centres        an artist's songs are split into 2, 3 or 4 clusters (spherical k-means, near-copies sharing one
-                         weight, an artist with fewer than 5 songs per cluster gets fewer clusters); the closest centre counts
+  several centres        an artist's songs are split into 2, 3 or 4 clusters (spherical k-means in the plain cosines, near-copies
+                         sharing one weight), at most one for every five known songs or one for every two; the closest centre counts
   hierarchy              genre -> artist -> song: likelihood ratio of a two-level normal model with one parameter rho, the
                          similarity of two songs by one artist; the fewer songs are known, the more an artist's average is
                          pulled toward the genre's average song (removed first) or toward zero (genre average kept)
   artists compete        the artists' average songs compete with each other as well, with a ridge of their own; after the
                          competition between songs this is a competition on two levels
+Every one of them but the average may also read the songs after the genre's average song has been taken off; fold 0 chooses.
 
 READING RULE, fixed before the run.
  A1 a richer picture is better than the average only if both intervals of the difference on folds 1-4, over songs and over
@@ -37,6 +50,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -58,93 +72,158 @@ for _stream in (sys.stdout, sys.stderr):
         _stream.reconfigure(encoding="utf-8", errors="replace")
 
 OUT = ROOT / "results" / "retrieval-v3" / "competing_exemplars_models.json"
-NEAREST, LEAN = (3, 5, 10, 20, 30, 50), (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 4.0)       # 20 to 50 since 1 January 2027: 10 had been chosen
+NEAREST, LEAN = (3, 5, 10, 20, 30, 50, None), (0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 4.0)       # None: all; 20 and more since 1 January 2027: 10 had been chosen
 RHO = (0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.98, 0.99, 0.995)      # longer since 1 January 2027: 0.0003 and 0.9 had been chosen
 ARTIST_RIDGE = (0.0001, 0.001, 0.01, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
-CENTRES, SONGS_PER_CENTRE, RESTARTS = (2, 3, 4), 5, 10
-MARGIN = 0.01
+CENTRES, SONGS_PER_CENTRE, RESTARTS, PATIENCE = (2, 3, 4), (5, 2), 10, 3
+REMOVED, MARGIN = ", genre average removed", 0.01
 
 
-def split_into_centres(A, weights, centres, rng):
-    """Spherical k-means read from the cosines A between one artist's songs: a cluster number for every song."""
-    best, kept = -np.inf, np.zeros(len(A), int)
-    for _ in range(RESTARTS):
-        seeds = [int(rng.integers(len(A)))]
-        while len(seeds) < centres:                                        # k-means++: far from the seeds so far
-            far = np.maximum(1.0 - A[:, seeds].max(1), 0.0) * weights
-            seeds.append(int(rng.choice(len(A), p=far / far.sum())) if far.sum() > 1e-12 else int(rng.integers(len(A))))
-        part = A[:, seeds].argmax(1)
-        for _ in range(100):
-            H = np.zeros((len(A), centres))
-            H[np.arange(len(A)), part] = weights
-            pull = A @ H
-            length = np.sqrt(np.maximum(np.einsum("ic,ic->c", H, pull), 0.0))
-            closeness = np.where(length > 0, pull / np.maximum(length, 1e-12), -np.inf)
-            new = closeness.argmax(1)
-            if (new == part).all():
-                break
-            part = new
-        value = float(weights @ closeness.max(1))
-        if value > best + 1e-12:
-            best, kept = value, part
-    return kept
+def closeness(A, weights, part, centres, itself=True):
+    """How close every song is to the centre of every cluster: (starts, songs, centres). part: (starts, songs) -> cluster. itself=False: in its own
+    cluster a song is compared with the centre of the others. A cluster with nothing (else) in it is infinitely far away."""
+    (starts, n), at = part.shape, np.arange(len(A))
+    run = np.arange(starts)[:, None]
+    H = np.zeros((n, starts, centres), A.dtype)
+    H[at, run, part] = weights
+    pull = (A @ H.reshape(n, -1)).reshape(H.shape)                          # every song against the sum of every cluster
+    square = np.repeat((H * pull).sum(0)[None], n, 0)
+    if not itself:
+        own, mine = weights * A.diagonal(), pull[at, run, part]
+        square[at, run, part] += weights * own - 2.0 * weights * mine
+        pull[at, run, part] -= own
+    return np.where(square > 1e-6, pull / np.sqrt(np.maximum(square, 1e-6)), -np.inf).transpose(1, 0, 2)
 
 
-def artist_scores(S, queries, support, labels, weights, label_count, seed=SEED):
+def split_into_centres(A, weights, centres, rng, itself=True):
+    """Spherical k-means read from the cosines A between one artist's songs: a cluster number for every song. Ten starts go on at once, and of all
+    divisions met on the way the one is kept in which the songs are closest to their centres. itself=False: a song is compared with its own cluster
+    without itself. Where songs have little in common, its similarity to itself holds a song in the cluster that it was given at the start."""
+    n, run = len(A), np.arange(RESTARTS)[:, None]
+    seeds = [rng.integers(n, size=RESTARTS)]
+    closest = A[seeds[0]]
+    while len(seeds) < centres:                                            # k-means++: far from the seeds so far
+        far = np.cumsum(np.maximum(1.0 - closest, 0.0) * weights, 1)
+        drawn = np.minimum((far < rng.random((RESTARTS, 1)) * far[:, -1:]).sum(1), n - 1)
+        seeds.append(np.where(far[:, -1] > 1e-12, drawn, rng.integers(n, size=RESTARTS)))
+        closest = np.maximum(closest, A[seeds[-1]])
+    part = A[np.stack(seeds, 1)].argmax(1)
+    best, kept, idle = np.full(RESTARTS, -np.inf), part, 0
+    for _ in range(100):
+        close = closeness(A, weights, part, centres, itself)
+        here = close[run, np.arange(n), part]
+        value = np.where(np.isfinite(here), here, 0.0) @ weights
+        better = value > best + 1e-12
+        best, kept = np.where(better, value, best), np.where(better[:, None], part, kept)
+        idle = 0 if better.any() else idle + 1                             # all songs move at once, so a division may come back
+        new = close.argmax(2)
+        if idle == PATIENCE or (new == part).all():
+            break
+        part = new
+    return kept[best.argmax()]
+
+
+def artist_scores(S, queries, support, labels, weights, label_count, seed=SEED, only=None):
     """Every rule that reads one similarity matrix, artists described by the support songs."""
-    out = {name: np.full((len(queries), label_count), -np.inf) for name in
-           ["average", "nearest song"] + [f"nearest {k}" for k in NEAREST] + [f"weighted {b:g}" for b in LEAN] + [f"centres {c}" for c in CENTRES]
-           + [f"hierarchy {r:g}" for r in RHO] + [f"artists compete {r:g}" for r in ARTIST_RIDGE]}
-    scale = float(S[np.ix_(queries, support)].std())
-    rng = np.random.default_rng(seed)
+    return pictures(S[np.ix_(queries, support)], S[np.ix_(support, support)], labels[support], weights[support], label_count, seed, only)
+
+
+def settings_of(nearest=NEAREST, centres=CENTRES):
+    """family -> {name of a setting: the setting}, without the choice of taking the genre's average off."""
+    return {"average": {"average": None}, "nearest song": {"nearest song": 1}, "nearest k songs": {f"nearest {k or 'all'}": k for k in nearest},
+            "weighted songs": {f"weighted {b:g}": b for b in LEAN},
+            "several centres": {f"centres {'' if itself else 'up to '}{c}, one for every {p}": (c, p, itself)
+                                for itself in (True, False) for p in SONGS_PER_CENTRE for c in centres},
+            "hierarchy": {f"hierarchy {r:g}": r for r in RHO}, "artists compete": {f"artists compete {r:g}": r for r in ARTIST_RIDGE}}
+
+
+def families(**grids):
+    """family -> the names of the settings to choose from: all but the average also with the genre's average taken off."""
+    return {k: [*v] if k == "average" else [*v, *(o + REMOVED for o in v)] for k, v in settings_of(**grids).items()}
+
+
+def ends_of(options):
+    """The first and the last of every range among the names of settings. To take all known songs ends the range by itself."""
+    ranges = {}
+    for o in options:
+        ranges.setdefault(re.sub(r" (\d\S*?|all)(?=,|$)", " #", o, count=1), []).append(o)      # the same but for the number
+    return {x for r in ranges.values() if len(r) > 1 for x in (r[0], r[-1])} - {"nearest all", "nearest all" + REMOVED}
+
+
+def pictures(near, among, labels, weights, label_count, seed=SEED, only=None, plain=None, **grids):
+    """The same from two blocks: near, the similarities of the songs in question to the known songs; among, those between the known songs.
+    only: the names of the settings to calculate, if not all. plain: the cosines between the known songs, if `among` are others."""
+    wanted = {family: {name: x for name, x in of.items() if only is None or name in only} for family, of in settings_of(**grids).items()}
+    out = {name: np.full((len(near), label_count), -np.inf) for of in wanted.values() for name in of}
+    average, scale = np.full((len(near), label_count), -np.inf), float(near.std())
     for l in range(label_count):
-        m = support[labels[support] == l]
+        m = np.flatnonzero(labels == l)
         if not len(m):
             continue
-        sims, inner = S[np.ix_(queries, m)], S[np.ix_(m, m)]
+        sims, inner = near[:, m], among[np.ix_(m, m)]
         a = weights[m] / weights[m].sum()
         num, den2, k = sims @ a, float(a @ inner @ a), 1.0 / float(a @ a)
-        out["average"][:, l] = num / np.sqrt(den2)
-        ordered = -np.sort(-sims, axis=1)
-        out["nearest song"][:, l] = ordered[:, 0]
-        for j in NEAREST:
-            out[f"nearest {j}"][:, l] = ordered[:, :j].mean(1)
-        for b in LEAN:
+        average[:, l] = num / np.sqrt(den2)
+        closest_first = wanted["nearest song"] | wanted["nearest k songs"]
+        ordered = -np.sort(-sims, axis=1) if closest_first else None
+        for name, j in closest_first.items():
+            out[name][:, l] = ordered[:, :j].mean(1)
+        for name, b in wanted["weighted songs"].items():
             e = b * sims / scale + np.log(a)[None, :]
             e = np.exp(e - e.max(1, keepdims=True))
             e /= e.sum(1, keepdims=True)
-            out[f"weighted {b:g}"][:, l] = (e * sims).sum(1) / np.sqrt(np.maximum(((e @ inner) * e).sum(1), 1e-12))
-        for c in CENTRES:
-            c_here = min(c, max(1, int(round(weights[m].sum())) // SONGS_PER_CENTRE))
-            part = split_into_centres(unit_diagonal(inner), weights[m], c_here, rng) if c_here > 1 else np.zeros(len(m), int)
-            H = np.zeros((len(m), c_here))
-            H[np.arange(len(m)), part] = weights[m]
-            H = H[:, H.sum(0) > 0]
-            out[f"centres {c}"][:, l] = (sims @ H / np.sqrt(np.maximum(np.einsum("ic,ij,jc->c", H, inner, H), 1e-12))).max(1)
-        for rho in RHO:
+            out[name][:, l] = (e * sims).sum(1) / np.sqrt(np.maximum(((e @ inner) * e).sum(1), 1e-12))
+        closest = {}                                                      # (number of centres, way) -> the closest of them
+        for name, (c, p, itself) in wanted["several centres"].items():
+            here = min(c, max(1, int(round(weights[m].sum())) // p))
+            if here > 1 and (here, itself) not in closest:
+                A = np.asarray((among if plain is None else plain)[np.ix_(m, m)], np.float32)
+                part = split_into_centres(A, weights[m].astype(np.float32), here, np.random.default_rng([seed, l, here]), itself)
+                H = np.zeros((len(m), here))
+                H[np.arange(len(m)), part] = weights[m]
+                H = H[:, H.sum(0) > 0]
+                closest[here, itself] = (sims @ H / np.sqrt(np.maximum(((inner @ H) * H).sum(0), 1e-12))).max(1)
+            out[name][:, l] = closest[here, itself] if here > 1 else average[:, l]      # one centre is the average
+        for name, rho in wanted["hierarchy"].items():
             c = k * rho / (1 - rho + k * rho)
             v = (1 - rho) * (1 + rho / (1 - rho + k * rho))
-            out[f"hierarchy {rho:g}"][:, l] = -np.log(v) - (1 - 2 * c * num + c * c * den2) / v
-    known = np.unique(labels[support])                                    # the artists' averages rebuild each other
-    A = np.zeros((len(support), len(known)))
-    A[np.arange(len(support)), np.searchsorted(known, labels[support])] = weights[support]
-    C = unit_diagonal(A.T @ S[np.ix_(support, support)] @ A)
-    for ridge in ARTIST_RIDGE:
+            out[name][:, l] = -np.log(v) + (v - 1 + 2 * c * num - c * c * den2) / v      # the log-likelihood, plus one for every artist
+    if wanted["average"]:
+        out["average"] = average
+    if not wanted["artists compete"]:
+        return out
+    known = np.unique(labels)                                             # the artists' averages rebuild each other
+    A = np.zeros((len(labels), len(known)))
+    A[np.arange(len(labels)), np.searchsorted(known, labels)] = weights
+    C = unit_diagonal(A.T @ among @ A)
+    for name, ridge in wanted["artists compete"].items():
         M = np.linalg.inv(C + ridge * np.eye(len(known)))
-        out[f"artists compete {ridge:g}"][:, known] = out["average"][:, known] @ M / np.sqrt(np.maximum(1.0 - ridge * np.diag(M), 1e-12))
+        out[name][:, known] = average[:, known] @ M / np.sqrt(np.maximum(1.0 - ridge * np.diag(M), 1e-12))
     return out
 
 
-def without_the_genre(S, support):
-    """Cosines of the songs after the average known song has been subtracted from all of them."""
-    genre = S[:, support].mean(1)
-    return unit_diagonal(S - genre[:, None] - genre[None, :] + genre[support].mean())
+def without_the_genre(near, among):
+    """The two blocks after the average known song has been subtracted from every song, songs of length one before and after."""
+    new, known = near.mean(1), among.mean(1)
+    genre = known.mean()
+    long_new, long_known = (np.sqrt(np.maximum(1.0 - 2.0 * x + genre, 1e-12)) for x in (new, known))
+    return ((near - new[:, None] - known[None, :] + genre) / long_new[:, None] / long_known[None, :],
+            (among - known[:, None] - known[None, :] + genre) / long_known[:, None] / long_known[None, :])
 
 
-FAMILIES = {"average": ["average"], "nearest song": ["nearest song"], "nearest k songs": [f"nearest {k}" for k in NEAREST],
-            "weighted songs": [f"weighted {b:g}" for b in LEAN], "several centres": [f"centres {c}" for c in CENTRES],
-            "hierarchy": [f"hierarchy {r:g}{c}" for c in ("", ", genre average removed") for r in RHO],
-            "artists compete": [f"artists compete {r:g}" for r in ARTIST_RIDGE]}
+def every_rule(near, among, labels, weights, label_count, only=None, plain=None, **grids):
+    """All settings of families(), or only those named: as they are and with the genre's average removed."""
+    only = {o for options in families(**grids).values() for o in options} if only is None else set(only)
+    off = {o.removesuffix(REMOVED) for o in only if o.endswith(REMOVED)}
+    out = pictures(near, among, labels, weights, label_count, only={o for o in only if not o.endswith(REMOVED)}, plain=plain, **grids)
+    if off:
+        if plain is not None:
+            plain = without_the_genre(plain[:1], plain)[1].astype(np.float32) if any(o.startswith("centres") for o in off) else None
+        out |= {name + REMOVED: x for name, x in pictures(*without_the_genre(near, among), labels, weights, label_count, only=off, plain=plain, **grids).items()}
+    return out
+
+
+FAMILIES = families()
 
 
 def main() -> int:
@@ -188,9 +267,7 @@ def main() -> int:
             scores = {}
             for q, s in by_fold:
                 S = K[space] if kind == "cosine" else compete_with_crowd(K[space], s)
-                rows = artist_scores(S, q, s, li, w, L)
-                rows |= {name + ", genre average removed": x for name, x in artist_scores(without_the_genre(S, s), q, s, li, w, L).items() if name.startswith("hierarchy")}
-                for name, x in rows.items():
+                for name, x in every_rule(S[np.ix_(q, s)], S[np.ix_(s, s)], li[s], w[s], L, plain=None if kind == "cosine" else K[space][np.ix_(s, s)]).items():
                     scores.setdefault(name, np.full((n, L), -np.inf, np.float32))[q] = x
             tried = {name: reciprocal_ranks(x, li) for name, x in scores.items()}
             over_artists = {name: float(np.nanmean(artist_means(x[develop], li[develop], L))) for name, x in tried.items()}
@@ -202,8 +279,7 @@ def main() -> int:
                 every.setdefault(f"{family}/{kind}", {})[space] = {o: zscore_rows(scores[o].astype(np.float64)).astype(np.float32) for o in options}
                 joined.setdefault(f"{family}/{kind}", []).append(zscore_rows(scores[best].astype(np.float64)).astype(np.float32))
                 if len(options) > 1:
-                    grid = [o for o in options if o.endswith("removed") == best.endswith("removed")]
-                    chosen[f"{family}/{kind}"] = {"setting": best, "first_or_last_of_its_grid": best in (grid[0], grid[-1]),
+                    chosen[f"{family}/{kind}"] = {"setting": best, "first_or_last_of_its_grid": best in ends_of(options),
                                                   "development_mrr": {o: round(float(tried[o][develop].mean()), 4) for o in options}}
             del S, scores
         models[space] = {"settings_chosen_on_fold_0": chosen, **block(rr), "a_setting_for_either_mean": {"artists": {"settings": for_artists, **block(rr_artists)}}}

@@ -14,8 +14,8 @@ Both are read by the cosine and by the competition.
 PART 2, DO SETTINGS TRAVEL (public collections)? On the lyrics two simple rules came close to the method for words: leaving out
 the strongest patterns, and raising every strength to a small power (src/competing_exemplars_controls_v3.py). Each has a
 setting that was found on the development songs. Here they meet news, forum, poems, ci and songshi twice: with the setting of the
-lyrics, and with the setting that is best on the first fold of the collection itself. So does the competition, with its ridge of 1 and
-with the best ridge. Where authors differ in the number of their texts (poems, ci, songshi), every rule is run with the crowd as it is
+lyrics, and with the setting that is best on the first fold of the collection itself (in the forum, which has no folds: on two of the ten posts
+in question of every member; the results are those of the other eight). So does the competition, with its ridge of 1 and with the best ridge. Where authors differ in the number of their texts (poems, ci, songshi), every rule is run with the crowd as it is
 and with an even crowd, and results are also given by the number of texts.
 
 PART 3, THE RIDGE OF AN EVEN CROWD (poems, ci, songshi). A ridge of 1 is the average strength of a pattern among texts of length one. In
@@ -59,12 +59,20 @@ CHANGED ON 1 JANUARY 2027, after the results of 31 December 2026 had been read. 
  (f) S3 is also read against the rules with the own settings of a collection in the same crowd, which had been missing. A language model
      that read the programs independently pointed out that most cases of "better" rest on a setting that was found on other texts.
  (g) For the joined score the settings of the lyrics are those that were chosen for every description alone. One more row has the three that
-     were chosen together there (part 5 of the controls).
+     were chosen together there (part 5 of the controls), once for either mean; S3 then reads the interval over texts against the three for the mean
+     over songs and the interval over authors against the three for the mean over artists. For a description alone there is one setting of the
+     lyrics, the one for the mean over songs.
  (h) The ridge of the competition is tried up to 300, and once more at 100,000, where it is the cosine for all practical purposes, so that its
      range ends by itself, too; before, the largest value, 30, had been the best for words in all three collections of poems.
- (i) The competition with the crowd as it is is also read against the simple rules in an even crowd, by rule S3. Over authors the
-     competition does best with the crowd as it is, and the power in an even one.
-Seen before the new run. Words of the ci, setting of the lyrics, MRR over texts / mean over authors: with the crowd as it is, power 0.323 /
+ (i) The competition with the crowd as it is is also read against the simple rules in an even crowd, by rule S3. In the results of 31 December
+     the joined score had its highest mean over authors with the crowd as it is under the competition and in an even crowd under the power, in
+     all three collections of poems (there the text in question still counted for its author).
+ (j) The method has one constant for all three descriptions. So for the joined score there is one more row for each of the two simple rules: one
+     setting for all three descriptions, the one that is best for the joined score on the development songs of the lyrics (part 6 of the
+     controls), once for either mean and read as in (g). A language model that had read the manuscript as a referee asked for it. These rows, and
+     those of (g), are also read across the two crowds.
+The notes (a) to (i) were published at 12:33 on 1 January 2027 and (j) in the evening of that day, when no result of the new run was there. Seen by
+then, from trials on the way: words of the ci, setting of the lyrics, MRR over texts / mean over authors: with the crowd as it is, power 0.323 /
 0.207, competition 0.273 / 0.200; in an even crowd, competition 0.372 / 0.217. Forum, setting of the lyrics, same topic / other topic:
 characters, power 0.541 / 0.178 (0.423 / 0.135 in the first run), words, same topic, 0.579 (0.564). Nothing of the power in an even crowd with
 the mean weight.
@@ -115,6 +123,9 @@ ACROSS = {("even", "as it is"): "competition_in_an_even_crowd_minus_simple_rule_
 OWN = {"songs": ", own setting", "artists": ", own setting for the mean over authors"}      # the collection's own, for the mean over texts and for the other
 LYRICS, COLLECTIONS = "lyrics", ("news", "forum", "poems", "ci", "songshi")
 TOGETHER = ", settings of the lyrics chosen together"                          # for the joined score
+ONE = ", one setting of the lyrics for everything"                             # for the joined score, the same in all three descriptions
+OTHER = ", for the mean over artists"                                          # the same two, chosen for the other mean
+BESIDE = {OWN["songs"]: OWN["artists"], TOGETHER: TOGETHER + OTHER, ONE: ONE + OTHER}       # read over texts against the first, over authors against the second
 PORTION = 500
 MARGIN = 0.01
 
@@ -243,13 +254,16 @@ def scores_of_strangers(v, U, f, K_qk, labels, groups, weights, L, queries, know
 def settings_of_the_lyrics():
     """What the development songs chose for the two simple rules."""
     controls, main_run = (json.loads(p.read_text(encoding="utf-8")) for p in (CONTROLS, CONTROLS.with_name("competing_exemplars.json")))
-    if controls["corpus"]["songs"] != main_run["corpus"]["songs"]:
-        raise SystemExit("the settings belong to another state of the lyrics: run competing_exemplars_controls_v3.py first")
+    if controls["corpus"]["songs"] != main_run["corpus"]["songs"] or "one_setting_for_everything" not in controls:
+        raise SystemExit("the settings belong to another state of the lyrics or of the program: run competing_exemplars_controls_v3.py first")
     chosen, out = controls["other_corrections"], {(OURS, s): 1.0 for s in SPACES}
     for s in SPACES:
         note = chosen[s]["settings_chosen_on_fold_0"]
         out[DROPPED, s], out[FLAT, s] = int(note[DROPPED]["setting"]), float(note[FLAT]["setting"])
-    out["together"] = {rule: controls["a_setting_for_either_mean"]["joined"]["songs"]["settings"][rule] for rule in (DROPPED, FLAT)}
+    out["joined"] = {}
+    for aim, tail in (("songs", ""), ("artists", OTHER)):
+        together, one = controls["a_setting_for_either_mean"]["joined"][aim]["settings"], controls["one_setting_for_everything"][aim]["settings"]
+        out["joined"] |= {TOGETHER + tail: {rule: together[rule] for rule in (DROPPED, FLAT)}, ONE + tail: {rule: dict.fromkeys(SPACES, one[rule]) for rule in (DROPPED, FLAT)}}
     return out
 
 
@@ -356,8 +370,10 @@ def task(X, c, queries, support, develop, lyrics, clock, name):
             own, note = own_settings({s: {x: everything[s][rule, crowd, x] for x in grid} for s in SPACES}, truth, develop, L)
             rr |= {f"{s}/{rule}{OWN[aim]}/{crowd}": x for (s, aim), x in own.items()}
             seen |= {f"{s}/{rule}/{crowd}": ({"of_the_lyrics": lyrics[rule, s]} if s in SPACES else {}) | x for s, x in note.items()}
-        for rule, some in lyrics.get("together", {}).items():
-            rr[f"joined/{rule}{TOGETHER}/{crowd}"] = reciprocal_ranks(sum(standardised(everything[s][rule, crowd, some[s]]) for s in SPACES), truth)
+        for how, of in lyrics["joined"].items():
+            for rule, some in of.items():
+                rr[f"joined/{rule}{how}/{crowd}"] = reciprocal_ranks(sum(standardised(everything[s][rule, crowd, some[s]]) for s in SPACES), truth)
+                seen[f"joined/{rule}/{crowd}"]["of_the_lyrics" + how] = some
     everything.clear()
     for rule, crowd in {(r, k) for _, r, k in scores}:
         scores["joined", rule, crowd] = sum(zscore_rows(scores[s, rule, crowd].astype(np.float64)) for s in SPACES)
@@ -366,7 +382,7 @@ def task(X, c, queries, support, develop, lyrics, clock, name):
     every, kinds = (*SPACES, "joined"), crowds
     travel = [(f"{s}/{r}/{k}", f"{s}/{r}{own}/{k}") for k in kinds for r in RULES for own in OWN.values() for s in every]
     against = [(f"{s}/{OURS}/{k}", f"{s}/{r}{own}/{k}") for k in kinds for r in (DROPPED, FLAT) for own in ("", *OWN.values()) for s in every]
-    against += [(f"joined/{OURS}/{k}", f"joined/{r}{TOGETHER}/{k}") for k in kinds for r in lyrics.get("together", {})]
+    against += [(f"joined/{OURS}/{k}", f"joined/{r}{how}/{k}") for k in kinds for how, of in lyrics["joined"].items() for r in of]
     against += [(f"{s}/{OURS}/{k}", f"{s}/average text subtracted/as it is") for k in kinds for s in every]
     ridge = [(f"{s}/{OURS}, ridge at the average/even", f"{s}/{OURS}/even") for s in every] if own_ridge else []
 
@@ -380,10 +396,11 @@ def task(X, c, queries, support, develop, lyrics, clock, name):
     if own_ridge:
         block["ridge_at_the_average_of_an_even_crowd"] = {"ridge": own_ridge, "minus_ridge_1": table(ridge)}
         for (ours, theirs), key in ACROSS.items():
-            block[key] = table([(f"{s}/{OURS}/{ours}", f"{s}/{r}{own}/{theirs}") for r in (DROPPED, FLAT) for own in ("", *OWN.values()) for s in every])
+            block[key] = table([(f"{s}/{OURS}/{ours}", f"{s}/{r}{own}/{theirs}") for r in (DROPPED, FLAT) for own in ("", *OWN.values()) for s in every]
+                               + [(f"joined/{OURS}/{ours}", f"joined/{r}{how}/{theirs}") for how, of in lyrics["joined"].items() for r in of])
     if sizes.min() < 20 <= sizes.max():
         size = sizes[truth]
-        shown = [k for k in sorted(rr) if "own setting" not in k and "ridge at" not in k]
+        shown = [k for k in sorted(rr) if "own setting" not in k and "ridge at" not in k and OTHER not in k]
         block["by_number_of_texts"] = {band: {"authors": int(((sizes >= lo) & (sizes <= hi)).sum()), "attributed": int(m.sum())} |
                                        {k: round(float(rr[k][m].mean()), 4) for k in shown}
                                        for band, lo, hi in BANDS for m in [test & (size >= lo) & (size <= hi)] if m.any()}
@@ -445,10 +462,11 @@ def reading(first, tasks):
         at, out = {(r["system"], r["minus"]): r for r in rows}, {}
         for (system, minus), r in at.items():
             (s, _, crowd), rule = system.split("/"), minus.split("/")[1]
-            if rule.endswith(OWN["artists"]):
+            if rule.endswith(tuple(BESIDE.values())):
                 continue
-            if rule.endswith(OWN["songs"]):                                    # over texts against the setting for that mean, over authors against the other one
-                r = {"ci95": r["ci95"], "artist_mean_ci95": at[system, minus.replace(OWN["songs"], OWN["artists"])]["artist_mean_ci95"]}
+            for first, second in BESIDE.items():                               # over texts against the setting for that mean, over authors against the other one
+                if rule.endswith(first):
+                    r = {"ci95": r["ci95"], "artist_mean_ci95": at[system, minus.replace(first, second)]["artist_mean_ci95"]}
             out[f"{crowd}, {rule}, {s}"] = side(r)
         return out
     lyrics = {
@@ -498,9 +516,9 @@ def main() -> int:
                    "minutes": round(before.get("minutes", 0.0) + (time.time() - started) / 60, 2)}
         args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         return payload
+    lyrics = settings_of_the_lyrics()                                          # first: nothing is calculated for a file of the controls that does not fit
     if LYRICS in args.only:
         first = lyrics_part(args.private_root.resolve(), clock)
-    lyrics = settings_of_the_lyrics()
     for name in (n for n in args.only if n != LYRICS):
         c = collection(args.root.resolve(), name)
         X = describe(args.root.resolve(), name, c["texts"])

@@ -12,8 +12,8 @@ from scipy import sparse
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "src")]
 import competing_exemplars_controls_v3 as program  # noqa: E402
-from competing_exemplars import author_scores, author_sums, reciprocal_ranks, unit_diagonal  # noqa: E402
-from test_competing_exemplars import corpus, unit  # noqa: E402
+from competing_exemplars import author_scores, author_sums, reciprocal_ranks, unit_diagonal, zscore_rows  # noqa: E402
+from test_competing_exemplars import unit  # noqa: E402
 from text_baselines_v3 import noise_corrected, own_part_of_a_song, private_part  # noqa: E402
 
 
@@ -47,12 +47,13 @@ def test_controls_keep_the_scores_of_either_setting_apart():
         finally:
             (program.load_spaces, program.encoder_vectors, program.DROP), sys.argv = kept, arguments
         out = json.loads((folder / "out.json").read_text(encoding="utf-8"))
-    test, differ = fold != 0, 0
+    test, differ, joined = fold != 0, 0, dict.fromkeys(program.POWER, 0.0)
     for s in parts:
         v, U = np.linalg.eigh(K[s])
         v, U = np.maximum(v[::-1], 0.0), U[:, ::-1]
         there = v > 1e-6 * v[0]
         make = {"strongest patterns dropped": lambda k: np.where(np.arange(len(v)) < k, 0.0, v), "power": lambda p: np.where(there, np.maximum(v, 1e-12) ** p, 0.0)}
+        joined = {p: x + zscore_rows(author_scores(unit_diagonal((U * make["power"](p)) @ U.T), labels, groups, weights, L)) for p, x in joined.items()}
         sums = author_sums(K[s], labels, groups, weights, L)
         private = private_part(K[s], labels, groups, weights, L, own_part_of_a_song(K[s], labels, groups, np.flatnonzero(fold == 0)))
         for rule in (*make, "noise-corrected average"):
@@ -65,6 +66,12 @@ def test_controls_keep_the_scores_of_either_setting_apart():
                 want = rr[test].mean() if what == "mrr" else np.mean([rr[test & (labels == a)].mean() for a in range(L) if (test & (labels == a)).any()])
                 assert abs(got[what] - want) < 6e-5, (s, rule, setting, what, got[what], want)
     assert differ                                                            # else nothing would have been tested
+    one = out["one_setting_for_everything"]["songs"]                         # the same power in all three descriptions, chosen on the first fold
+    rr = {p: reciprocal_ranks(x, labels) for p, x in joined.items()}
+    assert all(abs(one["development_mrr"]["power"][str(p)] - x[~test].mean()) < 6e-5 for p, x in rr.items())
+    p = one["settings"]["power"]
+    assert rr[p][~test].mean() > max(x[~test].mean() for x in rr.values()) - 1e-4 and abs(one["systems"]["power"]["mrr"] - rr[p][test].mean()) < 6e-5
+    assert set(out["verdict"]["C5_one_setting_for_everything_competition_is"]) == set(one["settings"]) == set(out["a_setting_for_either_mean"]["joined"]["songs"]["settings"])
     tried = out["other_corrections"]["words"]["settings_chosen_on_fold_0"]["competition, then noise-corrected average"]["development_mrr"]
     assert list(tried)[-2:] == ["0.95", "0.98"]
     assert set(out["a_setting_for_either_mean"]["joined"]["songs"]["first_or_last_of_its_grid"]) == set(out["a_setting_for_either_mean"]["joined"]["songs"]["settings"])

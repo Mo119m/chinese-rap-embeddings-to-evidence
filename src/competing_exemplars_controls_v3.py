@@ -46,6 +46,11 @@ for the mean over songs, and the joined score adds three descriptions, each with
 with a setting gets one for the mean over artists, too, and for the joined score the settings of the three descriptions are chosen
 together, once for either mean: every combination is scored on fold 0.
 
+PART 6, ONE SETTING FOR EVERYTHING. Added on 1 January 2027, after parts 1-5 had been read. The method has one constant, and it is the same in all
+three descriptions. Here a rule gets one setting for all three, too: the one that is best for the joined score on fold 0, once for either mean.
+Where a rule keeps the strongest patterns, a description with fewer patterns than the setting asks for keeps all it has (the embedding has
+1,024). A language model that had read the manuscript as a referee asked for this part.
+
 CHANGED ON 1 JANUARY 2027, after the results had been read; all parts were then calculated again.
  (a) CSLS, mutual proximity and Z-norm read a song's score next to what other songs score against the same artist. For the right artist,
      and for no other, those scores had been worked out with the song in question among the artist's songs, which told against the three
@@ -71,6 +76,7 @@ READING RULES, fixed before the run.
  C3 (part 4, fixed before it was run) read as C1, the method with its tuned constant against the two rules with theirs.
  C4 (part 5, fixed before it was run) the words of C1 for one interval at a time: over songs against the rule with its settings for the
     mean over songs, over artists against the rule with its settings for the mean over artists.
+ C5 (part 6, fixed before it was run) read as C4, for the joined score and the rules with one setting for everything.
 
     CHINESE_RAP_CORPUS=v3 python src/competing_exemplars_controls_v3.py --private-root <root>
     (--part 4 runs part 4 alone and adds it to the file of the others)
@@ -93,7 +99,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from competing_exemplars import (  # noqa: E402
     author_scores, author_sums, compete, compete_with_crowd, crowd_inverse, reciprocal_ranks, unit_diagonal, zscore_rows)
 from competing_exemplars_trained_together_v3 import chosen_together  # noqa: E402
-from competing_exemplars_trained_v3 import AIMS  # noqa: E402
+from competing_exemplars_trained_v3 import AIMS, by_aim  # noqa: E402
 from competing_exemplars_v3 import DEVELOPMENT_FOLD, SPACES, artist_means, compare, cosines, encoder_vectors, load_spaces, summary  # noqa: E402
 from corpus_v3 import V3_CONTENT_SHA256  # noqa: E402
 from identity_probe_v2 import SEED  # noqa: E402
@@ -300,6 +306,26 @@ def chosen_for_either_mean(tried, competition, d):
     return {aim: out[aim] | figures_of(scores[aim], d) for aim in AIMS}
 
 
+def one_for_everything(tried, competition, d):
+    """Part 6: the joined score of every rule with the same setting in all three descriptions. The arguments are those of chosen_for_either_mean.
+    A setting that one description lacks is a number of patterns above its rank; this description then keeps all its patterns."""
+    develop, L = d["fold"] == DEVELOPMENT_FOLD, d["label_count"]
+    truth, scores = d["labels"][develop], {aim: {"competition": competition} for aim in AIMS}
+    out = {aim: {"settings": {}, "development_mrr": {}, "first_or_last_of_its_grid": {}} for aim in AIMS}
+    for rule, parts in tried.items():
+        options = max((list(parts[s]) for s in SPACES), key=len)
+        if any(set(parts[s]) - set(options) or (len(parts[s]) < len(options) and "all" not in parts[s]) for s in SPACES):
+            raise SystemExit(f"{rule}: the settings of the three descriptions do not fit together")
+        joined = {o: sum(zscore_rows(parts[s][o if o in parts[s] else "all"].astype(np.float64)) for s in SPACES) for o in options}
+        seen, tried_settings = {o: by_aim(reciprocal_ranks(x[develop], truth), truth, L) for o, x in joined.items()}, list(joined)
+        for aim in AIMS:
+            best = max(joined, key=lambda o: seen[o][aim])
+            out[aim]["settings"][rule], scores[aim][rule] = best, joined[best]
+            out[aim]["development_mrr"][rule] = {str(o): x[aim] for o, x in seen.items()}
+            out[aim]["first_or_last_of_its_grid"][rule] = best in (tried_settings[0], tried_settings[-1]) and best not in (OFF.get(rule), "all")
+    return {aim: out[aim] | figures_of(scores[aim], d) for aim in AIMS}
+
+
 def words_of_c4(results, either):
     """C4: description -> rule -> {aim: word}."""
     def words(songs, artists):
@@ -417,11 +443,14 @@ def main() -> int:
         print("   ridge", json.dumps(ridge[space]), flush=True)
     joined = {rule: sum(parts[s].astype(np.float64) for s in SPACES) for rule, parts in by_rule.items()}
     results["joined"], either["joined"] = figures_of(joined, d), chosen_for_either_mean(tried, joined["competition"], d)
+    one = one_for_everything(tried, joined["competition"], d)
     print("\njoined", flush=True)
     show(results["joined"], {})
     for aim in AIMS:
         print(f"\njoined, settings chosen together for the mean over {aim}", flush=True)
         show(either["joined"][aim], {rule: {"setting": x} for rule, x in either["joined"][aim]["settings"].items()})
+        print(f"\njoined, one setting for everything, for the mean over {aim}", flush=True)
+        show(one[aim], {rule: {"setting": x} for rule, x in one[aim]["settings"].items()})
     tried.clear()
 
     # ---------------------------------------------------------------- part 2
@@ -462,13 +491,15 @@ def main() -> int:
     payload = {"arm": "competing exemplars: other corrections, the crowd and the ridge",
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "queries": {"development_fold_0": int(develop.sum()), "confirmation_folds_1_to_4": int(confirm.sum())},
-               "other_corrections": results, "a_setting_for_either_mean": either, "ridge_curve": ridge, "crowd": crowd, "the_same_constant_tuned": tuned_block,
+               "other_corrections": results, "a_setting_for_either_mean": either, "one_setting_for_everything": one, "ridge_curve": ridge, "crowd": crowd,
+               "the_same_constant_tuned": tuned_block,
                "margin": MARGIN,
                "verdict": words_of_c1(results) | {
                    "C2_crowd_without_candidates_keeps_half_the_gain": {
                        s: crowd[s]["candidates_absent_five_splits"]["share_of_the_gain_kept"] >= 0.5 for s in crowd},
                    "C3_the_same_constant_tuned_competition_is": tuned_words,
-                   "C4_a_setting_for_either_mean_competition_is": words_of_c4(results, either)},
+                   "C4_a_setting_for_either_mean_competition_is": words_of_c4(results, either),
+                   "C5_one_setting_for_everything_competition_is": words_of_c4({}, {"joined": one})["joined"]},
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value, vector or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
