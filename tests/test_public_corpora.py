@@ -128,6 +128,7 @@ class CollectionTests(unittest.TestCase):
             finally:
                 pc.FILES["songshi"] = before
         self.assertEqual((c["label_count"], len(c["texts"]), c["about"]["leakage_groups"]), (3, 21, 18))       # the short poems are left out
+        self.assertEqual((c["about"]["texts_read"], c["about"]["of_these_with_at_least_50_letters"]), (24, 21))  # and counted: one of each poet
         self.assertEqual((len({r[1] for r in two}), note), (2, {"poets_with_enough_poems": 3}))
         self.assertEqual((len({r[1] for r in rest}), {r[1] for r in rest} & {r[1] for r in two}), (1, set()))  # the next ones are other poets
         self.assertTrue(all("\u6ce8\u6ce8" not in t.replace(" ", "") for t in c["texts"]))

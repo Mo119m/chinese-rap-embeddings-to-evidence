@@ -31,7 +31,8 @@ One more, read for the first time on 1 January 2027, after all others had been a
 The rules are those of the lyrics: letters and digits in one form (src/lyrics_as_sung_v3.py), texts of at least 50 letters
 and digits; near-copies (runs of three characters, Jaccard similarity 0.80 or more) form a leakage group; authors with texts
 in at least five such groups, as every artist of the lyrics has; five folds drawn by group. No rule for reading a collection was
-changed after a score on it had been seen.
+changed after a score on it had been seen. Of the poems this leaves out all quatrains and all poems of eight lines of five characters;
+how many texts were read and how many of them have 50 letters or digits stands in every result (texts_read and the line after it).
 
 The archives are not part of this repository. Put them into one folder each:
     <root>/openqts/OpenQTS.zip   <root>/songci/ci_curated.db   <root>/ccat50/reuter+50+50.zip   <root>/ficsit/FICSIT.zip
@@ -290,7 +291,8 @@ def collection(root: Path, name: str) -> dict:
                       "leakage_groups": int(groups.max()) + 1, "pairs_of_near_copies": len(pairs),
                       "texts_per_author": {"smallest": int(size.min()), "median": float(np.median(size)), "largest": int(size.max())},
                       "authors_with_fewer_than_20_texts": int((size < 20).sum()),
-                      "letters_per_text_median": float(np.median(letters[kept])), **note})
+                      "letters_per_text_median": float(np.median(letters[kept])),
+                      "texts_read": len(every_text), "of_these_with_at_least_50_letters": int((letters >= LEAST_LETTERS).sum()), **note})
     if name in ("forum", "members"):
         out["use"], out["topic"] = np.asarray([r[3] for r in found]), np.asarray([r[4] for r in found])
     if name == "news":
