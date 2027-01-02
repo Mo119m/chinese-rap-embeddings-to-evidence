@@ -3,7 +3,7 @@
 
 src/competing_exemplars_models_v3.py asked this on the lyrics. In its results of 1 January 2027, once the songs had competed, no richer picture of
 an artist was better than the average for words, for characters or for the three descriptions joined, neither over songs nor over artists; for
-meaning an average that leans towards the closest songs was. (Since then the richer pictures have been given a better chance there, too.) But
+meaning an average that leans towards the closest songs was. (Since then that program, too, has been changed in favour of the richer pictures.) But
 there hardly any artist has more than fifty songs. Several centres and the nearest or weighted texts should have most to offer where an author
 left hundreds of texts, a hierarchy where authors are known from few texts and from very different numbers of them; and the lyrics cannot be
 shared. A language model that read the manuscript as a referee made this objection on that day. So the same rules now read five public
@@ -19,13 +19,15 @@ texts, also the credits in an even crowd. The rules are those of the lyrics, imp
   nearest text       the closest single text
   nearest k texts    the mean of the k closest texts
   weighted texts     an average that leans towards the texts closest to the one in question (attention)
-  several centres    the texts of an author in clusters, sought in the plain cosines; the closest centre counts
+  several centres    the texts of an author in clusters, sought in the plain cosines or in the similarities read; the closest centre counts
   hierarchy          collection -> author -> text: averages of few texts are trusted less
   authors compete    the averages of the authors compete as well
-Two grids go further here, because a poet may have a thousand poems: k up to 1,000, or all known texts; and up to 16 centres, at most one for every
+Beside them stands the average with the one choice that all pictures have, "average, same choice": the average known text of the collection may be
+taken off before. Two grids go further here, because a poet may have a thousand poems: k up to 1,000, or all known texts; and up to 16 centres, at most one for every
 five known texts of an author or one for every two. Where an author has fewer texts than a setting asks for, it takes what there is: with the ten
-known posts of the forum every k from 10 on is all of them, and there are at most two or five centres. Every picture but the average may also
-read the texts after the average known text of the collection has been taken off.
+known posts of the forum every k from 10 on is all of them, and there are at most two or five centres, so that several names stand for one and the
+same division (the note on the ends of a range says nothing for the centres there). Every picture but the average may also read the texts after the
+average known text of the collection has been taken off.
 
 SETTINGS. Every rule has the setting that is best on the first fold: one for the mean over texts and one for the mean over authors. For the
 joined score the settings of the three descriptions are chosen together, for either mean; the average text is then taken off in all three
@@ -33,20 +35,25 @@ descriptions or in none (on the lyrics every description chose for itself, which
 every setting; then those of the other folds, which alone give the results, with the settings chosen. The forum has no folds: there the settings
 come from two of the ten posts in question of every member and the results from the other eight.
 
-READING RULES, fixed before the run. A richer picture is read against the average in the same similarities, over texts with the setting for
+READING RULES, fixed before the run and made sharper on 1 January 2027, before any score, after two readers had found that A3 would have rewarded
+a picture that simply favours prolific authors. A richer picture is read against the average in the same similarities, over texts with the setting for
 texts and over authors with the setting for authors: "better" or "worse" if the 95 % interval lies on one side of zero, else "level" if it
 lies within 0.01 of zero, otherwise "not separated".
  A2 After the competition no richer picture was found ahead of the average, in one collection, for one description and one kind of crowd, if none is
     better over texts and none is better over authors. This says that no gain was found, not that there is none; so the words for every
-    picture and both means stand beside it.
- A3 The same, over texts alone, for the texts of authors with a hundred texts or more (poems, ci, songshi). Over these authors, who are few, the
-    intervals are given, but not read.
+    picture and both means stand beside it, and the same words against the average with the same choice. A picture that is ahead of the average but
+    not of that one owes its lead to the average text taken off, and not to a richer picture of an author.
+ A3 The same among the authors with a hundred texts or more (poems, ci, songshi): only their texts are asked for, and only these authors stand to
+    choose; over texts alone, with the settings chosen for all texts of the first fold. If all authors stood to choose, a picture that simply
+    favours prolific authors would gain on these texts at the cost of all others; the words for that case stand beside it. Over these authors, who
+    are few, the intervals are given, but not read.
  A4 The average after the competition is ahead of every picture before it, for one description and one kind of crowd, if it is better than all
-    seven, over texts and over authors. The average before the competition is the plain cosine with an author's average text.
+    eight, over texts and over authors. The average before the competition is the plain cosine with an author's average text; the eighth is the
+    same with the average text of the collection taken off or not.
 Read for words, characters, meaning and joined. A2 reads 432 intervals, twelve in each of 36 cases; some would lie above zero by chance if no
 picture differed from the average, and with thousands of texts a very small difference is enough. So where A2 or A3 fails, the difference is
-given with its size. The average has nothing to choose. The nearest text chooses between two settings, the other pictures between 16 and 40 in
-every description, and for the joined score between 1,024 and 16,000 combinations.
+given with its size. The average has nothing to choose. The nearest text chooses between two settings, the other pictures between 22 and 60 in
+every description, and for the joined score between 2,662 and 54,000 combinations.
 
     python src/competing_exemplars_models_public.py --root <folder of the archives>
 
@@ -69,7 +76,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from competing_exemplars import crowd_inverse, even_weights, reciprocal_ranks, zscore_rows  # noqa: E402
-from competing_exemplars_models_v3 import CENTRES, MARGIN, NEAREST, REMOVED, ends_of, every_rule, families  # noqa: E402
+from competing_exemplars_models_v3 import AGAINST, AGAINST_CHOICE, CENTRES, MARGIN, NEAREST, REMOVED, SAME_CHOICE, ends_of, every_rule, families  # noqa: E402
 from competing_exemplars_public import BANDS, EVEN, SPACES, describe, figures, tasks_of  # noqa: E402
 from competing_exemplars_trained_together_v3 import chosen_together  # noqa: E402
 from competing_exemplars_trained_v3 import AIMS, by_aim  # noqa: E402
@@ -85,14 +92,17 @@ COLLECTIONS, UNEVEN = ("news", "forum", "poems", "ci", "songshi"), ("poems", "ci
 COSINE, PLAIN = "cosine", "competition"
 GRIDS = {"nearest": (*NEAREST[:-1], 100, 200, 500, 1000, None), "centres": (*CENTRES, 8, 16)}         # None: all known texts
 AVERAGE, MANY = "average", 100
-PICTURES = dict(zip((AVERAGE, "nearest text", "nearest k texts", "weighted texts", "several centres", "hierarchy", "authors compete"), families(**GRIDS).values()))
-RICHER = tuple(k for k in PICTURES if k != AVERAGE)
+PICTURES = dict(zip((AVERAGE, "nearest text", "nearest k texts", "weighted texts", "several centres", "hierarchy", "authors compete", SAME_CHOICE),
+                    families(**GRIDS).values(), strict=True))
+RICHER = tuple(k for k in PICTURES if k not in (AVERAGE, SAME_CHOICE))
 EVERY = (*SPACES, "joined")
 MEAN = {"songs": "over texts", "artists": "over authors"}                      # the two means a setting is chosen for, and where their intervals stand
 INTERVAL = {"songs": "ci95", "artists": "artist_mean_ci95"}
+PROLIFIC, ALONE = "authors_with_a_hundred_texts_or_more", "only_these_authors_to_choose_from"
 NOT_AHEAD = "A2_no_richer_picture_was_found_ahead_of_the_average"
-NOT_AHEAD_FOR_MANY = "A3_the_same_over_the_texts_of_authors_with_a_hundred_or_more"
+NOT_AHEAD_FOR_MANY = "A3_the_same_among_the_authors_with_a_hundred_texts_or_more"
 AHEAD_OF_ALL = "A4_the_average_after_the_competition_is_ahead_of_every_picture_before_it"
+SAME, OPEN = "against_the_average_with_the_same_choice", "with_all_authors_to_choose_from"
 
 
 # ------------------------------------------------------------------ similarities and credits
@@ -154,7 +164,7 @@ def best_together(parts, options, truth, L):
 
 def choose(scores, truth, L):
     """{rule: {description or "joined": {aim: setting}}} from the scores of the development texts, and a note: where a setting is the first or the last
-    tried, and the number of combinations."""
+    tried, the number of combinations, and what every setting reached there, over texts and over authors."""
     chosen, note = {}, {}
     for rule, options in PICTURES.items():
         parts = {s: {o: scores[s][o] for o in options} for s in SPACES}
@@ -165,7 +175,8 @@ def choose(scores, truth, L):
             ends = ends_of(options)
             note[rule] = {"combinations_tried": tried, "first_or_last_of_its_grid": [
                 f"{s}, {MEAN[aim]}" for s in SPACES for aim in AIMS if chosen[rule][s][aim] in ends] + [
-                f"joined, {s}, {MEAN[aim]}" for s in SPACES for aim in AIMS if chosen[rule]["joined"][aim][s] in ends]}
+                f"joined, {s}, {MEAN[aim]}" for s in SPACES for aim in AIMS if chosen[rule]["joined"][aim][s] in ends],
+                          "mrr_on_the_first_fold": {s: {o: [round(x[aim], 4) for aim in AIMS] for o, x in of.items()} for s, of in seen.items()}}
     return chosen, note
 
 
@@ -178,7 +189,8 @@ def scores_of(X, c, queries, rounds, kind, only=None):
         K = cosines_in_portions(X[space])
         for at, known in rounds:
             (near, among), plain = similarities(kind, K, known, queries[at], c["labels"]), None if kind == COSINE else K[np.ix_(known, known)]
-            for o, x in every_rule(near, among, c["labels"][known], c["weights"][known], c["label_count"], only=only and only[space], plain=plain, **GRIDS).items():
+            for o, x in every_rule(near, among, c["labels"][known], c["weights"][known], c["label_count"], only=only and only[space], plain=plain,
+                                   groups=c["groups"][known], **GRIDS).items():
                 out[space].setdefault(o, np.full((len(queries), c["label_count"]), -np.inf, np.float32))[at] = x
         del K
     return out
@@ -191,7 +203,9 @@ def task(X, c, queries, support, develop, uneven, clock, name):
     at_first, later = ([(np.flatnonzero(np.isin(np.flatnonzero(some), at)), known) for at, known in rounds if some[at].any()] for some in (develop, ~develop))
     queries, first = queries[~develop], queries[develop]                       # the settings come from `first`, the results from `queries`
     truth, groups, everyone = labels[queries], c["groups"][queries], np.ones(len(queries), bool)
-    rr, settings = {aim: {} for aim in AIMS}, {}
+    size = sizes[truth]
+    theirs, prolific = np.flatnonzero(size >= MANY) if uneven else [], np.flatnonzero(sizes >= MANY)       # the texts of prolific authors, and these authors
+    rr, settings, among_them = {aim: {} for aim in AIMS}, {}, {}
     for kind in kinds:
         chosen, note = choose(scores_of(X, c, first, at_first, kind), labels[first], L)
         clock(f"{name}, {kind}: settings chosen")
@@ -200,24 +214,29 @@ def task(X, c, queries, support, develop, uneven, clock, name):
         scores = scores_of(X, c, queries, later, kind, {s: {x for by in chosen.values() for aim in AIMS for x in (by[s][aim], by["joined"][aim][s])} for s in SPACES})
         for rule, by in chosen.items():
             for aim in AIMS:
-                rr[aim] |= {f"{s}/{rule}/{kind}": reciprocal_ranks(scores[s][by[s][aim]], truth) for s in SPACES}
-                rr[aim][f"joined/{rule}/{kind}"] = reciprocal_ranks(sum(standardised(scores[s][by["joined"][aim][s]]).astype(np.float64) for s in SPACES), truth)
-        del scores
+                final = {s: scores[s][by[s][aim]] for s in SPACES}
+                final["joined"] = sum(standardised(scores[s][by["joined"][aim][s]]).astype(np.float64) for s in SPACES)
+                rr[aim] |= {f"{s}/{rule}/{kind}": reciprocal_ranks(x, truth) for s, x in final.items()}
+                if aim == "songs" and len(theirs):
+                    among_them |= {f"{s}/{rule}/{kind}": reciprocal_ranks(x[np.ix_(theirs, prolific)], np.searchsorted(prolific, truth[theirs])) for s, x in final.items()}
+        del scores, final
         clock(f"{name}, {kind}: scored")
-    size = sizes[truth]
-    richer = [(f"{s}/{rule}/{kind}", f"{s}/{AVERAGE}/{kind}") for kind in kinds for s in EVERY for rule in RICHER]
+    richer, with_choice = ([(f"{s}/{rule}/{kind}", f"{s}/{against}/{kind}") for kind in kinds for s in EVERY for rule in RICHER] for against in (AVERAGE, SAME_CHOICE))
     before = [(f"{s}/{AVERAGE}/{kind}", f"{s}/{rule}/{COSINE}") for kind in kinds[1:] for s in EVERY for rule in PICTURES]
     block = {"attributed": len(queries), "authors": L, "known": "four folds, the fifth attributed" if len(rounds) > 1 else "ten posts of every member",
              "settings": settings, "grids": grids(),
              "systems": {MEAN[aim]: {k: figures(x, truth, L, sizes) for k, x in rr[aim].items()} for aim in AIMS},
-             "richer_picture_minus_average": {MEAN[aim]: compare(rr[aim], richer, groups, everyone, truth, L) for aim in AIMS},
+             AGAINST: {MEAN[aim]: compare(rr[aim], richer, groups, everyone, truth, L) for aim in AIMS},
+             AGAINST_CHOICE: {MEAN[aim]: compare(rr[aim], with_choice, groups, everyone, truth, L) for aim in AIMS},
              "average_after_the_competition_minus_picture_before_it": {MEAN[aim]: compare(rr[aim], before, groups, everyone, truth, L) for aim in AIMS}}
+    if len(theirs):
+        everyone_there = np.ones(len(theirs), bool)
+        block[PROLIFIC] = {
+            "authors": len(prolific), "attributed": len(theirs), AGAINST: compare(rr["songs"], richer, groups, size >= MANY, truth, L),
+            ALONE: {"mrr": {k: round(float(x.mean()), 4) for k, x in among_them.items()},
+                    AGAINST: compare(among_them, richer, groups[theirs], everyone_there, truth[theirs], L),
+                    AGAINST_CHOICE: compare(among_them, with_choice, groups[theirs], everyone_there, truth[theirs], L)}}
     if uneven:
-        many = size >= MANY
-        if many.any():
-            block["authors_with_a_hundred_texts_or_more"] = {
-                "authors": int((sizes >= MANY).sum()), "attributed": int(many.sum()),
-                "richer_picture_minus_average": compare(rr["songs"], richer, groups, many, truth, L)}
         block["by_number_of_texts"] = {band: {"authors": int(((sizes >= lo) & (sizes <= hi)).sum()), "attributed": int(m.sum())} |
                                        {k: round(float(x[m].mean()), 4) for k, x in rr["songs"].items()}
                                        for band, lo, hi in BANDS for m in [(size >= lo) & (size <= hi)] if m.any()}
@@ -241,18 +260,21 @@ def words_of(rows, aim):
 
 def reading(block):
     """A2, A3 and A4 for one question."""
-    against = {aim: words_of(block["richer_picture_minus_average"][MEAN[aim]], aim) for aim in AIMS}
+    against, same_choice = ({aim: words_of(block[name][MEAN[aim]], aim) for aim in AIMS} for name in (AGAINST, AGAINST_CHOICE))
     kinds = [k for k in (PLAIN, EVEN) if (SPACES[0], RICHER[0], k) in against["songs"]]
-    many = words_of(block["authors_with_a_hundred_texts_or_more"]["richer_picture_minus_average"], "songs") if "authors_with_a_hundred_texts_or_more" in block else {}
+    many = {}
+    if PROLIFIC in block:
+        alone = block[PROLIFIC][ALONE]
+        many, more = words_of(alone[AGAINST], "songs"), {SAME: words_of(alone[AGAINST_CHOICE], "songs"), OPEN: words_of(block[PROLIFIC][AGAINST], "songs")}
     later = {aim: {(r["system"], r["minus"].split("/")[1]): word(*r[INTERVAL[aim]]) for r in block["average_after_the_competition_minus_picture_before_it"][MEAN[aim]]} for aim in AIMS}
     out = {NOT_AHEAD: {}, AHEAD_OF_ALL: {}} | ({NOT_AHEAD_FOR_MANY: {}} if many else {})
     for kind in kinds:
         for s in EVERY:
-            said = {MEAN[aim]: {rule: against[aim][s, rule, kind] for rule in RICHER} for aim in AIMS}
-            out[NOT_AHEAD].setdefault(kind, {})[s] = {"holds": all("better" not in x.values() for x in said.values())} | said
+            said, beside = ({MEAN[aim]: {rule: x[aim][s, rule, kind] for rule in RICHER} for aim in AIMS} for x in (against, same_choice))
+            out[NOT_AHEAD].setdefault(kind, {})[s] = {"holds": all("better" not in x.values() for x in said.values())} | said | {SAME: beside}
             if many:
-                said = {rule: many[s, rule, kind] for rule in RICHER}
-                out[NOT_AHEAD_FOR_MANY].setdefault(kind, {})[s] = {"holds": "better" not in said.values()} | said
+                said, *beside = ({rule: x[s, rule, kind] for rule in RICHER} for x in (many, *more.values()))
+                out[NOT_AHEAD_FOR_MANY].setdefault(kind, {})[s] = {"holds": "better" not in said.values()} | said | dict(zip(more, beside))
             said = {MEAN[aim]: {rule: later[aim][f"{s}/{AVERAGE}/{kind}", rule] for rule in PICTURES} for aim in AIMS}
             out[AHEAD_OF_ALL].setdefault(kind, {})[s] = {"holds": all(set(x.values()) == {"better"} for x in said.values())} | said
     return out
@@ -275,6 +297,18 @@ def same_as_elsewhere(blocks):
         except (OSError, ValueError, KeyError) as e:
             out[name] = f"not compared, the other result is missing or not finished ({type(e).__name__})"
     return out
+
+
+def put_in_place(half, out, patience=600):
+    """Windows refuses this while another program has the old file open, even only for reading. Then wait for it, ten minutes at most."""
+    for left in range(patience, -1, -1):
+        try:
+            return os.replace(half, out)
+        except PermissionError:
+            if not left:
+                raise
+            print(f"{out.name} is open in another program; waiting", flush=True)
+            time.sleep(1)
 
 
 def main() -> int:
@@ -310,14 +344,14 @@ def main() -> int:
                    "design": {"status": "an objection of 1 January 2027, answered with the rules of the lyrics; rules and code public before the run",
                               "rules_from": "src/competing_exemplars_models_v3.py",
                               "settings": "chosen on the first fold (forum: on two of the ten posts in question of every member), for the mean over texts and for the mean over authors; for the joined score together",
-                              "reading": "A2 and A3 say that no gain was found, not that there is none; A3 reads the texts of few authors, and the intervals over these authors are given but not read",
+                              "reading": "A2 and A3 say that no gain was found, not that there is none; A3 reads the texts of few authors, among these authors alone, and the intervals over them are given but not read",
                               "margin": MARGIN},
                    "collections": blocks, "verdict": verdict, "same_as_elsewhere": same_as_elsewhere(blocks),
                    "privacy": "Aggregate scores of public texts; no text is repeated.", "minutes": minutes}
         args.out.parent.mkdir(parents=True, exist_ok=True)
         half = args.out.with_suffix(".half")                                   # a stop while writing leaves the old file as it was
         half.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8"))
-        os.replace(half, args.out)
+        put_in_place(half, args.out)
         for k in new:
             print(f"{k}: average the same as elsewhere {payload['same_as_elsewhere'][k]}")
             for kind in verdict[k][NOT_AHEAD]:
