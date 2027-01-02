@@ -21,7 +21,9 @@ leakage groups for the first, of artists for the second; the threshold is set an
 
 On 1 January 2027 the program ran again with the newly cleaned lyrics (src/lyrics_as_sung_v3.py), and once more on the same day or the next:
 the noise-corrected average, one of the two rivals, now takes less off for songs that share a leakage group without being copies
-(private_part in src/text_baselines_v3.py).
+(private_part in src/text_baselines_v3.py). For that last time one comparison was added, which no rule reads: the joined score of the
+competition against the cosine of words alone, the strongest of the four cosines here. A critical reading had asked whether
+the difference is more than chance.
 
 READING RULES, fixed before the run (added on 30 December 2026, after the other analyses had been read; no score of this kind
 had been computed).
@@ -143,23 +145,24 @@ def main() -> int:
     names = ["area_under_curve", *(f"rightly_named_at_{100 * r:.0f}%_false_alarms" for r in FALSE_ALARMS)]
     read = names[1 + FALSE_ALARMS.index(READ_AT)]
     result, differences, verdict = {}, {}, {"O1_area_under_curve": {}, "O2_rightly_named_at_10%_false_alarms": {}}
+    value, spread = {}, {}
+
+    def minus(a, b):
+        """a minus b, two pairs (description, rule), for every measure and both ways of counting; the same resamples for both."""
+        return {m: {over: {"difference": round(float(value[*a, over][i] - value[*b, over][i]), 4),
+                           "ci95": [round(float(v), 4) for v in np.percentile(spread[*a, over][:, i] - spread[*b, over][:, i], [2.5, 97.5])]}
+                    for over in point} for i, m in enumerate(names)}
     for s in everything:
-        value, spread, result[s] = {}, {}, {}
+        result[s] = {}
         for x in SYSTEMS:
             kind = max(EVIDENCE, key=lambda e: open_list(s, x, np.flatnonzero(develop), e).measures(np.ones(int(develop.sum())))[0, 0])
             ranked = open_list(s, x, test, kind)
             result[s][x] = {"evidence": kind}
             for over in point:
-                value[x, over] = ranked.measures(point[over])[0]
-                spread[x, over] = np.concatenate([ranked.measures(part) for part in np.array_split(draws[over], 40)])
-                result[s][x][f"every_{over[:-1]}_counts_the_same"] = {m: round(float(v), 4) for m, v in zip(names, value[x, over])}
-        differences[s] = {}
-        for rival in SYSTEMS[:2]:
-            block = differences[s][f"competition minus {rival}"] = {}
-            for i, m in enumerate(names):
-                block[m] = {over: {"difference": round(float(value["competition", over][i] - value[rival, over][i]), 4),
-                                   "ci95": [round(float(v), 4) for v in np.percentile(spread["competition", over][:, i] - spread[rival, over][:, i], [2.5, 97.5])]}
-                            for over in point}
+                value[s, x, over] = ranked.measures(point[over])[0]
+                spread[s, x, over] = np.concatenate([ranked.measures(part) for part in np.array_split(draws[over], 40)])
+                result[s][x][f"every_{over[:-1]}_counts_the_same"] = {m: round(float(v), 4) for m, v in zip(names, value[s, x, over])}
+        differences[s] = {f"competition minus {rival}": minus((s, "competition"), (s, rival)) for rival in SYSTEMS[:2]}
         head = differences[s]["competition minus cosine"]
         verdict["O1_area_under_curve"][s] = all(v["ci95"][0] > 0 for v in head[names[0]].values())
         verdict["O2_rightly_named_at_10%_false_alarms"][s] = all(v["ci95"][0] > 0 for v in head[read].values())
@@ -171,7 +174,8 @@ def main() -> int:
                "corpus": {"content_sha256": V3_CONTENT_SHA256, "songs": n, "artists": L},
                "design": {"test_songs": int(len(test)), "each_asked": "once with its artist known, once with all other songs of its artist hidden from the scores and from the competition",
                           "evidence_chosen_on": "fold 0", "added": "2026-12-30, after the other analyses; rules fixed before the run"},
-               "systems": result, "differences": differences, "verdict": verdict,
+               "systems": result, "differences": differences,
+               "joined_competition_minus_cosine_of_words": minus(("joined", "competition"), ("words", "cosine")), "verdict": verdict,
                "privacy": "Aggregate scores only: no text, song identifier, per-artist value or similarity.",
                "minutes": round((time.time() - started) / 60, 2)}
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
