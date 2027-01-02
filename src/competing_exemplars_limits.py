@@ -16,6 +16,12 @@ programs is changed by what it shows. It answers three questions that a reader m
                                texts, and the score of the right author rises with every text. Tried before on the first fold of ci
                                and on the development songs, where it moved the results less than the limit at the median.
 
+What had been tried before the limit was fixed (added on 1 January 2027, since the sentences above do not say it): on 30 December
+2026, on the first fold of ci and on the development songs, limits of 5 and of 20 texts, then the median and the mean beside them, and
+crowds with at most 5, 10 or 20 texts of every author. So the median was not the only limit that had been looked at when its rule
+was published, though nothing outside those development texts had been. The block "tried_before_the_limit_was_fixed" calculates the
+limits of that trial again on the first fold of ci, which has no part in any result.
+
 Collections: poems, ci and songshi with the catalogues as they are, four folds known and the fifth attributed, results from
 folds 1 to 4, as in the comparison with trained classifiers in part 1 of src/competing_exemplars_public.py; and the members with
 5 to 160 known posts of part 2 of src/competing_exemplars_fresh.py. "no limit" and "median" must give the numbers of those
@@ -55,6 +61,7 @@ LIMITS = {"no limit": lambda m: np.inf, "first quartile": lambda m: np.percentil
 SAME, CUT, ASIDE, WORTH = "every author the same", "cut to the median at random", "own texts stand aside", "what the texts are worth"
 RULES = (*LIMITS, SAME, CUT, ASIDE, WORTH)
 FOLDS = (1, 2, 3, 4)
+TRIED = {"no limit": LIMITS["no limit"], "5 texts": lambda m: 5.0, "20 texts": lambda m: 20.0, "median": np.median, "mean": np.mean}
 
 
 def alike(K, labels, groups, texts):
@@ -160,6 +167,29 @@ def with_catalogues_as_they_are(root, name, clock):
                                    for band, lo, hi in BANDS for m in [(sizes[truth] >= lo) & (sizes[truth] <= hi)] if m.any()}}
 
 
+def tried_before(root, clock, name="ci"):
+    """The limits of the trial of 30 December 2026: the first fold attributed, the other four known."""
+    c = collection(root, name)
+    X = describe(root, name, c["texts"])
+    labels, groups, weights, L = c["labels"], c["groups"], c["weights"], c["label_count"]
+    at, known = np.flatnonzero(c["fold"] == 0), np.flatnonzero(c["fold"] != 0)
+    size, scores = np.bincount(labels[known], minlength=L), {}
+    limits = {t: float(f(size[size > 0])) for t, f in TRIED.items()}
+    for s in SPACES:
+        K = cosines(X[s]).astype(np.float32)
+        for t, limit in limits.items():
+            count = np.ones(len(labels))
+            count[known] = np.minimum(1.0, limit / size[labels[known]])
+            scores[s, t] = scores_of_the_known(K if (count == 1).all() else shortened(K, count), known, labels, groups, weights, L, at)
+            clock(f"{name}, first fold, {s}: {t}")
+        del K
+    for t in limits:
+        scores["joined", t] = sum(zscore_rows(scores[s, t].astype(np.float64)) for s in SPACES)
+    return {"collection": name, "attributed": len(at), "limits": {t: round(x, 1) for t, x in limits.items() if np.isfinite(x)},
+            "systems": {f"{s}/{t}": {k: v for k, v in figures(reciprocal_ranks(x, labels[at]), labels[at], L).items() if k != "recall_at_1"}
+                        for (s, t), x in scores.items()}}
+
+
 def with_numbers_set_by_us(root, clock):
     """Part 2 of src/competing_exemplars_fresh.py with the other limits: the same draws, the same posts."""
     c = collection(root, "members")
@@ -230,6 +260,7 @@ def main() -> int:
                           ASIDE: "every author is scored with a crowd of the known texts by all others",
                           WORTH: "1 / (1 + (m - 1) r), so that an author's texts count together for the number of independent texts they are worth"},
                "collections": collections, "same_as_elsewhere": same_as_elsewhere(collections),
+               "tried_before_the_limit_was_fixed": tried_before(root, clock) if "ci" in args.only else None,
                "privacy": "Aggregate scores of public texts; no text is repeated.", "minutes": round((time.time() - started) / 60, 2)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))

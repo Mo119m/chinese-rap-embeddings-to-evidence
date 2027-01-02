@@ -105,6 +105,18 @@ class ExperimentTests(unittest.TestCase):
         for r in study.RULES:                                                             # three times the same description joined is that description
             self.assertAlmostEqual(block["systems"][f"joined/{r}"]["mrr"], block["systems"][f"words/{r}"]["mrr"], places=3)
 
+    def test_what_had_been_tried_before(self):
+        labels, X = invented([5, 6, 7, 25, 60])
+        fold = np.arange(len(X)) % 5
+        c = dict(texts=[""] * len(X), labels=labels, groups=np.arange(len(X)), weights=np.ones(len(X)), label_count=5, fold=fold)
+        study.collection, study.describe = lambda root, name: c, lambda root, name, texts: dict.fromkeys(study.SPACES, X)
+        block, size = study.tried_before(None, lambda what: None), np.bincount(labels[fold != 0])
+        self.assertEqual((block["attributed"], block["limits"]), (int((fold == 0).sum()), {"5 texts": 5.0, "20 texts": 20.0, "median": float(np.median(size)), "mean": round(float(size.mean()), 1)}))
+        at, known = np.flatnonzero(fold == 0), np.flatnonzero(fold != 0)
+        for t, even in (("no limit", False), ("median", True)):                           # the two that are in the library
+            by_hand = scores_of_the_known(study.cosines(X), known, labels, c["groups"], c["weights"], 5, at, even=even)
+            self.assertAlmostEqual(block["systems"][f"words/{t}"]["mrr"], float(study.reciprocal_ranks(by_hand, labels[at]).mean()), delta=6e-5)
+
     def test_numbers_set_by_us(self):
         labels, X = invented([20] * 12)
         use = np.tile(["asked"] * 5 + ["known"] * 15, 12)
